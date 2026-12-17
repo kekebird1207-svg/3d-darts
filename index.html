@@ -494,6 +494,28 @@
       #cutin.tier3 .charImg{ aspect-ratio:5/4; object-position:50% 0%; }
       #cutin[data-img="on"] .charImg{ display:block; }
       #cutin[data-img="on"] .charSvg{ display:none !important; }
+      /* --- cutout standing art (transparent background): NO rectangular
+         frame at all. The figure itself, alpha-shaped drop shadow and all,
+         stands over the diagonal panel and slides in with .p-char. --- */
+      #cutin .charCut{
+        display:none; width:auto; max-width:none; height:auto;
+      }
+      #cutin[data-cut="on"] .charCut{ display:block; }
+      #cutin[data-cut="on"] .charImg{ display:none !important; }
+      #cutin[data-cut="on"] .charSvg{ display:none !important; }
+      /* a touch stronger shadow in cutout mode so the silhouette lifts
+         off the panel instead of looking pasted on it */
+      #cutin[data-cut="on"] .p-char{
+        filter:drop-shadow(-18px 12px 0 rgba(10,10,12,.85)) drop-shadow(0 22px 38px rgba(0,0,0,.6));
+      }
+      /* cutouts are sized by height (their width follows the figure's own
+         proportions) and anchored to the right, feet over the panel edge */
+      #cutin.tier1[data-cut="on"] .p-char{ width:auto; right:3%; bottom:calc(9% - 4px); }
+      #cutin.tier1[data-cut="on"] .charCut{ height:min(48vh,340px); }
+      #cutin.tier2[data-cut="on"] .p-char{ width:auto; left:auto; right:1%; margin:0; }
+      #cutin.tier2[data-cut="on"] .charCut{ height:min(94vh,820px); }
+      #cutin.tier3[data-cut="on"] .p-char{ width:auto; left:auto; right:0; margin:0; }
+      #cutin.tier3[data-cut="on"] .charCut{ height:min(108vh,980px); }
       #cutin.nochar .p-char{ display:none; }
       /* --- typography block: slanted, stacked, slammed --- */
       #cutin .p-text{ position:absolute; z-index:3; left:4.5%; max-width:72%; transform:rotate(-3deg); }
@@ -616,8 +638,9 @@
       <div id="flashFx"></div>
       <div id="fever"><div class="frays"></div><div class="ftitle"></div><div class="fsub"></div></div>
       <canvas id="confettiCv"></canvas>
-      <!-- Award cut-in: generated illustration (chars/<char>.webp) when it loads,
-           inline SVG characters as the fallback. Big awards only.
+      <!-- Award cut-in: transparent cutout standing art (chars/<char>_cut.webp)
+           when it loads, the framed illustration (chars/<char>.webp) as the
+           fallback, inline SVG characters last. Big awards only.
            The title-screen cast uses the same illustrations, again with the
            SVG kept only as the load-failure fallback. -->
       <div id="cutin" aria-hidden="true" data-char="mio" data-variant="ton80">
@@ -627,6 +650,7 @@
         <div class="p-text"><div class="p-kicker" id="cutinKicker">AWARD</div><div class="p-title" id="cutinTitle"></div><div class="p-sub" id="cutinSub"></div></div>
         <div class="cbubble" id="cutinLine"></div>
         <div class="cchar p-char" aria-hidden="true">
+        <img class="charCut" id="cutinCutImg" alt="" draggable="false">
         <img class="charImg" id="cutinImg" alt="" draggable="false">
         <div class="charSvg mio">
           <svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
@@ -2047,13 +2071,16 @@
         window.speechSynthesis.speak(u);
       }catch(e){}
     }
-    /* ---- Cut-in art: generated illustration first, SVG fallback ----
-       The award cut-in tries the generated illustration at the relative
-       path chars/<char>.webp (placed next to the game, same layout as
-       voice/), then the copy bundled with this page at
-       assets/chars/<char>.webp. If neither loads, the inline SVG character
-       stays on screen, so the cut-in never breaks. Light scenes such as
-       the title screen always keep the SVG and never touch these files. */
+    /* ---- Cut-in art: transparent cutout first, framed illustration next,
+       SVG fallback ----
+       The award cut-in prefers the background-free standing cutout at
+       chars/<char>_cut.webp, then the copy bundled with this page at
+       assets/chars/<char>_cut.webp. Only if neither cutout loads does it
+       fall back to the framed illustration (chars/<char>.webp, then
+       assets/chars/<char>.webp), and if that fails too, the inline SVG
+       character stays on screen, so the cut-in never breaks. Light scenes
+       such as the title screen always keep their own art and never touch
+       these files. */
     var charImgState = {};   // char -> 'ok' | 'fail' (absent: not settled yet)
     var charImgUrl = {};     // char -> the URL that actually loaded
     var charImgWaiters = {}; // char -> [callbacks] while a load is in flight
@@ -2086,10 +2113,43 @@
       if(charImgWaiters[char]) charImgWaiters[char].push(cb);
       else cb(charImgState[char] === 'ok');
     }
+    /* ---- Cutout standing art loader (same settle/waiter pattern) ---- */
+    var charCutState = {};   // char -> 'ok' | 'fail' (absent: not settled yet)
+    var charCutUrl = {};     // char -> the URL that actually loaded
+    var charCutWaiters = {}; // char -> [callbacks] while a load is in flight
+    function loadCharCut(char){
+      if(charCutState[char] || charCutWaiters[char]) return;
+      charCutWaiters[char] = [];
+      var urls = ['chars/' + char + '_cut.webp', 'assets/chars/' + char + '_cut.webp'];
+      var i = 0;
+      var settle = function(ok, url){
+        charCutState[char] = ok ? 'ok' : 'fail';
+        if(ok) charCutUrl[char] = url;
+        var ws = charCutWaiters[char] || [];
+        delete charCutWaiters[char];
+        for(var j=0;j<ws.length;j++) ws[j](ok);
+      };
+      var attempt = function(){
+        if(i >= urls.length){ settle(false, ''); return; }
+        var url = urls[i++];
+        var im = new Image();
+        im.onload = function(){ settle(true, url); };
+        im.onerror = attempt;
+        im.src = url;
+      };
+      attempt();
+    }
+    function whenCharCut(char, cb){
+      if(charCutState[char] === 'ok'){ cb(true); return; }
+      if(charCutState[char] === 'fail'){ cb(false); return; }
+      loadCharCut(char);
+      if(charCutWaiters[char]) charCutWaiters[char].push(cb);
+      else cb(charCutState[char] === 'ok');
+    }
     // Warm the illustrations up in the background so an award cut-in can
     // swap straight to them; a failure simply leaves the SVG in place.
     setTimeout(function(){
-      ['mio','rei','saki'].forEach(function(ch){ loadCharImg(ch); });
+      ['mio','rei','saki'].forEach(function(ch){ loadCharCut(ch); loadCharImg(ch); });
     }, 1500);
     /* ================= PERSONA-STYLE CUT-IN (tiered) =================
        Tier 1 mini strip / Tier 2 half-screen slash / Tier 3 full takeover.
@@ -2123,6 +2183,7 @@
       c.classList.remove('tier1'); c.classList.remove('tier2'); c.classList.remove('tier3');
       c.classList.remove('nochar'); c.classList.remove('longtitle');
       c.removeAttribute('data-img');
+      c.removeAttribute('data-cut');
       if(cutinTimer){ clearTimeout(cutinTimer); cutinTimer = 0; }
       cutinEntry = null; cutinHideAt = 0;
       personaTimers.forEach(function(t){ clearTimeout(t); }); personaTimers = [];
@@ -2227,13 +2288,26 @@
       cutinVoiceDelay = tier >= 2 ? 420 : 180; cutinEntry = entry;
       if(entry){
         var shownChar = entry.char, shownEntry = entry;
-        whenCharImg(shownChar, function(ok){
-          if(!ok) return;
-          if(c.getAttribute('data-char') !== shownChar) return;
-          if(!c.classList.contains('show') && !c.classList.contains('static')) return;
-          var imgEl = document.getElementById('cutinImg');
-          if(imgEl){ imgEl.src = charImgUrl[shownChar]; imgEl.alt = shownEntry.name; }
-          c.setAttribute('data-img', 'on');
+        /* Cutout standing art first: the frameless figure slides in over
+           the panel. Only when no cutout loads do we fall back to the
+           framed illustration, exactly as before. */
+        whenCharCut(shownChar, function(cutOk){
+          if(cutOk){
+            if(c.getAttribute('data-char') !== shownChar) return;
+            if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+            var cutEl = document.getElementById('cutinCutImg');
+            if(cutEl){ cutEl.src = charCutUrl[shownChar]; cutEl.alt = shownEntry.name; }
+            c.setAttribute('data-cut', 'on');
+            return;
+          }
+          whenCharImg(shownChar, function(ok){
+            if(!ok) return;
+            if(c.getAttribute('data-char') !== shownChar) return;
+            if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+            var imgEl = document.getElementById('cutinImg');
+            if(imgEl){ imgEl.src = charImgUrl[shownChar]; imgEl.alt = shownEntry.name; }
+            c.setAttribute('data-img', 'on');
+          });
         });
         /* Fanfare stab lands first, then the voice — and once it starts it
            is never cut by the cut-in ending, a skip tap, or a title return. */
