@@ -2756,7 +2756,7 @@
        and if the PeerJS CDN failed to load the lobby button just disables. */
     var NET = { peer:null, conn:null, role:null, code:'', active:false, mode:'countup',
                 starter:'host', gameNo:0, remoteQueue:[], remoteBusy:false, kuniWaiter:null };
-    var NET_PREFIX = 'musedarts3d-';
+    var NET_PREFIX = 'darts-club-3d-';
     function netAvailable(){ return typeof Peer !== 'undefined'; }
     function netSend(obj){ try{ if(NET.conn && NET.conn.open) NET.conn.send(obj); }catch(e){} }
     function netLocalStarts(){ return NET.role === NET.starter; }
