@@ -318,7 +318,17 @@
       .titleHead{ display:flex; align-items:flex-start; gap:8px; }
       .titleHead h1{ flex:1; }
       /* ---------- Title screen: neon club-sign logo + swipe mode carousel ---------- */
-      #titleOverlay{ background:linear-gradient(180deg, rgba(5,6,14,.36), rgba(5,6,14,.60) 52%, rgba(4,5,11,.86)); align-items:flex-start; }
+      /* title is a fully opaque, standalone full-screen layer: dark club
+         ambience with neon glows composited over an opaque base, so the
+         game HUD / flick guide / 3D board never show through */
+      #titleOverlay{
+        background:
+          radial-gradient(ellipse 95% 55% at 50% -8%, rgba(138,43,226,.42), rgba(138,43,226,0) 62%),
+          radial-gradient(ellipse 60% 42% at 10% 58%, rgba(255,45,149,.18), rgba(255,45,149,0) 65%),
+          radial-gradient(ellipse 85% 48% at 50% 108%, rgba(46,123,255,.32), rgba(46,123,255,0) 60%),
+          linear-gradient(180deg, #0b0718, #05060e 52%, #03040a);
+        align-items:flex-start;
+      }
       /* one-screen title: the whole screen fits the viewport with no
          vertical scrolling at all (spacing is budgeted for a 375x812
          phone with browser chrome), so no scroll container competes
