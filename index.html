@@ -3301,6 +3301,7 @@
           updateZero1Hud();
           if(olive === 0){
             G.oppTotal = 0;
+            G.oppRoundDarts = [];
             updateZero1Hud();
             if(done) done();
             setTimeout(function(){ showZero1Result(); }, 1300);
@@ -3308,6 +3309,7 @@
           }
           if(G.oppRoundDarts.length >= 3){
             G.oppTotal = olive;
+            G.oppRoundDarts = [];
             updateZero1Hud();
             if(done) done();
             setTimeout(netRemoteRoundDone, 800);
@@ -3591,6 +3593,7 @@
       updateZero1Hud();
       if(live === 0){
         G.total = 0;
+        G.roundDarts = [];
         updateZero1Hud();
         setTimeout(function(){ if(myRun === runId) showZero1Result(); }, 1300);
         return;
@@ -3599,6 +3602,7 @@
         var rs = G.roundDarts.reduce(function(a,d){ return a+d.points; }, 0);
         G.maxRoundScore = Math.max(G.maxRoundScore, rs);
         G.total = live;
+        G.roundDarts = [];
         updateZero1Hud();
         setTimeout(function(){ if(myRun === runId && G && G.net) netLocalRoundDone(); }, 900);
         return;
