@@ -1087,13 +1087,13 @@
 
     /* lights — the warm key spot on the board stays dominant so the board
        always reads clearly; club colours live at the edges of the room */
-    scene.add(new THREE.AmbientLight(0x6a5a9e, 0.32));
+    scene.add(new THREE.AmbientLight(0x6a5a9e, 0.15));
     var key = new THREE.SpotLight(0xffe2b0, 68, 30, 0.55, 0.5, 1.7);
     key.position.set(2.6, 4.6, -0.5);
     key.target.position.set(BOARD.x, BOARD.y, BOARD.z);
     key.castShadow = true; key.shadow.mapSize.set(1024,1024);
     scene.add(key); scene.add(key.target);
-    var fill = new THREE.DirectionalLight(0x8fb0ff, 0.4);
+    var fill = new THREE.DirectionalLight(0x8fb0ff, 0.22);
     fill.position.set(-4, 3, 3); scene.add(fill);
     var rim = new THREE.PointLight(0xff2d95, 13, 10, 1.8); rim.position.set(-2.6, 3.3, -3.4); scene.add(rim);
     var rim2 = new THREE.PointLight(0x3a6bff, 13, 10, 1.8); rim2.position.set(2.6, 3.3, -3.4); scene.add(rim2);
@@ -1121,12 +1121,15 @@
         new THREE.MeshBasicMaterial({ color: color }));
       m.position.set(x, y, z); scene.add(m); clubFx.mats.push(m.material); return m;
     }
-    ledStrip(17, 0xff2d95, 0, 4.62, -6.14);
+    ledStrip(17, 0xff2d95, 0, 5.66, -6.14);
     ledStrip(17, 0x2e7bff, 0, 1.24, -6.12);
     ledStrip(0.035, 0x8a2be2, -4.4, 0.05, -3.4).scale.set(1, 1, 130);
     ledStrip(0.035, 0x8a2be2, 4.4, 0.05, -3.4).scale.set(1, 1, 130);
-    // neon signs on the side walls (canvas lettering, basic material)
-    function neonSign(lines, color, glow, x, y, z, ry){
+    // neon signs (canvas lettering, basic material). Kept few and quiet:
+    // the wall's star is the big DARTS logo sign + abstract neon line art
+    // below; text signs are supporting actors only.
+    function neonSign(lines, color, glow, x, y, z, ry, w, h, op){
+      w = w || 2.3; h = h || 1.15;
       var c = document.createElement('canvas'); c.width = 512; c.height = 256;
       var g = c.getContext('2d');
       g.clearRect(0,0,512,256);
@@ -1140,10 +1143,80 @@
       lines.forEach(function(ln, i){ g.fillText(ln, 256, lines.length === 1 ? 128 : 84 + i*92); });
       var t = new THREE.CanvasTexture(c); if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
       var grp = new THREE.Group();
-      var glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3),
-        new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+      var glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.13, h * 1.13),
+        new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: 0.16 * (op || 1), blending: THREE.AdditiveBlending, depthWrite: false }));
       glowPlane.position.z = -0.02; grp.add(glowPlane);
-      var sign = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.15),
+      var sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: (op == null ? 1 : op) }));
+      grp.add(sign);
+      grp.position.set(x, y, z); grp.rotation.y = ry;
+      scene.add(grp);
+      clubFx.mats.push(sign.material);
+      return grp;
+    }
+    // hero sign: a logo-style DARTS neon high on the back wall, flanked by
+    // target-ring motifs, with a swoosh underline — the room's centrepiece
+    (function neonLogo(){
+      var c = document.createElement('canvas'); c.width = 1024; c.height = 288;
+      var g = c.getContext('2d');
+      g.clearRect(0,0,1024,288);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      function rings(cx){
+        [52, 36, 20].forEach(function(r, i){
+          g.beginPath(); g.arc(cx, 112, r, 0, Math.PI*2);
+          g.strokeStyle = i === 1 ? '#57c8ff' : '#ff5ec4'; g.lineWidth = 5;
+          g.shadowColor = g.strokeStyle; g.shadowBlur = 18; g.stroke();
+        });
+        g.beginPath(); g.arc(cx, 112, 7, 0, Math.PI*2);
+        g.fillStyle = '#ffd23c'; g.shadowColor = '#ffd23c'; g.shadowBlur = 16; g.fill();
+      }
+      rings(92); rings(932);
+      g.font = '900 italic 150px Arial, sans-serif';
+      g.shadowColor = '#ff2d95'; g.shadowBlur = 34; g.fillStyle = '#ffffff';
+      g.fillText('DARTS', 512, 106);
+      g.shadowBlur = 16; g.fillStyle = '#ff5ec4';
+      g.fillText('DARTS', 512, 106);
+      g.beginPath(); g.moveTo(222, 200); g.quadraticCurveTo(512, 246, 802, 200);
+      g.strokeStyle = '#57c8ff'; g.lineWidth = 7; g.shadowColor = '#2e7bff'; g.shadowBlur = 20; g.stroke();
+      g.font = '700 32px Arial, sans-serif'; g.fillStyle = '#b78bff'; g.shadowColor = '#8a2be2'; g.shadowBlur = 14;
+      g.fillText('C L U B', 512, 262);
+      var t = new THREE.CanvasTexture(c); if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+      var grp = new THREE.Group();
+      var glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 1.66),
+        new THREE.MeshBasicMaterial({ color: 0xff2d95, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false }));
+      glowPlane.position.z = -0.02; grp.add(glowPlane);
+      var sign = new THREE.Mesh(new THREE.PlaneGeometry(5.3, 1.49),
+        new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+      grp.add(sign);
+      grp.position.set(0, 4.72, -6.16);
+      scene.add(grp);
+      clubFx.mats.push(sign.material);
+    })();
+    // abstract neon tube art (no lettering): target rings / a sound-wave line
+    function neonArt(kind, color, glow, x, y, z, ry){
+      var c = document.createElement('canvas'); c.width = 512; c.height = 384;
+      var g = c.getContext('2d');
+      g.clearRect(0,0,512,384);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath();
+      if(kind === 'wave'){
+        for(var px = 0; px <= 448; px += 8){
+          var py = 192 + Math.sin(px / 448 * Math.PI * 3) * 76 * (1 - px / 1500);
+          if(px === 0) g.moveTo(32 + px, py); else g.lineTo(32 + px, py);
+        }
+      } else if(kind === 'bolt'){
+        g.moveTo(302, 34); g.lineTo(198, 206); g.lineTo(270, 206); g.lineTo(198, 350);
+      } else {
+        [118, 84, 50, 18].forEach(function(r){ g.moveTo(256 + r, 192); g.arc(256, 192, r, 0, Math.PI * 2); });
+      }
+      g.strokeStyle = color; g.lineWidth = 7; g.shadowColor = color; g.shadowBlur = 22; g.stroke();
+      g.strokeStyle = '#ffffff'; g.lineWidth = 2.4; g.shadowBlur = 8; g.stroke();
+      var t = new THREE.CanvasTexture(c); if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+      var grp = new THREE.Group();
+      var glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.88),
+        new THREE.MeshBasicMaterial({ color: glow, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
+      glowPlane.position.z = -0.02; grp.add(glowPlane);
+      var sign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.65),
         new THREE.MeshBasicMaterial({ map: t, transparent: true }));
       grp.add(sign);
       grp.position.set(x, y, z); grp.rotation.y = ry;
@@ -1151,10 +1224,13 @@
       clubFx.mats.push(sign.material);
       return grp;
     }
-    neonSign(['NEON', 'DARTS'], '#ff5ec4', 0xff2d95, -3.55, 2.9, -5.2, 0.5);
-    neonSign(['CLUB', 'LOUNGE'], '#57c8ff', 0x2e7bff, 3.55, 2.9, -5.2, -0.5);
-    neonSign(['OPEN'], '#b78bff', 0x8a2be2, 0, 4.05, -6.15, 0);
-    // soft coloured light pools on the glossy floor (fake reflections, cheap)
+    neonArt('rings', '#ff5ec4', 0xff2d95, -4.35, 2.25, -4.6, 0.6);
+    neonArt('wave', '#57c8ff', 0x2e7bff, 4.35, 2.35, -4.6, -0.6);
+    // the OPEN sign survives only as a small, dim tag off to the side
+    neonSign(['OPEN'], '#b78bff', 0x8a2be2, -4.95, 3.95, -6.15, 0, 0.95, 0.48, 0.5);
+    // soft coloured light pools on the glossy floor (fake reflections, cheap);
+    // registered so the frame loop can breathe them in sync with the beams
+    var lightPools = [];
     function lightPool(color, x, z, s){
       var c = document.createElement('canvas'); c.width = c.height = 128;
       var g = c.getContext('2d');
@@ -1165,10 +1241,17 @@
       var m = new THREE.Mesh(new THREE.PlaneGeometry(s, s*0.62),
         new THREE.MeshBasicMaterial({ map: t, color: color, transparent: true, opacity: 0.20, blending: THREE.AdditiveBlending, depthWrite: false }));
       m.rotation.x = -Math.PI/2; m.position.set(x, 0.015, z); scene.add(m);
+      lightPools.push(m); return m;
     }
     lightPool(0xff2d95, -3.1, -4.4, 3.4);
     lightPool(0x2e7bff, 3.1, -4.4, 3.4);
     lightPool(0x8a2be2, 0, -2.2, 4.6);
+    lightPool(0x8a2be2, 0, -4.85, 3.6);
+    // hue/phase per pool, matched to the ceiling beams below
+    lightPools[0].userData = { hue: 0.92, ph: 0 };
+    lightPools[1].userData = { hue: 0.61, ph: 4.2 };
+    lightPools[2].userData = { hue: 0.75, ph: 2.1 };
+    lightPools[3].userData = { hue: 0.75, ph: 2.1 };
     // drifting haze sheets (very light: 3 alpha planes, no post-processing)
     var hazePlanes = [];
     (function(){
@@ -1185,6 +1268,72 @@
         scene.add(m); hazePlanes.push(m);
       });
     })();
+    /* ceiling light beams: a fixture head + one translucent additive cone
+       each (no extra lights, no post-processing). The frame loop sways
+       them gently and drifts their hue; the floor pools above share the
+       same hue/phase so beam and pool read as one light. */
+    var beams = [];
+    function lightBeam(hue, x, z, tilt, phase){
+      var grp = new THREE.Group();
+      var head = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.17, 12),
+        new THREE.MeshStandardMaterial({ color: 0x14161c, roughness: 0.4, metalness: 0.6 }));
+      grp.add(head);
+      var bulbMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      bulbMat.color.setHSL(hue, 0.95, 0.62);
+      var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), bulbMat);
+      bulb.position.y = -0.1; grp.add(bulb);
+      var coneMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.09,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      coneMat.color.setHSL(hue, 0.95, 0.6);
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(1.05, 4.6, 24, 1, true), coneMat);
+      cone.position.y = -2.38; grp.add(cone);
+      grp.position.set(x, 4.85, z);
+      grp.rotation.z = tilt; grp.rotation.x = tilt * 0.4;
+      grp.userData = { hue: hue, tilt: tilt, phase: phase, cone: cone, bulb: bulb };
+      scene.add(grp); beams.push(grp);
+      return grp;
+    }
+    lightBeam(0.92, -2.7, -4.3, 0.16, 0);
+    lightBeam(0.75, 0, -4.9, 0.03, 2.1);
+    lightBeam(0.61, 2.7, -4.3, -0.16, 4.2);
+    // bar counter silhouette along the right side, magenta glow under its top
+    (function(){
+      var grp = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.02, 2.5),
+        new THREE.MeshStandardMaterial({ color: 0x17101f, roughness: 0.7 }));
+      body.position.y = 0.51; grp.add(body);
+      var top = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.06, 2.7),
+        new THREE.MeshStandardMaterial({ color: 0x2c1c30, roughness: 0.35, metalness: 0.15 }));
+      top.position.y = 1.05; grp.add(top);
+      grp.position.set(4.35, 0, -3.7); scene.add(grp);
+    })();
+    ledStrip(0.035, 0xff2d95, 3.84, 0.97, -3.7).scale.set(1, 1, 76);
+    // bottle shelf silhouette on the back wall, LED-backlit between shelves
+    (function(){
+      var grp = new THREE.Group();
+      var shelfMat = new THREE.MeshStandardMaterial({ color: 0x1c1226, roughness: 0.6 });
+      [0, 0.52].forEach(function(dy){
+        var b = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.05, 0.3), shelfMat);
+        b.position.y = dy; grp.add(b);
+      });
+      var glass = [0x1d4d2b, 0x5a3410, 0x3a0f1e, 0x14324d, 0x4d1d3a];
+      var seed = 7;
+      function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      [0.025, 0.545].forEach(function(baseY, row){
+        var n = row === 0 ? 5 : 4;
+        for(var i = 0; i < n; i++){
+          var h = 0.26 + rnd() * 0.16;
+          var mat = new THREE.MeshStandardMaterial({ color: glass[(i + row * 2) % glass.length], roughness: 0.15, metalness: 0.1 });
+          var bx = -0.68 + i * (1.36 / Math.max(1, n - 1)) + (row ? 0.09 : 0);
+          var bot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, h, 10), mat);
+          bot.position.set(bx, baseY + h / 2, 0); grp.add(bot);
+          var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.03, 0.09, 8), mat);
+          neck.position.set(bx, baseY + h + 0.045, 0); grp.add(neck);
+        }
+      });
+      grp.position.set(3.05, 2.02, -6.02); scene.add(grp);
+    })();
+    ledStrip(1.7, 0x8a2be2, 3.05, 2.32, -6.14);
     // floor
     var floorTex = (function(){
       var c = document.createElement('canvas'); c.width = c.height = 512;
@@ -1793,6 +1942,11 @@
           stopSpeech();
           voiceAudio.src = 'voice/' + entry.file;
           voiceAudio.currentTime = 0;
+          var onMeta = function(){
+            voiceAudio.removeEventListener('loadedmetadata', onMeta);
+            keepCutinForVoice(entry, voiceAudio.duration);
+          };
+          voiceAudio.addEventListener('loadedmetadata', onMeta);
           var pr = voiceAudio.play();
           if(pr && pr.catch) pr.catch(fallback);
           return;
@@ -1869,6 +2023,7 @@
       gold: { main:'#e60012', dark:'#6d000a' }
     };
     var cutinTimer = 0, voiceTimer = 0, personaTimers = [];
+    var cutinShownAt = 0, cutinHideAt = 0, cutinVoiceDelay = 0, cutinEntry = null;
     function findCutinEntry(title){
       if(!title) return null;
       for(var i=0;i<CUTIN_LINES.length;i++){ if(title.indexOf(CUTIN_LINES[i].match) >= 0) return CUTIN_LINES[i]; }
@@ -1889,10 +2044,29 @@
       c.classList.remove('nochar'); c.classList.remove('longtitle');
       c.removeAttribute('data-img');
       if(cutinTimer){ clearTimeout(cutinTimer); cutinTimer = 0; }
+      cutinEntry = null; cutinHideAt = 0;
       personaTimers.forEach(function(t){ clearTimeout(t); }); personaTimers = [];
       var f = document.getElementById('fever'); if(f) f.classList.remove('show');
       document.body.classList.remove('personaCine'); document.body.classList.remove('personaZoom');
       document.body.classList.remove('feverShake');
+    }
+    /* The cut-in must never vanish mid-line: once the voice file's length
+       is known, stretch the hold (hide timer AND --cd, so the CSS exit
+       slides later too) until the voice has played out, plus a small
+       afterglow. Capped so a freak file can never pin the screen. */
+    function keepCutinForVoice(entry, sec){
+      if(!entry || cutinEntry !== entry || !isFinite(sec) || sec <= 0) return;
+      var c = document.getElementById('cutin'); if(!c || !c.classList.contains('show')) return;
+      var endAt = cutinShownAt + cutinVoiceDelay + sec * 1000 + 400;
+      if(endAt - cutinShownAt > 12000) endAt = cutinShownAt + 12000;
+      if(endAt <= cutinHideAt) return;
+      cutinHideAt = endAt;
+      var total = (endAt - cutinShownAt) / 1000;
+      c.style.setProperty('--cd', total + 's');
+      var f = document.getElementById('fever');
+      if(f) f.style.setProperty('--fd', total + 's');
+      if(cutinTimer) clearTimeout(cutinTimer);
+      cutinTimer = setTimeout(hideCutin, Math.max(0, endAt - Date.now()));
     }
     function spawnSparks(c, tier, color){
       var box = document.getElementById('cutinBurst'); if(!box) return;
@@ -1925,7 +2099,7 @@
       }
       var theme = (entry && CHAR_THEMES[entry.char]) || CHAR_THEMES.gold;
       var charKey = entry ? entry.char : 'gold';
-      var dur = tier >= 3 ? 2.95 : tier === 2 ? 2.3 : 1.5;
+      var dur = tier >= 3 ? 3.9 : tier === 2 ? 3.3 : 3.05;
       hideCutin(); /* visual reset only; any playing voice keeps playing */
       if(voiceTimer){ clearTimeout(voiceTimer); voiceTimer = 0; } /* a NEW voice supersedes a not-yet-started one */
       c.style.setProperty('--theme', theme.main);
@@ -1969,6 +2143,8 @@
         [theme.main, '#ffffff', '#0a0a0c', '#ffd23c', theme.main]);
       spawnSparks(c, tier, theme.main);
       cutinTimer = setTimeout(hideCutin, dur * 1000 + 160);
+      cutinShownAt = Date.now(); cutinHideAt = cutinShownAt + dur * 1000 + 160;
+      cutinVoiceDelay = tier >= 2 ? 420 : 180; cutinEntry = entry;
       if(entry){
         var shownChar = entry.char, shownEntry = entry;
         whenCharImg(shownChar, function(ok){
@@ -3358,6 +3534,26 @@
           }
           var pulse = 0.92 + 0.08 * Math.sin(t*1.7);
           rim.intensity = 13 * pulse; rim2.intensity = 13 * (2 - pulse);
+          // ceiling beams: a slow sway + hue drift, pools breathing in sync
+          if(typeof beams !== 'undefined'){
+            for(var bm = 0; bm < beams.length; bm++){
+              var bg = beams[bm], bu = bg.userData;
+              bg.rotation.z = bu.tilt + Math.sin(t * 0.30 + bu.phase) * 0.045;
+              bg.rotation.x = bu.tilt * 0.4 + Math.cos(t * 0.24 + bu.phase) * 0.03;
+              var bh = bu.hue + 0.045 * Math.sin(t * 0.13 + bu.phase);
+              bu.cone.material.color.setHSL(bh, 0.95, 0.6);
+              bu.cone.material.opacity = 0.085 + 0.028 * Math.sin(t * 0.5 + bu.phase);
+              bu.bulb.material.color.setHSL(bh, 0.95, 0.62);
+            }
+          }
+          if(typeof lightPools !== 'undefined'){
+            for(var pl = 0; pl < lightPools.length; pl++){
+              var pm = lightPools[pl], pu = pm.userData;
+              if(!pu || pu.hue == null) continue;
+              pm.material.opacity = 0.17 + 0.05 * Math.sin(t * 0.5 + pu.ph);
+              pm.material.color.setHSL(pu.hue + 0.045 * Math.sin(t * 0.13 + pu.ph), 0.95, 0.6);
+            }
+          }
         }
         // map pulse animation
         if(!el.mapOverlay.hidden && Object.keys(mapPulse).length) drawMap();
