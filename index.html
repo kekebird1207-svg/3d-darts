@@ -377,7 +377,7 @@
           <p class="lead">本格ソフトダーツ。ドラッグで狙うと、ボード上に緑の丸で「当たる場所」が大きく表示されます。そのまま指を上に弾くと投げられます。ブルやトリプル20などの決め手では、カメラが寄るスローモーション演出が入ります。</p>
           <button class="modebtn" id="startCountup">
             <span class="t">カウントアップ<span class="tag">本命</span></span>
-            <span class="d">3本 × 8ラウンドの合計点を競う定番ルール。ブルは50点。インナーブル3本の「PHOENIX EYE（THREE IN THE BLACK）」、ブル3本の「ハットトリック」、トン80では大演出が入ります。</span>
+            <span class="d">3本 × 8ラウンドの合計点を競う定番ルール。ブルは50点。アワードはフェニックス公式定義で複数同時成立し、インナーブル3本の「PHOENIX EYE（THREE IN THE BLACK）」やトリプル20×3の「TON 80」では大演出が入ります。</span>
           </button>
           <button class="modebtn" id="startKunitori">
             <span class="t">国取り</span>
@@ -385,7 +385,8 @@
           </button>
           <div class="rules">
             <b>投げ方</b>：画面をドラッグして狙い、そのまま指を上に弾く（フリック）と投げます。<b>緑の丸が今離した時に当たる場所</b>で、スワイプ中も指の軌跡と一緒に動くので、丸の色が緑の時に離せば狙い通り当たります。パワーの緑ゾーンは広めで、多少弱くても強くても大きくは外れません。キーボードは矢印キーで照準、スペースで投げられます。<br>
-            <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。インナーブル3本で PHOENIX EYE（THREE IN THE BLACK）、ブル3本（インナー・アウター問わず）で HAT TRICK のアワードになります。
+            <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。<br>
+            <b>アワード</b>（フェニックス公式定義・複数同時成立）：インナーブル3本＝PHOENIX EYE（THREE IN THE BLACK）、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152点以上＝HIGH TON、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。
           </div>
         </div>
       </div>
@@ -1120,11 +1121,40 @@
       }, { cine: decisive });
     }
 
+    /* ============ round awards — PHOENIX official definitions; awards STACK ============
+       LOW TON: round total 101+ / HIGH TON: round total 152+
+       HAT TRICK: all 3 bull (inner/outer mix ok) / PHOENIX EYE: all 3 inner bull
+       TON 80: all 3 triple-20
+       THREE IN A BED: all 3 are triple or double of the SAME number (T/D mix ok; any single kills it)
+       Returns every earned award, biggest first; [0] is the one shown as the main celebration. */
+    function judgeAwards(darts){
+      if(!darts || darts.length !== 3) return [];
+      var rs = darts.reduce(function(a,d){ return a+d.points; }, 0);
+      var allBull = darts.every(function(d){ return d.kind==='bull'; });
+      var allInner = allBull && darts.every(function(d){ return d.inner; });
+      var allT20 = darts.every(function(d){ return d.kind==='triple' && d.base===20; });
+      var sameNum = darts[0].base && darts[0].base !== 'BULL' && darts.every(function(d){ return d.base === darts[0].base; });
+      var bed = sameNum && darts.every(function(d){ return d.kind==='triple' || d.kind==='double'; });
+      var out = [];
+      if(allInner) out.push({ key:'phoenix', n:'PHOENIX EYE', s:'THREE IN THE BLACK ― インナーブル3本、最高峰のアワード！', fever:3 });
+      if(allT20) out.push({ key:'ton80', n:'TON 80 !!', s:'トリプル20×3 ― 1ラウンド180点！', fever:3 });
+      if(bed) out.push({ key:'bed', n:'THREE IN A BED', s:darts[0].base + ' のトリプル／ダブルに3本そろえた' });
+      if(allBull) out.push({ key:'hat', n:'HAT TRICK', s:'ブル3本 ― ハットトリック！', fever:2 });
+      if(rs >= 152) out.push({ key:'hight', n:'HIGH TON !!', s:'1ラウンド ' + rs + '点', fever:2 });
+      else if(rs >= 101) out.push({ key:'lowt', n:'LOW TON', s:'1ラウンド ' + rs + '点' });
+      return out;
+    }
+    /* main award's sub-line, with any other simultaneously-earned awards listed after it */
+    function awardSubWithOthers(main, awards){
+      var others = awards.filter(function(a){ return a !== main; }).map(function(a){ return a.n.replace(/\s*!+$/, ''); });
+      return main.s + (others.length ? '　＋同時成立：' + others.join(' ／ ') : '');
+    }
+
     /* ================= COUNT-UP ================= */
     function startCountup(){
       runId++;
       G = { mode:'countup', screen:'play', turn:'player', round:1, maxRound:8,
-            dartsThrown:0, total:0, roundDarts:[], bulls:0, hatTricks:0, ton80:0, phoenix:0, maxRoundScore:0 };
+            dartsThrown:0, total:0, roundDarts:[], bulls:0, hatTricks:0, ton80:0, phoenix:0, bed:0, highTon:0, lowTon:0, maxRoundScore:0 };
       el.title.hidden = true; el.result.hidden = true;
       el.modeName.textContent = 'カウントアップ';
       el.scoreLabel.textContent = 'SCORE';
@@ -1155,19 +1185,21 @@
       var darts = G.roundDarts;
       var rs = darts.reduce(function(a,d){ return a+d.points; }, 0);
       G.maxRoundScore = Math.max(G.maxRoundScore, rs);
-      var award = null;
-      var allBull = darts.every(function(d){ return d.kind==='bull'; });
-      var allInner = allBull && darts.every(function(d){ return d.inner; });
-      var sameNum = darts[0].base && darts[0].base !== 'BULL' && darts.every(function(d){ return d.base === darts[0].base; });
-      if(rs === 180){ award = { n:'TON 80 !!', s:'1ラウンド180点 ― 完璧な3本', fever:3 }; G.ton80++; }
-      else if(allInner){ award = { n:'PHOENIX EYE', s:'THREE IN THE BLACK ― インナーブル3本、最高峰のアワード！', fever:3 }; G.phoenix++; G.hatTricks++; }
-      else if(allBull){ award = { n:'HAT TRICK', s:'ブル3本 ― ハットトリック！', fever:2 }; G.hatTricks++; }
-      else if(rs >= 150) award = { n:'HIGH TON !!', s:'1ラウンド ' + rs + '点', fever:2 };
-      else if(sameNum) award = { n:'THREE IN A BED', s:darts[0].base + ' に3本そろえた' };
-      else if(rs >= 100) award = { n:'LOW TON', s:'1ラウンド ' + rs + '点' };
+      // every earned award is tallied (they stack); the biggest one is the main display
+      var awards = judgeAwards(darts);
+      awards.forEach(function(a){
+        if(a.key==='phoenix') G.phoenix++;
+        else if(a.key==='ton80') G.ton80++;
+        else if(a.key==='hat') G.hatTricks++;
+        else if(a.key==='bed') G.bed++;
+        else if(a.key==='hight') G.highTon++;
+        else if(a.key==='lowt') G.lowTon++;
+      });
+      var award = awards.length ? awards[0] : null;
+      var awardSub = award ? awardSubWithOthers(award, awards) : '';
       setTimeout(function(){
         if(myRun !== runId) return;
-        if(award){ if(award.fever) feverShow(award.n, award.s, award.fever); else showAward(award.n, award.s); }
+        if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else showAward(award.n, awardSub); }
         setTimeout(function(){
           if(myRun !== runId) return;
           clearStuck();
@@ -1200,6 +1232,9 @@
         '<div class="stat"><div class="k">TON 80</div><div class="v">' + G.ton80 + ' 回</div></div>' +
         '<div class="stat"><div class="k">PHOENIX EYE / THREE IN THE BLACK</div><div class="v">' + G.phoenix + ' 回</div></div>' +
         '<div class="stat"><div class="k">ハットトリック</div><div class="v">' + G.hatTricks + ' 回</div></div>' +
+        '<div class="stat"><div class="k">THREE IN A BED</div><div class="v">' + G.bed + ' 回</div></div>' +
+        '<div class="stat"><div class="k">HIGH TON（152点〜）</div><div class="v">' + G.highTon + ' 回</div></div>' +
+        '<div class="stat"><div class="k">LOW TON（101点〜）</div><div class="v">' + G.lowTon + ' 回</div></div>' +
         '</div>' +
         '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
@@ -1345,7 +1380,7 @@
       mapPulse = {};
       G = { mode:'kunitori', screen:'play', turn:'player', round:1, maxRound:10,
             dartsThrown:0, roundDarts:[], marks:{}, tripleNums:{}, innerBull:false, scoreP:0, scoreC:0,
-            onPlayerHit: null };
+            awards:{}, onPlayerHit: null };
       G.onPlayerHit = kunitoriHit;
       el.title.hidden = true; el.result.hidden = true;
       el.modeName.textContent = '国取り';
@@ -1437,15 +1472,24 @@
       var rd = G.roundDarts || []; G.roundDarts = [];
       var events = resolveCaptures('player');
       clearStuck();
-      // round awards and big captures get the full-screen FEVER celebration
-      var feverTier = 0, feverTitle = '', feverSub = '';
-      if(rd.length === 3 && rd.every(function(d){ return d.kind==='bull' && d.inner; })){ feverTier = 3; feverTitle = 'PHOENIX EYE'; feverSub = 'THREE IN THE BLACK ― インナーブル3本、最高峰のアワード！'; }
-      else if(rd.length === 3 && rd.every(function(d){ return d.kind==='bull'; })){ feverTier = 2; feverTitle = 'HAT TRICK'; feverSub = 'ブル3本 ― ハットトリック！'; }
+      // round awards use the same official judgeAwards() as count-up (awards stack, all tallied);
+      // the biggest award is the main display, big captures get the FEVER celebration when no award fired
+      var awards = judgeAwards(rd);
+      awards.forEach(function(a){ G.awards[a.key] = (G.awards[a.key] || 0) + 1; });
+      var feverTier = 0, feverTitle = '', feverSub = '', plainAward = null;
+      if(awards.length){
+        var main = awards[0];
+        if(main.fever){ feverTier = main.fever; feverTitle = main.n; feverSub = awardSubWithOthers(main, awards); }
+        else plainAward = { n: main.n, s: awardSubWithOthers(main, awards) };
+      }
       else if(lastCaptureInfo.gained >= 3){ feverTier = 3; feverTitle = '怒涛の制圧！'; feverSub = events[0] || ''; }
       else if(lastCaptureInfo.gained >= 2 || lastCaptureInfo.stole){ feverTier = 2; feverTitle = lastCaptureInfo.stole ? '領地奪取！' : '二領地制圧！'; feverSub = events[0] || ''; }
       if(feverTier){
         feverShow(feverTitle, feverSub, feverTier);
         await sleep(feverTier >= 3 ? 2500 : 1900); if(myRun !== runId) return;
+      } else if(plainAward){
+        showAward(plainAward.n, plainAward.s);
+        await sleep(2000); if(myRun !== runId) return;
       }
       G.marks = {}; G.tripleNums = {}; G.innerBull = false; el.marksRow.innerHTML = '';
       updateKunitoriHud();
@@ -1544,6 +1588,7 @@
     }
     function showKunitoriResult(){
       G.screen = 'result'; handDart.visible = false;
+      var aw = function(k){ return (G.awards && G.awards[k]) || 0; };
       var mine = terrCount('player'), cpu = terrCount('cpu');
       var win = mine > cpu || (mine === cpu && G.scoreP >= G.scoreC);
       var draw = mine === cpu && G.scoreP === G.scoreC;
@@ -1556,6 +1601,7 @@
         '<div class="stat"><div class="k">制圧した領地</div><div class="v">' + mine + ' / ' + territories.length + '</div></div>' +
         '<div class="stat"><div class="k">ラウンド</div><div class="v">' + G.maxRound + '</div></div>' +
         '</div>' +
+        '<div class="rules" style="margin:0 0 14px">あなたの<b>アワード</b>：PHOENIX EYE ' + aw('phoenix') + '回 ／ TON 80 ' + aw('ton80') + '回 ／ THREE IN A BED ' + aw('bed') + '回 ／ HAT TRICK ' + aw('hat') + '回 ／ HIGH TON ' + aw('hight') + '回 ／ LOW TON ' + aw('lowt') + '回</div>' +
         '<button class="bigbtn" id="againBtn">もう一度戦う</button>' +
         '<button class="ghostbtn" id="mapBtn2">最終マップを見る</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
