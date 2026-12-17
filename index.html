@@ -1226,125 +1226,184 @@
       saki: { root:[349,440,523], high:[698,880,1047,1397], chord:[349,440,523,698] },
       gold: { root:[262,330,392], high:[523,659,784,1047], chord:[262,330,392,523] }
     };
-    /* --- electric guitar (award SE): Karplus-Strong plucked strings run
-       through a WaveShaper distortion + lowpass "amp". Buffers are
-       rendered once per (pitch, damping, length) and cached; a power
-       chord is root + fifth + octave plucked a few ms apart, palm-muted
-       variants use heavier damping so they choke off short and chunky.
-       The old brass/sparkle fanfare is gone from awards — drums and the
-       bass floor stay, so the weight under the voice is unchanged. --- */
-    var GUITAR_KEYS = {
-      mio:  { root:98.00 },   /* G2 — bright G major */
-      rei:  { root:82.41 },   /* E2 — cool E minor */
-      saki: { root:87.31 },   /* F2 — warm F major */
-      gold: { root:130.81 }   /* C3 */
+    /* --- piano-led award ensemble (replaces the old single electric
+       guitar): piano is the lead voice, supported by the instruments
+       that sit naturally with it — warm strings, glockenspiel bells,
+       a soft drum kit and a round bass. There is NO distortion anywhere
+       and every level is set well below the old guitar version, so the
+       phrase lifts the mood without shouting, and its parts are voiced
+       to leave the character voice easy to hear: strings stay dark and
+       quiet underneath, bells sparkle high and sparse above the voice
+       range, the piano decays quickly instead of sustaining over
+       speech, and the drums are soft hits rather than a rock kit.
+       Tier thickness: 1 = piano arpeggio alone (plus one bell glint),
+       2 = piano chords + strings pad + light bells and drums,
+       3 = the full ensemble building through an uplifting
+       I–V–vi–IV climb (rei: i–VI–III–VII, the same hopeful lift in
+       minor) to one bright peak chord that rings gently under the
+       voice. Keys keep the per-character colours of FANFARE_KEYS:
+       mio = bright G major, rei = cool E minor lifting to major,
+       saki = warm F major, gold = C major. --- */
+    var PIANO_KEYS = {
+      mio:  { tonic:67, chords:[[0,4,7,12],[7,11,14,19],[9,12,16,21],[5,9,12,17]],   bass:[-12,-17,-15,-19] },
+      rei:  { tonic:64, chords:[[0,3,7,12],[8,12,15,20],[10,14,17,22],[10,14,17,21]], bass:[-12,-16,-9,-14] },
+      saki: { tonic:65, chords:[[0,4,7,12],[7,11,14,19],[2,5,9,14],[10,14,17,22]],   bass:[-12,-17,-15,-19] },
+      gold: { tonic:60, chords:[[0,4,7,12],[7,11,14,19],[9,12,16,21],[5,9,12,17]],   bass:[-12,-5,-3,-7] }
     };
-    var _guitarBus = null;
-    function guitarBus(){
+    function mf(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
+    var _ensBus = null;
+    function ensBus(){
       var ac = audio(); if(!ac) return null;
-      if(_guitarBus) return _guitarBus;
-      var shaper = ac.createWaveShaper();
-      var curve = new Float32Array(512), drive = 42;
-      for(var i=0;i<512;i++){ var x = i/255.5 - 1; curve[i] = (1+drive)*x/(1+drive*Math.abs(x)); }
-      shaper.curve = curve; shaper.oversample = '2x';
-      var amp = ac.createBiquadFilter(); amp.type = 'lowpass'; amp.frequency.value = 5200; amp.Q.value = 0.6;
-      var g = ac.createGain(); g.gain.value = 0.5;
-      shaper.connect(amp); amp.connect(g); g.connect(outBus());
-      _guitarBus = shaper;
-      return _guitarBus;
+      if(_ensBus) return _ensBus;
+      /* gentle shared space: a soft lowpass (nothing harsh up top), a
+         modest gain ceiling, and a faint short echo so piano and bells
+         feel like one room — wet level kept low so attacks stay clear */
+      var g = ac.createGain(); g.gain.value = 0.82;
+      var f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 5400; f.Q.value = 0.4;
+      f.connect(g); g.connect(outBus());
+      var dly = ac.createDelay(0.5); dly.delayTime.value = 0.17;
+      var fb = ac.createGain(); fb.gain.value = 0.16;
+      var wet = ac.createGain(); wet.gain.value = 0.10;
+      f.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(g);
+      _ensBus = f;
+      return _ensBus;
     }
-    var _ksCache = {};
-    function ksBuffer(freq, dur, damp){
-      var ac = audio(); if(!ac) return null;
-      var key = freq.toFixed(1) + '_' + Math.round(damp*10000) + '_' + dur.toFixed(2);
-      if(_ksCache[key]) return _ksCache[key];
-      var sr = ac.sampleRate, len = Math.max(1, Math.floor(sr*dur));
-      var buf = ac.createBuffer(1, len, sr), d = buf.getChannelData(0);
-      var n = Math.max(2, Math.round(sr/freq));
-      for(var i=0;i<n && i<len;i++) d[i] = Math.random()*2-1;
-      for(var j=n+1;j<len;j++){
-        var v = damp * 0.5 * (d[j-n] + d[j-n-1]);
-        d[j] = v > 1 ? 1 : (v < -1 ? -1 : v);
-      }
-      /* normalise the rendered string so chord voicings stay balanced */
-      var peak = 0.0001;
-      for(var p=0;p<len;p++){ var a = Math.abs(d[p]); if(a > peak) peak = a; }
-      var sc = 0.85/peak;
-      for(var q=0;q<len;q++) d[q] *= sc;
-      _ksCache[key] = buf;
-      return buf;
-    }
-    function pluck(freq, t0, dur, vol, opts){
+    function pianoNote(midi, t0, dur, vol){
       var ac = audio(); if(!ac) return;
-      var bus = guitarBus(); if(!bus) return;
-      var o = opts || {};
-      var buf = ksBuffer(freq, dur, o.mute ? 0.978 : 0.9965);
-      if(!buf) return;
-      var src = ac.createBufferSource(); src.buffer = buf;
-      if(o.bend){
-        src.playbackRate.setValueAtTime(0.92, ac.currentTime+t0);
-        src.playbackRate.exponentialRampToValueAtTime(1.0, ac.currentTime+t0+0.16);
-      }
-      var g = ac.createGain(); g.gain.value = vol;
-      src.connect(g); g.connect(bus);
-      src.start(ac.currentTime+t0);
+      var bus = ensBus(); if(!bus) return;
+      var freq = mf(midi), now = ac.currentTime + t0;
+      /* a piano string is bright at the strike and mellows as it dies:
+         four partials, each with its own shorter decay, through one
+         envelope per partial — no sustain pedal wash over the voice */
+      var partials = [
+        { r:1, type:'triangle', g:1.00, d:1.00 },
+        { r:2, type:'sine',     g:0.36, d:0.55 },
+        { r:3, type:'sine',     g:0.15, d:0.32 },
+        { r:4, type:'sine',     g:0.06, d:0.20 }
+      ];
+      partials.forEach(function(p){
+        var o = ac.createOscillator(), gn = ac.createGain();
+        o.type = p.type; o.frequency.value = freq * p.r;
+        var pd = Math.max(0.12, dur * p.d);
+        gn.gain.setValueAtTime(0.0001, now);
+        gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * p.g), now + 0.005);
+        gn.gain.exponentialRampToValueAtTime(0.0001, now + pd);
+        o.connect(gn); gn.connect(bus);
+        o.start(now); o.stop(now + pd + 0.05);
+      });
+      /* hammer tick: a breath of band-passed noise at the strike */
+      noiseBurst(t0, 0.018, 2600, vol * 0.22, 'bandpass');
     }
-    function powerChord(rootFreq, t0, dur, vol, mute){
-      /* root / fifth / octave, strummed a few ms apart */
-      pluck(rootFreq,     t0,        dur, vol,        { mute:mute });
-      pluck(rootFreq*1.5, t0 + 0.008, dur, vol*0.85,  { mute:mute });
-      pluck(rootFreq*2,   t0 + 0.016, dur, vol*0.8,   { mute:mute });
+    function pianoChord(midis, t0, dur, vol, strum){
+      var st = strum == null ? 0.014 : strum;
+      midis.forEach(function(m, i){ pianoNote(m, t0 + i * st, dur, vol); });
     }
-    function semi(rootFreq, n){ return rootFreq * Math.pow(2, n/12); }
+    function stringsNote(midi, t0, dur, vol){
+      var ac = audio(); if(!ac) return;
+      var bus = ensBus(); if(!bus) return;
+      var now = ac.currentTime + t0, freq = mf(midi);
+      [-5, 4].forEach(function(cents){
+        var o = ac.createOscillator(), gn = ac.createGain(), f = ac.createBiquadFilter();
+        o.type = 'triangle'; o.frequency.value = freq; o.detune.value = cents;
+        f.type = 'lowpass'; f.frequency.value = 1150; f.Q.value = 0.5;
+        gn.gain.setValueAtTime(0.0001, now);
+        gn.gain.exponentialRampToValueAtTime(vol, now + Math.min(0.22, dur * 0.3));
+        gn.gain.setValueAtTime(vol, now + Math.max(0.05, dur - Math.min(0.3, dur * 0.35)));
+        gn.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o.connect(f); f.connect(gn); gn.connect(bus);
+        o.start(now); o.stop(now + dur + 0.05);
+      });
+    }
+    function stringsChord(midis, t0, dur, vol){
+      midis.forEach(function(m){ stringsNote(m, t0, dur, vol); });
+    }
+    function bellNote(midi, t0, dur, vol){
+      var ac = audio(); if(!ac) return;
+      var bus = ensBus(); if(!bus) return;
+      var now = ac.currentTime + t0, freq = mf(midi);
+      /* glockenspiel: inharmonic partials, fast strike, long shimmer */
+      [ { r:1, g:1.00, d:1.00 }, { r:2.76, g:0.30, d:0.45 }, { r:5.40, g:0.09, d:0.22 } ].forEach(function(p){
+        var o = ac.createOscillator(), gn = ac.createGain();
+        o.type = 'sine'; o.frequency.value = freq * p.r;
+        var pd = Math.max(0.1, dur * p.d);
+        gn.gain.setValueAtTime(0.0001, now);
+        gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * p.g), now + 0.004);
+        gn.gain.exponentialRampToValueAtTime(0.0001, now + pd);
+        o.connect(gn); gn.connect(bus);
+        o.start(now); o.stop(now + pd + 0.05);
+      });
+    }
+    /* soft kit: rounded kick, brushed snare, feather hats — support,
+       never the drive the old rock kit under the guitar had */
+    function softKick(t0, vol){ tone(128, t0, 0.16, 'sine', vol, 50); }
+    function softSnare(t0, vol){ noiseBurst(t0, 0.09, 1900, vol, 'bandpass'); tone(190, t0, 0.06, 'triangle', vol * 0.5, 130); }
+    function softHat(t0, vol){ noiseBurst(t0, 0.035, 8200, vol, 'highpass'); }
     function playFanfare(tier, charKey){
       if(!audio()) return;
-      var gk = GUITAR_KEYS[charKey] || GUITAR_KEYS.gold;
-      var R = gk.root;
-      slashSfx(0);
-      if(tier <= 1){ /* small award: two palm-muted chugs, then one bent
-                        single note — a short choked lick, nothing more */
-        bassNote(R, 0.02, 0.38, 0.20);
-        kick(0.02, 0.32);
-        pluck(R, 0.02, 0.16, 0.42, { mute:true });
-        pluck(semi(R,7), 0.13, 0.16, 0.40, { mute:true });
-        pluck(R*2, 0.24, 0.42, 0.44, { bend:true });
+      var pk = PIANO_KEYS[charKey] || PIANO_KEYS.gold;
+      var T = pk.tonic, CH = pk.chords, BS = pk.bass;
+      function chordMidi(ci, up){ return CH[ci].map(function(o){ return T + o + (up || 0); }); }
+      if(tier <= 1){ /* small award: piano arpeggio only — the tonic
+                        chord climbs and opens an octave, one bell glint
+                        on the last note, a quiet bass root underneath.
+                        Light, quick, and gone before the voice line. */
+        bassNote(mf(T + BS[0]), 0.02, 0.5, 0.12);
+        var arp = CH[0].concat([CH[0][1] + 12, CH[0][2] + 12]);
+        arp.forEach(function(o, i){ pianoNote(T + o, 0.02 + i * 0.07, 0.6, 0.16); });
+        bellNote(T + CH[0][2] + 24, 0.02 + (arp.length - 1) * 0.07, 0.7, 0.045);
         return;
       }
-      if(tier === 2){ /* medium award: power-chord chugs building to an
-                         open ringing chord on the fifth, back to root */
-        bassNote(R, 0.02, 0.34, 0.24);
-        bassNote(semi(R,7), 0.50, 0.44, 0.22);
-        kick(0.02, 0.44); snare(0.04, 0.13);
-        powerChord(R, 0.02, 0.18, 0.40, true);
-        powerChord(R, 0.18, 0.18, 0.42, true);
-        powerChord(R, 0.34, 0.34, 0.46, false);
-        snare(0.34, 0.14);
-        powerChord(semi(R,7), 0.52, 0.36, 0.44, false);
-        kick(0.52, 0.40);
-        powerChord(R, 0.72, 0.55, 0.42, false);
-        pluck(R*4, 0.74, 0.4, 0.20, {});
+      if(tier === 2){ /* medium award: piano chords (I → V → IV, each
+                         strummed) over a strings pad that follows the
+                         same climb, bells tracing the chord tops, soft
+                         kick and hats marking the changes, warm bass */
+        stringsChord(chordMidi(0), 0.02, 0.85, 0.030);
+        stringsChord(chordMidi(3), 0.80, 0.95, 0.032);
+        pianoChord(chordMidi(0), 0.02, 0.75, 0.145);
+        pianoChord(chordMidi(1), 0.42, 0.70, 0.150);
+        pianoChord(chordMidi(3), 0.82, 1.05, 0.155);
+        bassNote(mf(T + BS[0]), 0.02, 0.4, 0.14);
+        bassNote(mf(T + BS[1]), 0.42, 0.4, 0.13);
+        bassNote(mf(T + BS[3]), 0.82, 0.8, 0.14);
+        softKick(0.02, 0.20); softKick(0.82, 0.22);
+        softHat(0.22, 0.028); softHat(0.62, 0.028); softHat(1.02, 0.032);
+        bellNote(T + CH[1][3] + 12, 0.44, 0.6, 0.05);
+        bellNote(T + CH[3][3] + 12, 0.84, 0.9, 0.055);
+        pianoNote(T + CH[3][2] + 24, 1.06, 0.8, 0.10);
         return;
       }
-      /* tier 3: full riff — muted power-chord groove, drum roll under it,
-         crash, then a sustained long-tone chord the voice rides over */
-      bassNote(R, 0.02, 1.10, 0.26);
-      bassNote(semi(R,7), 0.46, 0.60, 0.20);
-      for(var i=0;i<6;i++) snare(i*0.055, 0.04 + i*0.013);
-      kick(0.02, 0.46);
-      powerChord(R, 0.02, 0.16, 0.42, true);
-      powerChord(R, 0.14, 0.16, 0.42, true);
-      powerChord(R, 0.26, 0.16, 0.44, true);
-      powerChord(semi(R,7), 0.38, 0.20, 0.46, true);
-      kick(0.38, 0.48); snare(0.38, 0.15);
-      powerChord(R, 0.52, 0.18, 0.46, true);
-      powerChord(semi(R,10), 0.64, 0.20, 0.46, true);
-      powerChord(semi(R,7), 0.76, 0.22, 0.48, false);
-      kick(0.76, 0.52); snare(0.76, 0.16); cymbal(0.76, 0.7, 0.11);
-      /* long tone: open root power chord, gently under the voice */
-      bassNote(R, 1.02, 1.15, 0.24);
-      powerChord(R, 1.02, 1.45, 0.36, false);
-      pluck(R*2, 1.04, 1.3, 0.22, { bend:true });
-      kick(1.02, 0.42); cymbal(1.02, 0.9, 0.08);
+      /* tier 3: full ensemble — a fast rising piano arpeggio opens it,
+         then the whole band climbs the four-chord lift (piano chords,
+         strings swelling chord to chord, bass walking the roots, soft
+         drums keeping a gentle pulse, hats on the off-beats). At the
+         top, one bright peak: the tonic chord an octave up in piano,
+         bells and strings together and a soft cymbal wash — then it
+         settles to a quiet ringing tonic the voice rides over. */
+      var intro = CH[0].concat([CH[0][1] + 12, CH[0][2] + 12, CH[1][1] + 12, CH[1][2] + 12]);
+      intro.forEach(function(o, i){ pianoNote(T + o, 0.02 + i * 0.052, 0.55, 0.14); });
+      var beat = [0.46, 0.76, 1.06, 1.36];
+      beat.forEach(function(bt, ci){
+        pianoChord(chordMidi(ci), bt, 0.62, 0.140 + ci * 0.006);
+        stringsChord(chordMidi(ci), bt, 0.58, 0.028 + ci * 0.004);
+        bassNote(mf(T + BS[ci]), bt, 0.34, 0.145);
+        softKick(bt, 0.21 + ci * 0.012);
+        softHat(bt + 0.15, 0.026);
+      });
+      softSnare(0.76, 0.055); softSnare(1.36, 0.065);
+      bellNote(T + CH[2][3] + 12, 1.08, 0.6, 0.048);
+      bellNote(T + CH[3][3] + 12, 1.38, 0.7, 0.052);
+      /* the peak */
+      pianoChord(chordMidi(0, 12), 1.68, 1.35, 0.150);
+      pianoChord(chordMidi(0), 1.68, 1.1, 0.110);
+      stringsChord(chordMidi(0, 12), 1.68, 1.5, 0.036);
+      stringsChord(chordMidi(0), 1.68, 1.5, 0.030);
+      bassNote(mf(T + BS[0]), 1.68, 1.1, 0.16);
+      softKick(1.68, 0.26);
+      cymbal(1.68, 0.8, 0.045);
+      [0, 1, 2, 3].forEach(function(i){
+        bellNote(T + CH[0][i] + 24, 1.68 + i * 0.085, 1.1, 0.052);
+      });
+      pianoNote(T + CH[0][2] + 24, 2.02, 1.0, 0.085);
     }
     function sfx(name){
       if(!audio()) return;
