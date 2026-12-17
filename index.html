@@ -381,6 +381,15 @@
       #cutin.static{ animation:none; opacity:1; transform:none; }
       #cutin .cchar{ filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)); }
       #cutin .cchar svg{ display:block; width:100%; height:auto; }
+      /* generated illustration (chars/<char>.png): shown in the cut-in only
+         when it loads; otherwise the inline SVG below stays as the fallback */
+      #cutin .charImg{
+        display:none; width:100%; height:auto; border-radius:16px;
+        border:2px solid rgba(255,255,255,.92); box-shadow:0 14px 34px rgba(0,0,0,.5);
+      }
+      #cutin[data-img="on"] .charImg{ display:block; }
+      #cutin[data-img="on"] .charSvg{ display:none !important; }
+      #cutin[data-img="on"] .cname{ left:10px; bottom:10px; }
       #cutin .cbubble{
         position:absolute; right:88%; top:6%; width:min(52vw,215px);
         background:#fff; color:#1c2430; border:2.5px solid #1c2430; border-radius:14px;
@@ -423,6 +432,7 @@
         </div>
         <div class="hbtns">
           <button class="iconbtn" id="mapBtn" hidden>地図</button>
+          <button class="iconbtn" id="voiceBtn" aria-pressed="true">声 ON</button>
           <button class="iconbtn" id="menuBtn">モード</button>
         </div>
       </div>
@@ -446,10 +456,13 @@
       <div id="flashFx"></div>
       <div id="fever"><div class="frays"></div><div class="ftitle"></div><div class="fsub"></div></div>
       <canvas id="confettiCv"></canvas>
-      <!-- Original mascot cut-in: this game's own character, drawn as inline SVG. Big awards only. -->
+      <!-- Award cut-in: generated illustration (chars/<char>.png) when it loads,
+           inline SVG characters as the fallback. Big awards only.
+           Light scenes such as the title screen always use the SVG. -->
       <div id="cutin" aria-hidden="true" data-char="mio" data-variant="ton80">
         <div class="cbubble" id="cutinLine"></div>
         <div class="cchar" aria-hidden="true">
+        <img class="charImg" id="cutinImg" alt="" draggable="false">
         <div class="charSvg mio">
           <svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
             <!-- ponytail (signature silhouette, tied high on the right) -->
@@ -628,7 +641,7 @@
           </button>
           <button class="modebtn" id="startCricket">
             <span class="t">クリケットカウントアップ<span class="tag">公式</span></span>
-            <span class="d">フェニックス公式「CRICKET COUNT-UP」。対象はクリケットナンバー（20・19・18・17・16・15・ブル）だけ。3本×8ラウンドで、入ったマークと得点を稼ぐ練習モード。未マークの異なるナンバーへトリプル3本で「WHITE HORSE」、1ラウンド5マーク以上で「MARK」アワード、9マークが最高です。</span>
+            <span class="d">フェニックス公式「CRICKET COUNT-UP」。対象はクリケットナンバー（20・19・18・17・16・15・ブル）だけ。3本×8ラウンドで、入ったマークと得点を稼ぐ練習モード。15〜20の異なるナンバーへトリプル3本で「WHITE HORSE」（ブルは対象外・マーク済みでも成立）、1ラウンド5マーク以上で「MARK」アワード、9マークが最高です。</span>
           </button>
           <button class="modebtn" id="startKunitori">
             <span class="t">国取り</span>
@@ -662,7 +675,7 @@
             <b>投げ方</b>：画面をドラッグして狙い、そのまま指を上に弾く（フリック）と投げます。<b>緑の丸が今離した時に当たる場所</b>で、スワイプ中も指の軌跡と一緒に動くので、丸の色が緑の時に離せば狙い通り当たります。パワーの緑ゾーンは広めで、多少弱くても強くても大きくは外れません。キーボードは矢印キーで照準、スペースで投げられます。<br>
             <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。<br>
             <b>アワード</b>（フェニックス公式定義・複数同時成立）：インナーブル3本＝PHOENIX EYE（THREE IN THE BLACK）、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152点以上＝HIGH TON、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。<br>
-            <b>クリケットカウントアップ</b>：対象ナンバーは20・19・18・17・16・15・ブルのみ（他は0点・0マーク）。シングル1マーク／ダブル2マーク／トリプル3マーク、ブルはアウター1マーク・インナー2マーク。得点はナンバー×倍率、ブルはアウター25点・インナー50点。3マークでそのナンバーはクローズ表示になります。<b>WHITE HORSE</b>＝そのラウンド開始時点で未マーク（0マーク）だった異なるクリケットナンバー3つへトリプルを1本ずつ（ブルはインナーブルがトリプル相当）。<b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。
+            <b>クリケットカウントアップ</b>：対象ナンバーは20・19・18・17・16・15・ブルのみ（他は0点・0マーク）。シングル1マーク／ダブル2マーク／トリプル3マーク、ブルはアウター1マーク・インナー2マーク。得点はナンバー×倍率、ブルはアウター25点・インナー50点。3マークでそのナンバーはクローズ表示になります。<b>WHITE HORSE</b>＝15〜20の異なるクリケットナンバー3つへトリプルを1本ずつ（ブルは対象外、マーク済みかどうかは不問）。<b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。
           </div>
         </div>
       </div>
@@ -1343,18 +1356,144 @@
     }
     /* ---- Character cut-in: ONLY for the biggest awards, one line each ---- */
     var CUTIN_LINES = [
-      { match:'PHOENIX EYE', char:'saki', variant:'phoenix', name:'サキ ― お姉さん系', line:'あらあら、インナーブル3本。…ねえ、ご褒美に何が欲しい？' },
-      { match:'WHITE HORSE', char:'rei', variant:'whitehorse', name:'レイ ― クール系', line:'WHITE HORSE。未マーク3つにトリプル…悪くない、認める。' },
-      { match:'TON 80', char:'mio', variant:'ton80', name:'ミオ ― 後輩系', line:'すごーい！ トリプル20×3、TON 80！ ドキドキしちゃった！' },
-      { match:'THREE IN A BED', char:'mio', variant:'bed', name:'ミオ ― 後輩系', line:'THREE IN A BED！ 同じ数字に3本そろえるなんて、やるじゃん！' },
-      { match:'制圧', char:'rei', variant:'capture', name:'レイ ― クール系', line:'領地、確保。…ふん、見直した。' },
-      { match:'奪取', char:'rei', variant:'capture', name:'レイ ― クール系', line:'奪取、完了。…次も、期待してる。' }
+      { match:'PHOENIX EYE', char:'saki', variant:'phoenix', name:'サキ ― お姉さん系', file:'phoenix_eye_saki.mp3', line:'フェニックスアイ…インナーブル3本、鳥肌立っちゃった' },
+      { match:'WHITE HORSE', char:'rei', variant:'whitehorse', name:'レイ ― クール系', file:'white_horse_rei.mp3', line:'ホワイトホース。…悪くない' },
+      { match:'TON 80', char:'mio', variant:'ton80', name:'ミオ ― 後輩系', file:'ton80_mio.mp3', line:'トンエイティー！ 180点、全力で決めたね！' },
+      { match:'HIGH TON', char:'saki', variant:'hight', name:'サキ ― お姉さん系', file:'high_ton_saki.mp3', line:'ハイトン…ふふ、やるじゃない。もっと見せて？' },
+      { match:'LOW TON', char:'mio', variant:'ton80', name:'ミオ ― 後輩系', file:'low_ton_mio.mp3', line:'ロートン！ いい流れだね、このまま行っちゃお！' },
+      { match:'THREE IN A BED', char:'mio', variant:'bed', name:'ミオ ― 後輩系', file:'three_in_a_bed_mio.mp3', line:'スリーインアベッド！ 同じ数字に3本、すごい！' },
+      { match:'HAT TRICK', char:'rei', variant:'capture', name:'レイ ― クール系', file:'hat_trick_rei.mp3', line:'ハットトリック。ブル3本、完璧' },
+      { match:'制圧', char:'rei', variant:'capture', name:'レイ ― クール系', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' },
+      { match:'奪取', char:'rei', variant:'capture', name:'レイ ― クール系', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' }
     ];
+    /* ---- Mascot voices: real voice files first (voice/<file>.mp3, placed
+       next to the game), falling back to browser SpeechSynthesis (Japanese,
+       per-character pitch/rate) only when a file is missing or fails.
+       Every call is guarded: if audio is unavailable the game just stays
+       silent and never stalls. ---- */
+    var VOICE_PROFILES = {
+      mio:  { pitch:1.55, rate:1.12 },
+      rei:  { pitch:0.8,  rate:0.92 },
+      saki: { pitch:1.15, rate:0.96 }
+    };
+    var voiceMuted = false;
+    var voiceUnlocked = false;
+    var jaVoice = null;
+    function pickJaVoice(){
+      try{
+        if(!('speechSynthesis' in window)) return null;
+        var vs = window.speechSynthesis.getVoices() || [];
+        for(var i=0;i<vs.length;i++){ if(vs[i].lang && vs[i].lang.toLowerCase().indexOf('ja') === 0) return vs[i]; }
+        return null;
+      }catch(e){ return null; }
+    }
+    if('speechSynthesis' in window){
+      try{
+        jaVoice = pickJaVoice();
+        window.speechSynthesis.onvoiceschanged = function(){ jaVoice = pickJaVoice(); };
+      }catch(e){}
+    }
+    function stopSpeech(){ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){} }
+    function speakEntry(entry){
+      if(!entry || voiceMuted) return;
+      try{
+        if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+        var u = new SpeechSynthesisUtterance(entry.line);
+        u.lang = 'ja-JP';
+        if(!jaVoice) jaVoice = pickJaVoice();
+        if(jaVoice) u.voice = jaVoice;
+        var p = VOICE_PROFILES[entry.char] || { pitch:1, rate:1 };
+        u.pitch = p.pitch; u.rate = p.rate; u.volume = 1;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }catch(e){ /* voice is decoration only; ignore failures */ }
+    }
+    var voiceAudio = null;
+    function stopVoiceAudio(){
+      try{ if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime = 0; } }catch(e){}
+    }
+    function playVoice(entry){
+      if(!entry || voiceMuted) return;
+      if(entry.file){
+        try{
+          if(!voiceAudio) voiceAudio = new Audio();
+          var fellBack = false;
+          var fallback = function(){ if(fellBack) return; fellBack = true; speakEntry(entry); };
+          voiceAudio.onerror = fallback;
+          stopSpeech();
+          voiceAudio.src = 'voice/' + entry.file;
+          voiceAudio.currentTime = 0;
+          var pr = voiceAudio.play();
+          if(pr && pr.catch) pr.catch(fallback);
+          return;
+        }catch(e){ speakEntry(entry); return; }
+      }
+      speakEntry(entry);
+    }
+    function unlockVoice(){
+      // Audio may only start after a user gesture on strict browsers; the
+      // player's taps/throws are that gesture, so unlock on the first one:
+      // prime the voice <audio> element and the speech fallback.
+      if(voiceUnlocked) return; voiceUnlocked = true;
+      try{ if(!voiceAudio) voiceAudio = new Audio(); }catch(e){}
+      try{
+        if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+        var u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+      }catch(e){}
+    }
+    /* ---- Cut-in art: generated illustration first, SVG fallback ----
+       The award cut-in tries the generated illustration at the relative
+       path chars/<char>.png (placed next to the game, same layout as
+       voice/), then the copy bundled with this page at
+       assets/chars/<char>.png. If neither loads, the inline SVG character
+       stays on screen, so the cut-in never breaks. Light scenes such as
+       the title screen always keep the SVG and never touch these files. */
+    var charImgState = {};   // char -> 'ok' | 'fail' (absent: not settled yet)
+    var charImgUrl = {};     // char -> the URL that actually loaded
+    var charImgWaiters = {}; // char -> [callbacks] while a load is in flight
+    function loadCharImg(char){
+      if(charImgState[char] || charImgWaiters[char]) return;
+      charImgWaiters[char] = [];
+      var urls = ['chars/' + char + '.png', 'assets/chars/' + char + '.png'];
+      var i = 0;
+      var settle = function(ok, url){
+        charImgState[char] = ok ? 'ok' : 'fail';
+        if(ok) charImgUrl[char] = url;
+        var ws = charImgWaiters[char] || [];
+        delete charImgWaiters[char];
+        for(var j=0;j<ws.length;j++) ws[j](ok);
+      };
+      var attempt = function(){
+        if(i >= urls.length){ settle(false, ''); return; }
+        var url = urls[i++];
+        var im = new Image();
+        im.onload = function(){ settle(true, url); };
+        im.onerror = attempt;
+        im.src = url;
+      };
+      attempt();
+    }
+    function whenCharImg(char, cb){
+      if(charImgState[char] === 'ok'){ cb(true); return; }
+      if(charImgState[char] === 'fail'){ cb(false); return; }
+      loadCharImg(char);
+      if(charImgWaiters[char]) charImgWaiters[char].push(cb);
+      else cb(charImgState[char] === 'ok');
+    }
+    // Warm the illustrations up in the background so an award cut-in can
+    // swap straight to them; a failure simply leaves the SVG in place.
+    setTimeout(function(){
+      ['mio','rei','saki'].forEach(function(ch){ loadCharImg(ch); });
+    }, 1500);
     var cutinTimer = 0;
     function hideCutin(){
       var c = document.getElementById('cutin'); if(!c) return;
       c.classList.remove('show'); c.classList.remove('static');
+      c.removeAttribute('data-img');
       if(cutinTimer){ clearTimeout(cutinTimer); cutinTimer = 0; }
+      stopSpeech(); stopVoiceAudio();
     }
     function cutinShow(title, durSec){
       var entry = null;
@@ -1370,6 +1509,19 @@
       void c.offsetWidth;
       if(REDUCED) c.classList.add('static'); else c.classList.add('show');
       cutinTimer = setTimeout(hideCutin, (durSec || 2.6) * 1000 + 120);
+      // Generated illustration for the showpiece moment: swap the SVG out
+      // as soon as chars/<char>.png is known to load; if it never loads,
+      // the SVG character simply stays (fallback).
+      var shownChar = entry.char;
+      whenCharImg(shownChar, function(ok){
+        if(!ok) return;
+        if(c.getAttribute('data-char') !== shownChar) return;
+        if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+        var imgEl = document.getElementById('cutinImg');
+        if(imgEl){ imgEl.src = charImgUrl[shownChar]; imgEl.alt = entry.name; }
+        c.setAttribute('data-img', 'on');
+      });
+      playVoice(entry); // voice file first; its line is exactly the bubble text above
     }
     function feverShow(title, sub, tier){
       if(REDUCED){ showAward(title, sub); cutinShow(title, 2.2); return; }
@@ -1536,11 +1688,10 @@
        Marks per dart: single 1 / double 2 / triple 3; bull outer 1 / inner 2.
        MARK AWARD: a round totalling 5+ marks earns "5 MARK" .. "9 MARK" (9 is max).
        WHITE HORSE (CRICKET / CRICKET COUNT-UP only): all 3 darts are triples of
-       DIFFERENT cricket numbers, and every one of those numbers was UNMARKED
-       (0 marks) at the start of the round. Bull has no triple ring, so an
-       inner (double) bull is the triple-equivalent for the bull.
+       DIFFERENT cricket numbers among 15-20 only. Bull is NOT eligible, and
+       whether a number was already marked does not matter.
        darts: enriched cricket darts {key, marks, isTripleEquiv}
-       marksBefore: snapshot map key -> marks held before this round began. */
+       marksBefore: kept for call compatibility; WHITE HORSE ignores it. */
     var CRICKET_NUMS = [20,19,18,17,16,15];
     var CRICKET_KEYS = ['20','19','18','17','16','15','BULL'];
     function judgeCricketAwards(darts, marksBefore){
@@ -1549,10 +1700,10 @@
       var keys = darts.map(function(d){ return d.cKey; });
       var distinct = keys.every(function(k){ return !!k; }) && (new Set(keys)).size === 3;
       var allTriple = darts.every(function(d){ return !!d.cTriple; });
-      var allUnmarked = keys.every(function(k){ return k && (!marksBefore || !marksBefore[k]); });
-      var whiteHorse = distinct && allTriple && allUnmarked;
+      var allHorseNums = keys.every(function(k){ return k && k !== 'BULL' && CRICKET_NUMS.indexOf(parseInt(k, 10)) >= 0; });
+      var whiteHorse = distinct && allTriple && allHorseNums;
       var out = [];
-      if(whiteHorse) out.push({ key:'whitehorse', n:'WHITE HORSE', s:'未マークの異なるクリケットナンバー3つにトリプル！ ― ' + keys.map(function(k){ return k==='BULL'?'ブル':k; }).join('・'), fever:3 });
+      if(whiteHorse) out.push({ key:'whitehorse', n:'WHITE HORSE', s:'15〜20の異なるナンバー3つにトリプル！ ― ' + keys.join('・'), fever:3 });
       if(totalMarks >= 5){
         var mk = { key:'mark'+totalMarks, n: totalMarks + ' MARK', s:'1ラウンド ' + totalMarks + 'マーク！', marks: totalMarks };
         if(totalMarks >= 9){ mk.fever = 3; mk.s = '1ラウンド 9マーク ― パーフェクト！'; }
@@ -1564,7 +1715,7 @@
     function cricketInfoFor(res){
       // returns {key, marks, points, triple} for a scoreAt() result, or null-ish for non-cricket
       if(!res) return { key:null, marks:0, points:0, triple:false };
-      if(res.kind === 'bull') return { key:'BULL', marks: res.inner ? 2 : 1, points: res.inner ? 50 : 25, triple: !!res.inner };
+      if(res.kind === 'bull') return { key:'BULL', marks: res.inner ? 2 : 1, points: res.inner ? 50 : 25, triple: false };
       if(res.base && CRICKET_NUMS.indexOf(res.base) >= 0){
         return { key:String(res.base), marks: res.mult, points: res.points, triple: res.mult === 3 };
       }
@@ -1620,7 +1771,7 @@
       var awardSub = award ? awardSubWithOthers(award, awards) : '';
       setTimeout(function(){
         if(myRun !== runId) return;
-        if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else { showAward(award.n, awardSub); if(award.key === 'bed') cutinShow(award.n, 2.2); } }
+        if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else { showAward(award.n, awardSub); cutinShow(award.n, 2.2); } }
         setTimeout(function(){
           if(myRun !== runId) return;
           clearStuck();
@@ -1777,7 +1928,7 @@
         '<div class="stat"><div class="k">9 MARK</div><div class="v">' + G.mark9 + ' 回</div></div>' +
         '<div class="stat"><div class="k">MARKアワード（5〜）</div><div class="v">' + G.markAwards + ' 回</div></div>' +
         '</div>' +
-        '<div class="rules" style="margin:0 0 14px">WHITE HORSEは、ラウンド開始時点で未マークだった異なるクリケットナンバー3つへのトリプル（ブルはインナーブル）でのみ成立します。</div>' +
+        '<div class="rules" style="margin:0 0 14px">WHITE HORSEは、15〜20の異なるクリケットナンバー3つへのトリプルでのみ成立します（ブルは対象外・マーク済みかどうかは不問）。</div>' +
         '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
       el.result.hidden = false;
@@ -2323,6 +2474,14 @@
     $('startCricket').addEventListener('click', function(){ sfx('click'); startCricket(); });
     $('startKunitori').addEventListener('click', function(){ sfx('click'); startKunitori(); });
     $('menuBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
+    $('voiceBtn').addEventListener('click', function(){
+      voiceMuted = !voiceMuted;
+      if(voiceMuted){ stopSpeech(); stopVoiceAudio(); }
+      this.textContent = voiceMuted ? '声 OFF' : '声 ON';
+      this.setAttribute('aria-pressed', voiceMuted ? 'false' : 'true');
+      if(!voiceMuted) sfx('click');
+    });
+    document.addEventListener('pointerdown', unlockVoice);
     el.mapBtn.addEventListener('click', function(){ sfx('click'); mapAuto = false; openMap(0, ''); });
     $('mapClose').addEventListener('click', function(){ sfx('click'); closeMap(); });
     el.mapOverlay.addEventListener('click', function(e){ if(e.target === el.mapOverlay) closeMap(); });
@@ -2401,8 +2560,7 @@
             if(!cinfo.key) ctxt = '対象外 ― 15〜20・ブルだけが得点';
             else {
               var cm = G.cricketMarks[cinfo.key] || 0;
-              var cwasUnmarked = G.roundMarksBefore && !G.roundMarksBefore[cinfo.key];
-              ctxt = (cinfo.key==='BULL' ? 'ブル' : cinfo.key) + ' ― 現在 ' + cm + 'マーク' + (cm >= 3 ? '（クローズ済み）' : '（あと' + (3-cm) + 'でクローズ）') + (cwasUnmarked && cinfo.triple ? ' ／ 未マークへのトリプル ― WHITE HORSE対象' : '');
+              ctxt = (cinfo.key==='BULL' ? 'ブル' : cinfo.key) + ' ― 現在 ' + cm + 'マーク' + (cm >= 3 ? '（クローズ済み）' : '（あと' + (3-cm) + 'でクローズ）') + (cinfo.triple ? ' ／ トリプル ― WHITE HORSE対象' : '');
             }
             if(ctxt){ el.aimHint.textContent = ctxt; el.aimHint.style.opacity = '1'; }
             else el.aimHint.style.opacity = '0';
