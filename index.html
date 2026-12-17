@@ -274,6 +274,57 @@
       .modebtn .t{ font-size:18px; font-weight:900; }
       .modebtn .t .tag{ font-size:11px; font-weight:800; color:#fff; background:var(--red); border-radius:5px; padding:2px 7px; margin-left:8px; vertical-align:3px; }
       .modebtn .d{ display:block; margin-top:3px; font-size:12.5px; color:var(--ink-dim); line-height:1.55; }
+      .titleHead{ display:flex; align-items:flex-start; gap:8px; }
+      .titleHead h1{ flex:1; }
+      .titleCast{ display:flex; gap:8px; justify-content:center; margin:2px 0 12px; }
+      .tmascot{ flex:0 1 96px; width:96px; text-align:center; }
+      .tmascot svg{ width:100%; height:auto; display:block; }
+      .tmascot .tmname{ display:inline-block; margin-top:-12px; position:relative; font-size:10.5px; font-weight:900; letter-spacing:.04em; color:#fff; border-radius:999px; padding:3px 9px; box-shadow:0 4px 10px rgba(0,0,0,.3); }
+      .tmascot[data-clone="mio"] .tmname{ background:#1e7a46; }
+      .tmascot[data-clone="rei"] .tmname{ background:#26355c; }
+      .tmascot[data-clone="saki"] .tmname{ background:#8c2b3f; }
+      /* cast: only the assigned character is shown in the cut-in */
+      #cutin .charSvg{ display:none; }
+      #cutin[data-char="mio"] .charSvg.mio{ display:block; }
+      #cutin[data-char="rei"] .charSvg.rei{ display:block; }
+      #cutin[data-char="saki"] .charSvg.saki{ display:block; }
+      .hearts{ display:none; }
+      #cutin .hearts{ display:block; }
+      #cutin .hearts path{ animation:heartFloat 1.6s ease-in-out infinite; }
+      #cutin .hearts path:nth-child(2){ animation-delay:.35s; }
+      #cutin .hearts path:nth-child(3){ animation-delay:.7s; }
+      @keyframes heartFloat{ 0%,100%{ transform:translateY(0); opacity:.85; } 50%{ transform:translateY(-6px); opacity:1; } }
+      /* cut-in expression / pose variants */
+      .eyeSet-star, .eyeSet-wink, .mouth-open, .mouth-grin{ display:none; }
+      #cutin[data-variant="phoenix"] .eyeSet-normal, #cutin[data-variant="whitehorse"] .eyeSet-normal{ display:none; }
+      #cutin[data-variant="phoenix"] .eyeSet-star, #cutin[data-variant="whitehorse"] .eyeSet-wink{ display:block; }
+      #cutin[data-variant="phoenix"] .mouth-smile, #cutin[data-variant="ton80"] .mouth-smile{ display:none; }
+      #cutin[data-variant="phoenix"] .mouth-open, #cutin[data-variant="ton80"] .mouth-open{ display:block; }
+      #cutin[data-variant="bed"] .mouth-smile, #cutin[data-variant="capture"] .mouth-smile{ display:none; }
+      #cutin[data-variant="bed"] .mouth-grin, #cutin[data-variant="capture"] .mouth-grin{ display:block; }
+      #cutin .armUp{ transform-box:fill-box; transform-origin:15% 85%; transition:transform .2s; }
+      #cutin[data-variant="ton80"] .armUp, #cutin[data-variant="capture"] .armUp{ transform:rotate(-13deg); }
+      #cutin[data-variant="whitehorse"] .armUp{ transform:rotate(9deg); }
+      .partsSec{ margin:14px 0 0; padding:12px 14px; border-radius:12px; background:rgba(127,145,170,.12); }
+      .partsSec .ptitle{ font-size:13px; font-weight:900; letter-spacing:.04em; margin-bottom:2px; }
+      .partsSec .psub{ font-size:11.5px; color:var(--ink-dim); line-height:1.5; margin-bottom:8px; }
+      .prow{ display:flex; align-items:center; gap:6px; margin:7px 0; flex-wrap:wrap; }
+      .prow .plabel{ flex:0 0 62px; font-size:12px; font-weight:800; }
+      .pchip{
+        flex:1; min-width:74px; padding:8px 6px; border-radius:999px; cursor:pointer;
+        border:1.5px solid var(--panel-line); background:var(--btn); color:var(--btn-ink);
+        font-size:12.5px; font-weight:800; text-align:center;
+      }
+      .pchip small{ display:block; font-size:10px; font-weight:600; color:var(--ink-dim); margin-top:1px; }
+      .pchip.sel{ background:#c1272d; border-color:#c1272d; color:#fff; }
+      .pchip.sel small{ color:rgba(255,255,255,.85); }
+      .pchip:active{ transform:scale(.96); }
+      .statbars{ margin-top:10px; }
+      .sbar{ display:flex; align-items:center; gap:8px; margin:5px 0; font-size:11.5px; font-weight:800; }
+      .sbar .sk{ flex:0 0 36px; }
+      .sbar .strack{ flex:1; height:9px; border-radius:5px; background:rgba(120,135,155,.35); overflow:hidden; }
+      .sbar .sfill{ height:100%; border-radius:5px; background:linear-gradient(90deg,#4a86e8,#35c26e 55%,#e8b33c); transition:width .25s ease; }
+      .sbar .sv{ flex:0 0 30px; text-align:right; font-variant-numeric:tabular-nums; }
       .rules{ margin:14px 0 0; padding:12px 14px; border-radius:12px; background:rgba(127,145,170,.12); font-size:12.5px; line-height:1.75; color:var(--ink); }
       .rules b{ color:var(--accent); }
       .bigbtn{
@@ -311,9 +362,46 @@
         position:absolute; z-index:50; left:10px; right:10px; top:10px; padding:12px 14px; border-radius:10px;
         background:#7a1610; color:#fff; font-size:13px; line-height:1.5; display:none; white-space:pre-wrap;
       }
+      /* ---------- Character cut-in (big awards only) ---------- */
+      #cutin{
+        position:absolute; right:0; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 54px);
+        z-index:10; width:min(46vw,230px); pointer-events:none; opacity:0; visibility:hidden;
+        transform:translateX(112%);
+      }
+      #cutin.show{ pointer-events:auto; visibility:visible; animation:cutinLife var(--cd,2.6s) cubic-bezier(.2,1.2,.3,1) forwards; }
+      #cutin.static{ visibility:visible; }
+      @keyframes cutinLife{
+        0%{ opacity:0; transform:translateX(112%) rotate(2deg); }
+        10%{ opacity:1; transform:translateX(0) rotate(0deg); }
+        16%{ transform:translateX(2.5%) ; }
+        22%{ transform:translateX(0); }
+        84%{ opacity:1; transform:translateX(0); }
+        100%{ opacity:0; transform:translateX(112%); }
+      }
+      #cutin.static{ animation:none; opacity:1; transform:none; }
+      #cutin .cchar{ filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)); }
+      #cutin .cchar svg{ display:block; width:100%; height:auto; }
+      #cutin .cbubble{
+        position:absolute; right:88%; top:6%; width:min(52vw,215px);
+        background:#fff; color:#1c2430; border:2.5px solid #1c2430; border-radius:14px;
+        padding:9px 11px; font-size:13.5px; font-weight:800; line-height:1.5;
+        box-shadow:0 8px 22px rgba(0,0,0,.4);
+      }
+      #cutin .cbubble::after{
+        content:""; position:absolute; right:-11px; top:55%; width:18px; height:18px;
+        background:#fff; border-right:2.5px solid #1c2430; border-bottom:2.5px solid #1c2430;
+        transform:rotate(-45deg);
+      }
+      #cutin .cname{
+        position:absolute; left:6px; bottom:6px; font-size:11px; font-weight:900; letter-spacing:.06em;
+        color:#fff; background:#c1272d; border-radius:999px; padding:3px 9px; box-shadow:0 4px 12px rgba(0,0,0,.4);
+      }
+      #cutin .cskip{ position:absolute; right:8px; bottom:-16px; font-size:10px; font-weight:700; color:rgba(255,255,255,.85); text-shadow:0 1px 6px rgba(0,0,0,.9); }
       @media (prefers-reduced-motion: reduce){
         #hitDisplay.show, #awardBanner.show, #turnBanner.show{ animation-duration:.01s; }
         #fever.show, #fever.show .ftitle, #fever .frays, body.feverShake #app{ animation:none; }
+        #cutin.show{ animation:none; opacity:1; transform:none; }
+        #cutin .hearts path{ animation:none; }
         #swipeGuide .sg-arrow svg{ animation:none; }
         #predictDot .pring{ animation:none; }
         #cineTop,#cineBottom{ transition:none; }
@@ -358,6 +446,158 @@
       <div id="flashFx"></div>
       <div id="fever"><div class="frays"></div><div class="ftitle"></div><div class="fsub"></div></div>
       <canvas id="confettiCv"></canvas>
+      <!-- Original mascot cut-in: this game's own character, drawn as inline SVG. Big awards only. -->
+      <div id="cutin" aria-hidden="true" data-char="mio" data-variant="ton80">
+        <div class="cbubble" id="cutinLine"></div>
+        <div class="cchar" aria-hidden="true">
+        <div class="charSvg mio">
+          <svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- ponytail (signature silhouette, tied high on the right) -->
+            <path d="M148 34 C188 30 204 66 198 112 C194 146 200 178 210 206 C192 200 176 178 172 142 C169 112 172 84 160 62 Z" fill="#43304e"/>
+            <path d="M146 40 C128 22 84 16 62 44 L74 66 C96 48 126 50 144 60 Z" fill="#43304e"/>
+            <!-- back hair at the sides -->
+            <path d="M56 84 C48 122 50 160 58 190 L72 186 C66 152 65 120 68 96 Z" fill="#43304e"/>
+            <!-- raised arm with dart (sports cheer pose) -->
+            <g class="armUp">
+              <path d="M150 168 C172 148 186 126 194 100 L208 106 C200 136 184 162 164 182 Z" fill="#ffd9b3"/>
+              <path d="M150 168 C160 156 168 146 174 134 L190 146 C182 162 172 176 162 186 Z" fill="#1e7a46"/>
+              <g transform="rotate(38 202 78)">
+                <rect x="199" y="38" width="6" height="30" rx="3" fill="#b08d3e"/>
+                <path d="M202 30 L207 44 L197 44 Z" fill="#d7dbe0"/>
+                <path d="M196 66 L208 66 L214 82 L202 76 L190 82 Z" fill="#e0483e"/>
+              </g>
+            </g>
+            <!-- other arm: determined fist at the waist -->
+            <path d="M66 176 C50 196 44 220 46 244 L62 246 C62 226 68 206 78 190 Z" fill="#ffd9b3"/>
+            <path d="M64 172 C54 186 48 198 46 210 L66 216 C68 202 74 190 80 182 Z" fill="#1e7a46"/>
+            <circle cx="52" cy="248" r="10" fill="#ffd9b3"/>
+            <!-- team polo (board green) -->
+            <path d="M60 296 C60 228 72 188 88 170 L132 170 C148 188 160 228 160 296 Z" fill="#1e7a46"/>
+            <path d="M88 170 L110 190 L132 170 L124 162 L110 172 L96 162 Z" fill="#e6d3a3"/>
+            <!-- apron (cream with red trim + pocket) over the polo -->
+            <path d="M84 204 L136 204 L142 296 L78 296 Z" fill="#e6d3a3"/>
+            <path d="M84 204 L136 204 L137 218 L83 218 Z" fill="#c1272d"/>
+            <rect x="96" y="248" width="28" height="22" rx="4" fill="none" stroke="#c1272d" stroke-width="3"/>
+            <path d="M92 196 L110 210 L128 196 L128 188 L110 200 L92 188 Z" fill="#e6d3a3"/>
+            <!-- neck + face -->
+            <rect x="99" y="140" width="22" height="28" rx="8" fill="#f2bd92"/>
+            <path d="M110 30 C76 30 62 58 62 92 C62 128 82 158 110 158 C138 158 158 128 158 92 C158 58 144 30 110 30 Z" fill="#ffd9b3"/>
+            <!-- bangs -->
+            <path d="M110 22 C72 22 56 52 57 96 C66 74 74 64 84 58 C82 70 84 78 88 84 C94 66 104 56 116 54 C112 66 114 74 118 80 C128 62 142 56 152 62 C158 72 161 84 163 96 C164 52 148 22 110 22 Z" fill="#4a3350"/>
+            <!-- hair tie: mini dartboard -->
+            <circle cx="152" cy="46" r="11" fill="#e6d3a3"/><circle cx="152" cy="46" r="7.5" fill="#1e7a46"/><circle cx="152" cy="46" r="3.6" fill="#c1272d"/>
+            <!-- eyes: normal -->
+            <g class="eyeSet-normal">
+              <ellipse cx="87" cy="104" rx="8.5" ry="12" fill="#2c1e33"/>
+              <ellipse cx="133" cy="104" rx="8.5" ry="12" fill="#2c1e33"/>
+              <circle cx="90" cy="99" r="3.4" fill="#fff"/><circle cx="136" cy="99" r="3.4" fill="#fff"/>
+            </g>
+            <!-- eyes: starry (PHOENIX EYE) -->
+            <g class="eyeSet-star">
+              <path d="M87 92 L90.5 100 L99 100.5 L92.5 106 L94.5 114 L87 110 L79.5 114 L81.5 106 L75 100.5 L83.5 100 Z" fill="#e8a13c"/>
+              <path d="M133 92 L136.5 100 L145 100.5 L138.5 106 L140.5 114 L133 110 L125.5 114 L127.5 106 L121 100.5 L129.5 100 Z" fill="#e8a13c"/>
+            </g>
+            <!-- eyes: wink (WHITE HORSE) -->
+            <g class="eyeSet-wink">
+              <ellipse cx="87" cy="104" rx="8.5" ry="12" fill="#2c1e33"/>
+              <circle cx="90" cy="99" r="3.4" fill="#fff"/>
+              <path d="M122 104 Q133 96 144 104" stroke="#2c1e33" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </g>
+            <path d="M76 89 Q87 82 98 89" stroke="#2c1e33" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <path d="M122 89 Q133 82 144 89" stroke="#2c1e33" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="72" cy="122" rx="9" ry="4.6" fill="#ff9d9d" opacity=".7"/>
+            <ellipse cx="148" cy="122" rx="9" ry="4.6" fill="#ff9d9d" opacity=".7"/>
+            <!-- mouth: smile (default) -->
+            <g class="mouth-smile"><path d="M99 126 Q110 138 121 126" stroke="#8c3b34" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>
+            <!-- mouth: open cheer (PHOENIX EYE / TON 80) -->
+            <g class="mouth-open">
+              <path d="M97 124 Q110 126 123 124 Q121 142 110 143 Q99 142 97 124 Z" fill="#8c3b34"/>
+              <path d="M103 136 Q110 139 117 136 Q110 143 103 136 Z" fill="#ff8f8f"/>
+            </g>
+            <!-- mouth: confident grin (BED / capture) -->
+            <g class="mouth-grin">
+              <path d="M96 124 Q110 130 124 124 L122 134 Q110 139 98 134 Z" fill="#fff" stroke="#8c3b34" stroke-width="2.6"/>
+            </g>
+          </svg>
+        </div>
+        <div class="charSvg rei">
+          <svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- long straight hair (hime silhouette) -->
+            <path d="M110 14 C64 14 46 52 48 104 L44 296 L78 296 C74 220 74 160 76 120 L144 120 C146 160 146 220 142 296 L176 296 L172 104 C174 52 156 14 110 14 Z" fill="#23232e"/>
+            <!-- dart held down calmly at her side -->
+            <path d="M52 190 C44 220 42 250 46 278 L60 276 C58 250 60 224 66 202 Z" fill="#ffd9b3"/>
+            <g transform="rotate(168 52 282)"><rect x="49" y="252" width="6" height="28" rx="3" fill="#8a8f99"/><path d="M52 244 L57 258 L47 258 Z" fill="#d7dbe0"/><path d="M46 280 L58 280 L64 294 L52 288 L40 294 Z" fill="#26355c"/></g>
+            <!-- navy team polo + slate apron -->
+            <path d="M60 296 C60 228 72 188 88 170 L132 170 C148 188 160 228 160 296 Z" fill="#26355c"/>
+            <path d="M88 170 L110 190 L132 170 L124 162 L110 172 L96 162 Z" fill="#e6d3a3"/>
+            <path d="M84 204 L136 204 L142 296 L78 296 Z" fill="#4a4f58"/>
+            <path d="M84 204 L136 204 L137 218 L83 218 Z" fill="#26355c"/>
+            <rect x="96" y="248" width="28" height="22" rx="4" fill="none" stroke="#aeb9c4" stroke-width="3"/>
+            <!-- neck + face -->
+            <rect x="99" y="140" width="22" height="28" rx="8" fill="#f2bd92"/>
+            <path d="M110 28 C78 28 64 56 64 90 C64 126 84 156 110 156 C136 156 156 126 156 90 C156 56 142 28 110 28 Z" fill="#ffe0bd"/>
+            <!-- straight-across bangs + long side locks -->
+            <path d="M62 92 C60 52 76 24 110 24 C144 24 160 52 158 92 C140 80 128 78 110 78 C92 78 80 80 62 92 Z" fill="#2c2c38"/>
+            <path d="M62 90 C58 140 58 190 64 232 L78 228 C72 182 71 136 74 100 Z" fill="#2c2c38"/>
+            <path d="M158 90 C162 140 162 190 156 232 L142 228 C148 182 149 136 146 100 Z" fill="#2c2c38"/>
+            <!-- half-lidded cool eyes -->
+            <path d="M76 100 Q87 94 98 100 L98 106 Q87 101 76 106 Z" fill="#39435c"/>
+            <ellipse cx="87" cy="106" rx="7.5" ry="5.5" fill="#39435c"/>
+            <path d="M122 100 Q133 94 144 100 L144 106 Q133 101 122 106 Z" fill="#39435c"/>
+            <ellipse cx="133" cy="106" rx="7.5" ry="5.5" fill="#39435c"/>
+            <path d="M75 96 Q87 89 99 96" stroke="#1d1d26" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+            <path d="M121 96 Q133 89 145 96" stroke="#1d1d26" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+            <circle cx="76" cy="120" r="1.9" fill="#5a4632"/>
+            <!-- small dry smile -->
+            <path d="M101 132 Q110 136 119 131" stroke="#8c3b34" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="charSvg saki">
+          <svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- long wavy chestnut hair -->
+            <path d="M110 16 C58 16 40 58 44 108 C47 140 38 160 44 186 C36 206 42 232 34 258 L72 262 C68 224 70 190 74 168 L146 168 C150 190 152 224 148 262 L186 258 C178 232 184 206 176 186 C182 160 173 140 176 108 C180 58 162 16 110 16 Z" fill="#6e3b2a"/>
+            <!-- fitted wine polo + black apron -->
+            <path d="M64 296 C64 240 70 200 86 176 C94 166 100 164 110 164 C120 164 126 166 134 176 C150 200 156 240 156 296 Z" fill="#8c2b3f"/>
+            <path d="M88 168 L110 188 L132 168 L124 160 L110 170 L96 160 Z" fill="#f0e2c8"/>
+            <path d="M85 206 L135 206 L140 296 L80 296 Z" fill="#2c2c30"/>
+            <path d="M85 206 L135 206 L136 219 L84 219 Z" fill="#8c2b3f"/>
+            <rect x="97" y="250" width="26" height="20" rx="4" fill="none" stroke="#c9a05a" stroke-width="3"/>
+            <!-- left arm relaxed, holding a dart low -->
+            <path d="M66 182 C52 204 46 230 48 256 L62 254 C62 232 68 210 78 194 Z" fill="#ffd9b3"/>
+            <g transform="rotate(160 56 262)"><rect x="53" y="234" width="6" height="26" rx="3" fill="#b08d3e"/><path d="M56 227 L61 240 L51 240 Z" fill="#d7dbe0"/><path d="M50 260 L62 260 L68 274 L56 268 L44 274 Z" fill="#8c2b3f"/></g>
+            <!-- neck + face -->
+            <rect x="99" y="140" width="22" height="28" rx="8" fill="#f2bd92"/>
+            <path d="M110 28 C77 28 63 57 63 91 C63 127 83 157 110 157 C137 157 157 127 157 91 C157 57 143 28 110 28 Z" fill="#ffd9b3"/>
+            <!-- side-swept bangs -->
+            <path d="M110 20 C74 20 58 48 58 88 C70 66 92 52 118 50 C136 49 150 60 158 76 C160 46 144 20 110 20 Z" fill="#7d4630"/>
+            <path d="M58 86 C54 124 56 160 62 190 L74 186 C68 152 67 122 70 98 Z" fill="#7d4630"/>
+            <!-- eyes: one open with lashes, one wink -->
+            <ellipse cx="86" cy="103" rx="8" ry="11" fill="#33231c"/>
+            <circle cx="89" cy="98" r="3.2" fill="#fff"/>
+            <path d="M76 92 L71 87 M80 90 L76 84" stroke="#33231c" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M121 103 Q132 95 143 103" stroke="#33231c" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M75 89 Q86 82 97 89" stroke="#33231c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="71" cy="121" rx="9" ry="4.6" fill="#ff9d9d" opacity=".8"/>
+            <ellipse cx="149" cy="121" rx="9" ry="4.6" fill="#ff9d9d" opacity=".8"/>
+            <!-- soft lips -->
+            <path d="M100 129 Q105 125 110 129 Q115 125 120 129 Q115 137 110 137 Q105 137 100 129 Z" fill="#c25e6e"/>
+            <!-- finger-to-lips gesture arm (bent up to her mouth) -->
+            <path d="M148 176 C162 168 170 156 172 142 L158 136 C154 150 148 160 138 168 Z" fill="#ffd9b3"/>
+            <path d="M140 164 C152 154 158 144 160 132 L146 128 C144 142 138 152 130 160 Z" fill="#8c2b3f"/>
+            <ellipse cx="126" cy="133" rx="8" ry="10" fill="#ffd9b3" transform="rotate(-18 126 133)"/>
+            <rect x="122" y="112" width="5.5" height="20" rx="2.75" fill="#ffd9b3" transform="rotate(-10 125 122)"/>
+            <!-- small hearts -->
+            <g class="hearts" fill="#ff7d9c">
+              <path d="M168 62 C168 56 178 54 180 61 C182 54 192 56 192 62 C192 69 184 73 180 77 C176 73 168 69 168 62 Z"/>
+              <path d="M30 96 C30 91 38 90 39.5 95 C41 90 49 91 49 96 C49 101 43 104 39.5 107 C36 104 30 101 30 96 Z" transform="scale(.82) translate(6 14)"/>
+              <path d="M178 118 C178 114 184 113 185.5 117 C187 113 193 114 193 118 C193 122 188 124 185.5 126.5 C183 124 178 122 178 118 Z"/>
+            </g>
+          </svg>
+        </div>
+        </div>
+        <div class="cname" id="cutinName">ミオ ― 後輩系</div>
+        <div class="cskip">タップでスキップ</div>
+      </div>
 
       <div id="howto">緑の丸が当たる場所。ドラッグで合わせて、上に弾いて投げる</div>
       <div id="controls">
@@ -373,20 +613,56 @@
       <!-- Title -->
       <div class="overlay" id="titleOverlay">
         <div class="card">
-          <h1>3D<span class="y">ダーツ</span></h1>
+          <div class="titleHead">
+            <h1>3D<span class="y">ダーツ</span></h1>
+          </div>
           <p class="lead">本格ソフトダーツ。ドラッグで狙うと、ボード上に緑の丸で「当たる場所」が大きく表示されます。そのまま指を上に弾くと投げられます。ブルやトリプル20などの決め手では、カメラが寄るスローモーション演出が入ります。</p>
+          <div class="titleCast" aria-hidden="true">
+            <div class="tmascot" data-clone="mio"><div class="tmname">ミオ ― 後輩系</div></div>
+            <div class="tmascot" data-clone="rei"><div class="tmname">レイ ― クール系</div></div>
+            <div class="tmascot" data-clone="saki"><div class="tmname">サキ ― お姉さん系</div></div>
+          </div>
           <button class="modebtn" id="startCountup">
             <span class="t">カウントアップ<span class="tag">本命</span></span>
             <span class="d">3本 × 8ラウンドの合計点を競う定番ルール。ブルは50点。アワードはフェニックス公式定義で複数同時成立し、インナーブル3本の「PHOENIX EYE（THREE IN THE BLACK）」やトリプル20×3の「TON 80」では大演出が入ります。</span>
+          </button>
+          <button class="modebtn" id="startCricket">
+            <span class="t">クリケットカウントアップ<span class="tag">公式</span></span>
+            <span class="d">フェニックス公式「CRICKET COUNT-UP」。対象はクリケットナンバー（20・19・18・17・16・15・ブル）だけ。3本×8ラウンドで、入ったマークと得点を稼ぐ練習モード。未マークの異なるナンバーへトリプル3本で「WHITE HORSE」、1ラウンド5マーク以上で「MARK」アワード、9マークが最高です。</span>
           </button>
           <button class="modebtn" id="startKunitori">
             <span class="t">国取り</span>
             <span class="d">日本地図の陣取り戦。CPUと交互に投げ、数字を揃えて領地を奪い合う10ラウンド制。</span>
           </button>
+          <div class="partsSec" id="partsSec">
+            <div class="ptitle">ダーツカスタム ― パーツの「癖」</div>
+            <div class="psub">チップをタップして選ぶだけ。選ばなくても標準のまま遊べます。組み合わせは手ブレ・落下・横流れ・速さと、3Dダーツの見た目にそのまま効きます。</div>
+            <div class="prow"><span class="plabel">バレル</span>
+              <button class="pchip" data-part="barrel" data-val="heavy">重め<small>ブレ減・落下早い</small></button>
+              <button class="pchip sel" data-part="barrel" data-val="standard">標準<small>バランス</small></button>
+              <button class="pchip" data-part="barrel" data-val="light">軽め<small>落下遅い・ブレ増</small></button>
+            </div>
+            <div class="prow"><span class="plabel">シャフト</span>
+              <button class="pchip" data-part="shaft" data-val="long">ロング<small>安定・飛び鈍い</small></button>
+              <button class="pchip sel" data-part="shaft" data-val="medium">ミディアム<small>バランス</small></button>
+              <button class="pchip" data-part="shaft" data-val="short">ショート<small>鋭い・ブレやすい</small></button>
+            </div>
+            <div class="prow"><span class="plabel">フライト</span>
+              <button class="pchip sel" data-part="flight" data-val="standard">スタンダード<small>安定・失速しやすい</small></button>
+              <button class="pchip" data-part="flight" data-val="slim">スリム<small>速い・横流れしやすい</small></button>
+              <button class="pchip" data-part="flight" data-val="kite">カイト<small>中間</small></button>
+            </div>
+            <div class="statbars">
+              <div class="sbar"><span class="sk">安定</span><div class="strack"><div class="sfill" id="sbStab"></div></div><span class="sv" id="svStab"></span></div>
+              <div class="sbar"><span class="sk">速さ</span><div class="strack"><div class="sfill" id="sbSpeed"></div></div><span class="sv" id="svSpeed"></span></div>
+              <div class="sbar"><span class="sk">落下</span><div class="strack"><div class="sfill" id="sbDrop"></div></div><span class="sv" id="svDrop"></span></div>
+            </div>
+          </div>
           <div class="rules">
             <b>投げ方</b>：画面をドラッグして狙い、そのまま指を上に弾く（フリック）と投げます。<b>緑の丸が今離した時に当たる場所</b>で、スワイプ中も指の軌跡と一緒に動くので、丸の色が緑の時に離せば狙い通り当たります。パワーの緑ゾーンは広めで、多少弱くても強くても大きくは外れません。キーボードは矢印キーで照準、スペースで投げられます。<br>
             <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。<br>
-            <b>アワード</b>（フェニックス公式定義・複数同時成立）：インナーブル3本＝PHOENIX EYE（THREE IN THE BLACK）、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152点以上＝HIGH TON、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。
+            <b>アワード</b>（フェニックス公式定義・複数同時成立）：インナーブル3本＝PHOENIX EYE（THREE IN THE BLACK）、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152点以上＝HIGH TON、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。<br>
+            <b>クリケットカウントアップ</b>：対象ナンバーは20・19・18・17・16・15・ブルのみ（他は0点・0マーク）。シングル1マーク／ダブル2マーク／トリプル3マーク、ブルはアウター1マーク・インナー2マーク。得点はナンバー×倍率、ブルはアウター25点・インナー50点。3マークでそのナンバーはクローズ表示になります。<b>WHITE HORSE</b>＝そのラウンド開始時点で未マーク（0マーク）だった異なるクリケットナンバー3つへトリプルを1本ずつ（ブルはインナーブルがトリプル相当）。<b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。
           </div>
         </div>
       </div>
@@ -663,30 +939,87 @@
     boardGroup.position.set(BOARD.x, BOARD.y, BOARD.z);
     scene.add(boardGroup);
 
+    /* ---- dart parts customisation (in-memory only; defaults are all-standard) ---- */
+    var PART_DEFS = {
+      barrel: {
+        heavy:    { label:'重め', sway:0.62, drop:1.50, radius:0.020, color:0x7d6435 },
+        standard: { label:'標準', sway:1.00, drop:1.00, radius:0.0145, color:0xb08d3e },
+        light:    { label:'軽め', sway:1.42, drop:0.62, radius:0.011, color:0xc9ccd2 }
+      },
+      shaft: {
+        long:   { label:'ロング', len:0.20, scatter:0.62, speed:1.28 },
+        medium: { label:'ミディアム', len:0.13, scatter:1.00, speed:1.00 },
+        short:  { label:'ショート', len:0.075, scatter:1.38, speed:0.78 }
+      },
+      flight: {
+        standard: { label:'スタンダード', drift:0.70, speed:1.16, color:0xe0483e, w:0.105, h:0.062, shape:'std' },
+        slim:     { label:'スリム', drift:1.50, speed:0.80, color:0x4a86e8, w:0.138, h:0.036, shape:'std' },
+        kite:     { label:'カイト', drift:1.00, speed:0.97, color:0x35c26e, w:0.092, h:0.078, shape:'kite' }
+      }
+    };
+    var dartSel = { barrel:'standard', shaft:'medium', flight:'standard' };
+    function partsCfg(){
+      return { barrel: PART_DEFS.barrel[dartSel.barrel], shaft: PART_DEFS.shaft[dartSel.shaft], flight: PART_DEFS.flight[dartSel.flight] };
+    }
+    function combinedFactors(){
+      var c = partsCfg();
+      return {
+        sway: c.barrel.sway,
+        drop: c.barrel.drop,
+        scatter: c.shaft.scatter * (0.6 + 0.4 * c.flight.drift),
+        drift: c.flight.drift,
+        speed: c.shaft.speed * c.flight.speed
+      };
+    }
+
     /* ---- dart model ---- */
-    function makeDart(flightColor){
+    function flightGeometry(cfg){
+      if(cfg && cfg.flight.shape === 'kite'){
+        var s = new THREE.Shape();
+        var w = cfg.flight.w, h = cfg.flight.h;
+        s.moveTo(-w/2, 0); s.lineTo(0, h/2); s.lineTo(w/2, 0); s.lineTo(0, -h/2); s.closePath();
+        return new THREE.ShapeGeometry(s);
+      }
+      var fw = cfg ? cfg.flight.w : 0.105, fh = cfg ? cfg.flight.h : 0.06;
+      return new THREE.PlaneGeometry(fw, fh);
+    }
+    function makeDart(flightColor, cfg){
       var grp = new THREE.Group();
       var steel = new THREE.MeshStandardMaterial({ color:0xd7dbe0, roughness:0.25, metalness:1 });
-      var brass = new THREE.MeshStandardMaterial({ color:0xb08d3e, roughness:0.35, metalness:0.9 });
+      var bCol = cfg ? cfg.barrel.color : 0xb08d3e;
+      var bRad = cfg ? cfg.barrel.radius : 0.0145;
+      var brass = new THREE.MeshStandardMaterial({ color:bCol, roughness:0.35, metalness:0.9 });
       var tip = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.055, 10), steel);
       tip.rotation.x = Math.PI/2; tip.position.z = 0.447; grp.add(tip);
-      var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.16, 12), brass);
+      var barrel = new THREE.Mesh(new THREE.CylinderGeometry(bRad, bRad, 0.16, 14), brass);
       barrel.rotation.x = Math.PI/2; barrel.position.z = 0.34; barrel.castShadow = true; grp.add(barrel);
-      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.13, 8),
+      var sLen = cfg ? cfg.shaft.len : 0.13;
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, sLen, 8),
         new THREE.MeshStandardMaterial({ color:0x22242a, roughness:0.5 }));
-      shaft.rotation.x = Math.PI/2; shaft.position.z = 0.195; grp.add(shaft);
-      var fmat = new THREE.MeshStandardMaterial({ color:flightColor, roughness:0.55, side:THREE.DoubleSide });
-      var f1 = new THREE.Mesh(new THREE.PlaneGeometry(0.105, 0.06), fmat);
-      f1.rotation.y = Math.PI/2; f1.position.set(0, 0.012, 0.075); grp.add(f1);
-      var f2 = new THREE.Mesh(new THREE.PlaneGeometry(0.105, 0.06), fmat);
-      f2.rotation.x = Math.PI/2; f2.rotation.y = Math.PI/2; f2.position.set(0.012, 0, 0.075); grp.add(f2);
+      shaft.rotation.x = Math.PI/2; shaft.position.z = 0.26 - sLen/2; grp.add(shaft);
+      var fCol = cfg ? cfg.flight.color : flightColor;
+      var fmat = new THREE.MeshStandardMaterial({ color:fCol, roughness:0.55, side:THREE.DoubleSide });
+      var fz = 0.26 - sLen + 0.035;
+      var f1 = new THREE.Mesh(flightGeometry(cfg), fmat);
+      f1.rotation.y = Math.PI/2; f1.position.set(0, 0.012, fz); grp.add(f1);
+      var f2 = new THREE.Mesh(flightGeometry(cfg), fmat);
+      f2.rotation.x = Math.PI/2; f2.rotation.y = Math.PI/2; f2.position.set(0.012, 0, fz); grp.add(f2);
       return grp;
     }
-    var handDart = makeDart(0xe0483e);
+    var handDart = makeDart(0xe0483e, partsCfg());
     var HAND = { x:0.3, y:-0.27 };
     handDart.position.set(HAND.x, HAND.y, -0.8);
     handDart.rotation.set(0.15, -0.1, 0);
     camera.add(handDart);
+    function refreshHandDart(){
+      var vis = handDart.visible, px = handDart.position.x, py = handDart.position.y;
+      camera.remove(handDart);
+      handDart = makeDart(0xe0483e, partsCfg());
+      handDart.position.set(px, py, -0.8);
+      handDart.rotation.set(0.15, -0.1, 0);
+      handDart.visible = vis;
+      camera.add(handDart);
+    }
 
     /* hit flash rings */
     var flashes = [];
@@ -841,7 +1174,7 @@
     var aim = baseAim();          // player-chosen aim (board-local)
     var gesture = null;           // active pointer gesture (aim + flick)
 
-    function swayAmp(){ return REDUCED ? 0.005 : (gesture ? 0.02 : 0.015); }
+    function swayAmp(){ var base = REDUCED ? 0.005 : (gesture ? 0.02 : 0.015); return base * combinedFactors().sway; }
     function swayAt(t){
       var a = swayAmp();
       return {
@@ -857,7 +1190,7 @@
     /* ================= dart throwing ================= */
     var anims = [];
     function throwDart(hitLx, hitLy, color, onDone, opts){
-      var dart = makeDart(color);
+      var dart = makeDart(color, opts && opts.cfg ? opts.cfg : null);
       scene.add(dart);
       var isCine = !!(opts && opts.cine) && !REDUCED;
       var onBoard = Math.sqrt(hitLx*hitLx + hitLy*hitLy) <= 1.1636;
@@ -865,7 +1198,8 @@
       var end = new THREE.Vector3(BOARD.x + hitLx, BOARD.y + hitLy, endZ);
       var start = new THREE.Vector3(camera.position.x + 0.42, camera.position.y - 0.42, camera.position.z - 0.85);
       var mid = start.clone().lerp(end, 0.5); mid.y += 0.22; mid.z += 0.3;
-      var dur = REDUCED ? 0.2 : (isCine ? 0.95 : 0.48);
+      var speedF = opts && opts.speedFactor ? opts.speedFactor : 1;
+      var dur = REDUCED ? 0.2 : (isCine ? 0.95 : 0.48) * speedF;
       flying = true; handDart.visible = false;
       previewRing.visible = false;
       sfx('throw');
@@ -1007,11 +1341,42 @@
       if(confetti.parts.length){ confetti.raf = requestAnimationFrame(confettiStep); }
       else { confetti.raf = 0; ctx.clearRect(0,0,cv.width,cv.height); }
     }
+    /* ---- Character cut-in: ONLY for the biggest awards, one line each ---- */
+    var CUTIN_LINES = [
+      { match:'PHOENIX EYE', char:'saki', variant:'phoenix', name:'サキ ― お姉さん系', line:'あらあら、インナーブル3本。…ねえ、ご褒美に何が欲しい？' },
+      { match:'WHITE HORSE', char:'rei', variant:'whitehorse', name:'レイ ― クール系', line:'WHITE HORSE。未マーク3つにトリプル…悪くない、認める。' },
+      { match:'TON 80', char:'mio', variant:'ton80', name:'ミオ ― 後輩系', line:'すごーい！ トリプル20×3、TON 80！ ドキドキしちゃった！' },
+      { match:'THREE IN A BED', char:'mio', variant:'bed', name:'ミオ ― 後輩系', line:'THREE IN A BED！ 同じ数字に3本そろえるなんて、やるじゃん！' },
+      { match:'制圧', char:'rei', variant:'capture', name:'レイ ― クール系', line:'領地、確保。…ふん、見直した。' },
+      { match:'奪取', char:'rei', variant:'capture', name:'レイ ― クール系', line:'奪取、完了。…次も、期待してる。' }
+    ];
+    var cutinTimer = 0;
+    function hideCutin(){
+      var c = document.getElementById('cutin'); if(!c) return;
+      c.classList.remove('show'); c.classList.remove('static');
+      if(cutinTimer){ clearTimeout(cutinTimer); cutinTimer = 0; }
+    }
+    function cutinShow(title, durSec){
+      var entry = null;
+      for(var i=0;i<CUTIN_LINES.length;i++){ if(title && title.indexOf(CUTIN_LINES[i].match) >= 0){ entry = CUTIN_LINES[i]; break; } }
+      if(!entry) return; // small awards and ordinary play never trigger the character
+      var c = document.getElementById('cutin'); if(!c) return;
+      document.getElementById('cutinLine').textContent = entry.line;
+      document.getElementById('cutinName').textContent = entry.name;
+      hideCutin();
+      c.setAttribute('data-char', entry.char);
+      c.setAttribute('data-variant', entry.variant);
+      c.style.setProperty('--cd', (durSec || 2.6) + 's');
+      void c.offsetWidth;
+      if(REDUCED) c.classList.add('static'); else c.classList.add('show');
+      cutinTimer = setTimeout(hideCutin, (durSec || 2.6) * 1000 + 120);
+    }
     function feverShow(title, sub, tier){
-      if(REDUCED){ showAward(title, sub); return; }
+      if(REDUCED){ showAward(title, sub); cutinShow(title, 2.2); return; }
       var f = document.getElementById('fever');
       if(!f){ showAward(title, sub); return; }
       var dur = tier >= 3 ? 3.1 : 2.5;
+      cutinShow(title, dur);
       f.querySelector('.ftitle').textContent = title;
       f.querySelector('.fsub').textContent = sub || '';
       f.style.setProperty('--fd', dur + 's');
@@ -1036,6 +1401,16 @@
         var rs = G.roundDarts.reduce(function(a,d){ return a+d.points; }, 0) + res.points;
         if(rs === 180) return true;
         if(res.kind === 'bull' && G.roundDarts.every(function(d){ return d.kind==='bull'; })) return true;
+      }
+      if(G.mode === 'cricket'){
+        var ci = cricketInfoFor(res);
+        if(ci.triple) return true;
+        if(G.dartsThrown === 2){
+          var sim = (G.roundCricketDarts||[]).concat([{ cKey:ci.key, cMarks:ci.marks, cTriple:ci.triple }]);
+          if(judgeCricketAwards(sim, G.roundMarksBefore).length) return true;
+          var tm = sim.reduce(function(a,d){ return a+(d.cMarks||0); }, 0);
+          if(tm >= 5) return true;
+        }
       }
       if(G.mode === 'kunitori'){
         // simulate this dart's marks on copies, then test the capture rules
@@ -1064,9 +1439,14 @@
        green marker the player sees is where the dart actually lands. */
     var SWEET_LO = 42, SWEET_HI = 96; // very wide sweet zone: most natural flicks land true
     function computeHit(ea, flickPower, dirX){
-      var hx = ea.x + Math.max(-0.16, Math.min(0.16, dirX || 0));
+      var f = combinedFactors();
+      var dx = Math.max(-0.16, Math.min(0.16, dirX || 0));
+      // slim flights amplify sideways drift of a curved flick; standard flights damp it
+      var hx = ea.x + dx * (0.55 + 0.45 * f.drift);
       var hy = ea.y;
-      if(flickPower < SWEET_LO) hy -= (SWEET_LO - flickPower) * 0.0032;
+      // gravity drop: heavier barrels fall faster, and slower combinations hang in the air longer
+      hy -= 0.016 * f.drop * f.speed;
+      if(flickPower < SWEET_LO) hy -= (SWEET_LO - flickPower) * 0.0032 * f.drop;
       else if(flickPower > SWEET_HI) hy += (flickPower - SWEET_HI) * 0.002;
       var rr = Math.sqrt(hx*hx + hy*hy);
       if(rr > 1.9){ hx *= 1.9/rr; hy *= 1.9/rr; }
@@ -1103,7 +1483,8 @@
       var t = performance.now()/1000;
       var ea = effAim(t);
       var base = computeHit(ea, flickPower, dirX);
-      var hx = base.x + gauss() * 0.007, hy = base.y + gauss() * 0.007;
+      var scat = 0.007 * combinedFactors().scatter;
+      var hx = base.x + gauss() * scat, hy = base.y + gauss() * scat;
       var rr = Math.sqrt(hx*hx + hy*hy);
       if(rr > 1.9){ hx *= 1.9/rr; hy *= 1.9/rr; }
       var myRun = runId;
@@ -1118,7 +1499,7 @@
         if(res.kind === 'triple' || res.kind === 'double') sfx('ring');
         if(res.r <= 1.2 && !decisive) spawnFlash(hx, hy, res.kind==='bull' ? 0xff5a4a : 0xffd76a);
         routeHit(res);
-      }, { cine: decisive });
+      }, { cine: decisive, cfg: partsCfg(), speedFactor: combinedFactors().speed });
     }
 
     /* ============ round awards — PHOENIX official definitions; awards STACK ============
@@ -1148,6 +1529,46 @@
     function awardSubWithOthers(main, awards){
       var others = awards.filter(function(a){ return a !== main; }).map(function(a){ return a.n.replace(/\s*!+$/, ''); });
       return main.s + (others.length ? '　＋同時成立：' + others.join(' ／ ') : '');
+    }
+
+    /* ============ CRICKET awards — PHOENIX official definitions ============
+       Cricket numbers: 20,19,18,17,16,15,BULL only.
+       Marks per dart: single 1 / double 2 / triple 3; bull outer 1 / inner 2.
+       MARK AWARD: a round totalling 5+ marks earns "5 MARK" .. "9 MARK" (9 is max).
+       WHITE HORSE (CRICKET / CRICKET COUNT-UP only): all 3 darts are triples of
+       DIFFERENT cricket numbers, and every one of those numbers was UNMARKED
+       (0 marks) at the start of the round. Bull has no triple ring, so an
+       inner (double) bull is the triple-equivalent for the bull.
+       darts: enriched cricket darts {key, marks, isTripleEquiv}
+       marksBefore: snapshot map key -> marks held before this round began. */
+    var CRICKET_NUMS = [20,19,18,17,16,15];
+    var CRICKET_KEYS = ['20','19','18','17','16','15','BULL'];
+    function judgeCricketAwards(darts, marksBefore){
+      if(!darts || darts.length !== 3) return [];
+      var totalMarks = darts.reduce(function(a,d){ return a + (d.cMarks||0); }, 0);
+      var keys = darts.map(function(d){ return d.cKey; });
+      var distinct = keys.every(function(k){ return !!k; }) && (new Set(keys)).size === 3;
+      var allTriple = darts.every(function(d){ return !!d.cTriple; });
+      var allUnmarked = keys.every(function(k){ return k && (!marksBefore || !marksBefore[k]); });
+      var whiteHorse = distinct && allTriple && allUnmarked;
+      var out = [];
+      if(whiteHorse) out.push({ key:'whitehorse', n:'WHITE HORSE', s:'未マークの異なるクリケットナンバー3つにトリプル！ ― ' + keys.map(function(k){ return k==='BULL'?'ブル':k; }).join('・'), fever:3 });
+      if(totalMarks >= 5){
+        var mk = { key:'mark'+totalMarks, n: totalMarks + ' MARK', s:'1ラウンド ' + totalMarks + 'マーク！', marks: totalMarks };
+        if(totalMarks >= 9){ mk.fever = 3; mk.s = '1ラウンド 9マーク ― パーフェクト！'; }
+        else if(totalMarks >= 7){ mk.fever = 2; }
+        out.push(mk);
+      }
+      return out;
+    }
+    function cricketInfoFor(res){
+      // returns {key, marks, points, triple} for a scoreAt() result, or null-ish for non-cricket
+      if(!res) return { key:null, marks:0, points:0, triple:false };
+      if(res.kind === 'bull') return { key:'BULL', marks: res.inner ? 2 : 1, points: res.inner ? 50 : 25, triple: !!res.inner };
+      if(res.base && CRICKET_NUMS.indexOf(res.base) >= 0){
+        return { key:String(res.base), marks: res.mult, points: res.points, triple: res.mult === 3 };
+      }
+      return { key:null, marks:0, points:0, triple:false };
     }
 
     /* ================= COUNT-UP ================= */
@@ -1199,7 +1620,7 @@
       var awardSub = award ? awardSubWithOthers(award, awards) : '';
       setTimeout(function(){
         if(myRun !== runId) return;
-        if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else showAward(award.n, awardSub); }
+        if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else { showAward(award.n, awardSub); if(award.key === 'bed') cutinShow(award.n, 2.2); } }
         setTimeout(function(){
           if(myRun !== runId) return;
           clearStuck();
@@ -1242,6 +1663,127 @@
       $('againBtn').addEventListener('click', function(){ sfx('click'); startCountup(); });
       $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
       if(G.ton80 > 0 || G.total >= 700) sfx('award');
+    }
+
+    /* ================= CRICKET COUNT-UP (PHOENIX) ================= */
+    function startCricket(){
+      runId++;
+      var marks = {}; CRICKET_KEYS.forEach(function(k){ marks[k]=0; });
+      G = { mode:'cricket', screen:'play', turn:'player', round:1, maxRound:8,
+            dartsThrown:0, total:0, roundDarts:[], roundCricketDarts:[], roundMarksBefore:null,
+            cricketMarks: marks, totalMarksAll:0, bulls:0, whiteHorse:0, mark9:0, markAwards:0,
+            maxRoundMarks:0, maxRoundScore:0, closes:0 };
+      G.roundMarksBefore = Object.assign({}, marks);
+      el.title.hidden = true; el.result.hidden = true;
+      el.modeName.textContent = 'クリケットカウントアップ';
+      el.scoreLabel.textContent = 'SCORE';
+      el.mapBtn.hidden = true; el.terrScore.style.display = 'none';
+      el.howto.style.display = 'none';
+      clearStuck(); setPips(0);
+      updateCricketHud(); cricketMarksChips();
+      showTurn('ROUND 1');
+    }
+    function updateCricketHud(){
+      el.roundLabel.textContent = 'ROUND ' + G.round + ' / ' + G.maxRound;
+      el.scoreVal.textContent = G.total;
+    }
+    function cricketMarksChips(){
+      var parts = CRICKET_KEYS.map(function(k){
+        var m = G.cricketMarks[k] || 0;
+        var sym = m >= 3 ? '✕ クローズ' : m === 2 ? '／｜ 2' : m === 1 ? '／ 1' : '― 0';
+        var label = k === 'BULL' ? 'ブル' : k;
+        return '<span class="chip">' + label + ' <b>' + sym + '</b></span>';
+      });
+      el.marksRow.innerHTML = parts.join('');
+    }
+    function cricketHit(res){
+      var ci = cricketInfoFor(res);
+      G.dartsThrown++; setPips(G.dartsThrown);
+      G.roundDarts.push(res);
+      G.roundCricketDarts.push({ cKey: ci.key, cMarks: ci.marks, cTriple: ci.triple, base: res.base, kind: res.kind, inner: !!res.inner });
+      var before = ci.key ? (G.cricketMarks[ci.key]||0) : 0;
+      if(ci.key){
+        G.cricketMarks[ci.key] = before + ci.marks;
+        if(before < 3 && G.cricketMarks[ci.key] >= 3) G.closes++;
+      }
+      G.total += ci.points;
+      G.totalMarksAll += ci.marks;
+      if(res.kind === 'bull') G.bulls++;
+      cricketMarksChips();
+      var roundMarks = G.roundCricketDarts.reduce(function(a,d){ return a+d.cMarks; }, 0);
+      var sub;
+      if(!ci.key) sub = '対象外 ― クリケットナンバー（15〜20・ブル）だけが得点';
+      else if(ci.key === 'BULL') sub = (res.inner ? 'インナーブル 2マーク' : 'ブル 1マーク') + ' ／ このラウンド ' + roundMarks + 'マーク';
+      else sub = ci.key + ' ' + ci.marks + 'マーク' + (G.cricketMarks[ci.key] >= 3 ? ' ― クローズ！' : '') + ' ／ このラウンド ' + roundMarks + 'マーク';
+      showHit(res.label, ci.points > 0 ? ci.points + '点' : '0点', sub, res.kind==='bull' || ci.triple);
+      updateCricketHud();
+      if(G.dartsThrown >= 3) finishCricketRound();
+      else handDart.visible = true;
+    }
+    function finishCricketRound(){
+      var myRun = runId;
+      var darts = G.roundCricketDarts;
+      // round score = sum of cricket points of the 3 darts (recompute from stored res)
+      var roundScore = 0;
+      G.roundDarts.forEach(function(r){ roundScore += cricketInfoFor(r).points; });
+      var roundMarks = darts.reduce(function(a,d){ return a+d.cMarks; }, 0);
+      G.maxRoundScore = Math.max(G.maxRoundScore, roundScore);
+      G.maxRoundMarks = Math.max(G.maxRoundMarks, roundMarks);
+      var awards = judgeCricketAwards(darts, G.roundMarksBefore);
+      awards.forEach(function(a){
+        if(a.key === 'whitehorse') G.whiteHorse++;
+        else if(a.key === 'mark9') G.mark9++;
+        if(a.key && a.key.indexOf('mark') === 0) G.markAwards++;
+      });
+      var award = awards.length ? awards[0] : null;
+      var awardSub = award ? awardSubWithOthers(award, awards) : '';
+      setTimeout(function(){
+        if(myRun !== runId) return;
+        if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else showAward(award.n, awardSub); }
+        setTimeout(function(){
+          if(myRun !== runId) return;
+          clearStuck();
+          if(G.round >= G.maxRound){ showCricketResult(); return; }
+          G.round++; G.dartsThrown = 0; G.roundDarts = []; G.roundCricketDarts = [];
+          G.roundMarksBefore = Object.assign({}, G.cricketMarks);
+          setPips(0); handDart.visible = true;
+          updateCricketHud(); cricketMarksChips();
+          showTurn('ROUND ' + G.round);
+        }, award ? (award.fever >= 3 ? 2900 : award.fever ? 2300 : 1900) : 800);
+      }, 650);
+    }
+    function cricketRank(score){
+      if(score >= 900) return 'SSS';
+      if(score >= 750) return 'S';
+      if(score >= 600) return 'A';
+      if(score >= 450) return 'B';
+      if(score >= 300) return 'C';
+      return 'D';
+    }
+    function showCricketResult(){
+      G.screen = 'result'; handDart.visible = false;
+      var avg = (G.total / (G.maxRound*3)).toFixed(1);
+      el.resultCard.innerHTML =
+        '<div class="rank">' + cricketRank(G.total) + '</div>' +
+        '<div class="finalscore">最終スコア<b>' + G.total + '</b>点</div>' +
+        '<div class="statgrid">' +
+        '<div class="stat"><div class="k">1投平均</div><div class="v">' + avg + '</div></div>' +
+        '<div class="stat"><div class="k">総マーク</div><div class="v">' + G.totalMarksAll + '</div></div>' +
+        '<div class="stat"><div class="k">最高ラウンド（点）</div><div class="v">' + G.maxRoundScore + '</div></div>' +
+        '<div class="stat"><div class="k">最高ラウンド（マーク）</div><div class="v">' + G.maxRoundMarks + '</div></div>' +
+        '<div class="stat"><div class="k">クローズした数</div><div class="v">' + G.closes + ' / 7</div></div>' +
+        '<div class="stat"><div class="k">ブル</div><div class="v">' + G.bulls + ' 本</div></div>' +
+        '<div class="stat"><div class="k">WHITE HORSE</div><div class="v">' + G.whiteHorse + ' 回</div></div>' +
+        '<div class="stat"><div class="k">9 MARK</div><div class="v">' + G.mark9 + ' 回</div></div>' +
+        '<div class="stat"><div class="k">MARKアワード（5〜）</div><div class="v">' + G.markAwards + ' 回</div></div>' +
+        '</div>' +
+        '<div class="rules" style="margin:0 0 14px">WHITE HORSEは、ラウンド開始時点で未マークだった異なるクリケットナンバー3つへのトリプル（ブルはインナーブル）でのみ成立します。</div>' +
+        '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
+        '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
+      el.result.hidden = false;
+      $('againBtn').addEventListener('click', function(){ sfx('click'); startCricket(); });
+      $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
+      if(G.whiteHorse > 0 || G.mark9 > 0) sfx('award');
     }
 
     /* ================= KUNITORI ================= */
@@ -1489,6 +2031,7 @@
         await sleep(feverTier >= 3 ? 2500 : 1900); if(myRun !== runId) return;
       } else if(plainAward){
         showAward(plainAward.n, plainAward.s);
+        cutinShow(plainAward.n, 2.2);
         await sleep(2000); if(myRun !== runId) return;
       }
       G.marks = {}; G.tripleNums = {}; G.innerBull = false; el.marksRow.innerHTML = '';
@@ -1616,10 +2159,12 @@
     function routeHit(res){
       if(!G) return;
       if(G.mode === 'countup') countupHit(res);
+      else if(G.mode === 'cricket') cricketHit(res);
       else if(G.onPlayerHit) G.onPlayerHit(res);
     }
     function backToTitle(){
       runId++;
+      hideCutin();
       G = null; flying = false; gesture = null;
       cine = null; camShake = 0; document.body.classList.remove('cine');
       camera.fov = 55; camera.updateProjectionMatrix();
@@ -1738,7 +2283,44 @@
       if(r > 1.5){ aim.x *= 1.5/r; aim.y *= 1.5/r; }
     });
 
+    /* ---- title-screen cast: small static copies of all three characters ---- */
+    (function(){
+      document.querySelectorAll('.tmascot').forEach(function(slot){
+        var src = document.querySelector('#cutin .charSvg.' + slot.getAttribute('data-clone') + ' svg');
+        if(src){
+          var clone = src.cloneNode(true);
+          clone.removeAttribute('xmlns');
+          slot.insertBefore(clone, slot.firstChild);
+        }
+      });
+    })();
+    /* ---- parts customisation UI ---- */
+    function updatePartsUI(){
+      document.querySelectorAll('.pchip').forEach(function(ch){
+        ch.classList.toggle('sel', dartSel[ch.getAttribute('data-part')] === ch.getAttribute('data-val'));
+      });
+      var f = combinedFactors();
+      // stability: low sway + low scatter + low drift = high score
+      var stab = Math.round(Math.max(4, Math.min(98, 118 - (f.sway * 26 + f.scatter * 26 + f.drift * 16))));
+      var speed = Math.round(Math.max(4, Math.min(98, 150 - f.speed * 62)));
+      var drop = Math.round(Math.max(4, Math.min(98, f.drop * f.speed * 44)));
+      $('sbStab').style.width = stab + '%'; $('svStab').textContent = stab;
+      $('sbSpeed').style.width = speed + '%'; $('svSpeed').textContent = speed;
+      $('sbDrop').style.width = drop + '%'; $('svDrop').textContent = drop;
+    }
+    document.querySelectorAll('.pchip').forEach(function(ch){
+      ch.addEventListener('click', function(){
+        dartSel[ch.getAttribute('data-part')] = ch.getAttribute('data-val');
+        sfx('click');
+        updatePartsUI();
+        refreshHandDart();
+      });
+    });
+    updatePartsUI();
+    $('cutin').addEventListener('click', function(){ hideCutin(); });
+    $('cutin').addEventListener('pointerdown', function(e){ e.stopPropagation(); hideCutin(); });
     $('startCountup').addEventListener('click', function(){ sfx('click'); startCountup(); });
+    $('startCricket').addEventListener('click', function(){ sfx('click'); startCricket(); });
     $('startKunitori').addEventListener('click', function(){ sfx('click'); startKunitori(); });
     $('menuBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
     el.mapBtn.addEventListener('click', function(){ sfx('click'); mapAuto = false; openMap(0, ''); });
@@ -1812,7 +2394,20 @@
           el.predictLabel.style.top = Math.max(52, sy - 56) + 'px';
           el.predictLabel.style.opacity = '1';
           // aim hint (kunitori territory info, based on the predicted hit)
-          if(G.mode === 'kunitori'){
+          if(G.mode === 'cricket'){
+            var cres = pres;
+            var cinfo = cricketInfoFor(cres);
+            var ctxt = '';
+            if(!cinfo.key) ctxt = '対象外 ― 15〜20・ブルだけが得点';
+            else {
+              var cm = G.cricketMarks[cinfo.key] || 0;
+              var cwasUnmarked = G.roundMarksBefore && !G.roundMarksBefore[cinfo.key];
+              ctxt = (cinfo.key==='BULL' ? 'ブル' : cinfo.key) + ' ― 現在 ' + cm + 'マーク' + (cm >= 3 ? '（クローズ済み）' : '（あと' + (3-cm) + 'でクローズ）') + (cwasUnmarked && cinfo.triple ? ' ／ 未マークへのトリプル ― WHITE HORSE対象' : '');
+            }
+            if(ctxt){ el.aimHint.textContent = ctxt; el.aimHint.style.opacity = '1'; }
+            else el.aimHint.style.opacity = '0';
+          }
+          else if(G.mode === 'kunitori'){
             var res = pres;
             var txt = '';
             if(res.kind === 'bull') txt = 'ブル → 東京（ブル領地）';
