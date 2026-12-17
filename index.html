@@ -219,7 +219,7 @@
       @keyframes raySpin{ to{ transform:rotate(360deg); } }
       #fever .ftitle, #fever .fsub{ display:none; }
       @keyframes feverLife{ 0%{opacity:0;} 5%{opacity:1;} 84%{opacity:1;} 100%{opacity:0;} }
-      #confettiCv{ position:absolute; inset:0; z-index:13; width:100%; height:100%; pointer-events:none; }
+      #confettiCv{ position:absolute; inset:0; z-index:16; width:100%; height:100%; pointer-events:none; }
       body.feverShake #app{ animation:appShake .5s ease; }
       @keyframes appShake{
         0%,100%{ transform:translate(0,0) scale(var(--zoom,1)); } 15%{ transform:translate(-8px,3px) scale(var(--zoom,1)); }
@@ -264,7 +264,7 @@
       #cineBottom{ bottom:0; transform:translateY(101%); }
       body.cine #cineTop, body.cine #cineBottom{ transform:none; }
       #flashFx{
-        position:absolute; inset:0; z-index:15; pointer-events:none; opacity:0;
+        position:absolute; inset:0; z-index:17; pointer-events:none; opacity:0;
         background:radial-gradient(circle at 50% 38%, rgba(255,236,170,.95), rgba(255,190,60,.35) 42%, transparent 68%);
       }
       #flashFx.go{ animation:flashGo .55s ease-out forwards; }
@@ -404,11 +404,32 @@
          Tier 3 = full-screen takeover. Theme colour comes from --theme. */
       #cutin{
         --theme:#e60012; --theme-dark:#7a000a; --theme-ink:#fff;
-        position:absolute; inset:0; z-index:12; pointer-events:none;
+        /* z 15: above the cinematic letterbox bars (#cineTop/#cineBottom,
+           z 14) — those bars slide in with tier 2/3 cut-ins and would
+           otherwise cover the top/bottom 7.5vh of the stage, cropping
+           the character's hair top and the stack's last rows. The bars
+           still show for non-cut-in cine moments; confetti (16) and the
+           flash (17) stay above the cut-in, as before. */
+        position:absolute; inset:0; z-index:15; pointer-events:none;
         opacity:0; visibility:hidden; overflow:hidden;
       }
       #cutin.show{ pointer-events:auto; visibility:visible; opacity:1; }
       #cutin.static{ visibility:visible; opacity:1; }
+      /* full-overlay scrim: while a cut-in is up, the WHOLE overlay is a
+         covered stage — the game / gallery behind it never shows through
+         anywhere, so the character always stands on the cut-in itself and
+         never floats over the screen behind (tier 1 included, where the
+         coloured panel only covers the bottom band). Fades in/out on the
+         same --cd lifecycle as the panel. */
+      #cutin::before{
+        content:""; position:absolute; inset:0; z-index:0;
+        /* FULLY OPAQUE in every tier (alpha 1 end to end): no part of
+           the game / gallery behind the cut-in ever shows through, so
+           the character can only ever overlap the cut-in itself */
+        background:linear-gradient(180deg, #07080f 0%, #0b0d17 55%, #05060b 100%);
+      }
+      #cutin.show::before{ animation:pScrimIn var(--cd,2.4s) ease forwards; }
+      @keyframes pScrimIn{ 0%{ opacity:0; } 5%{ opacity:1; } 86%{ opacity:1; } 100%{ opacity:0; } }
       /* --- diagonal stage --- */
       #cutin .p-bg{
         position:absolute; left:-12%; right:-12%; background:var(--theme);
@@ -470,16 +491,32 @@
         position:absolute; left:0; right:0; margin:0 auto; z-index:2;
         top:calc(env(safe-area-inset-top,0px) + 8px);
         display:flex; justify-content:center; transform-origin:50% 0;
-        filter:drop-shadow(-14px 10px 0 rgba(10,10,12,.9)) drop-shadow(0 18px 34px rgba(0,0,0,.55));
+        /* silhouette drop-shadow ONLY — no hard offset copy and no
+           rectangular box shadow: a solid offset silhouette reads as a
+           pasted-on box (worst at the frame's straight bottom crop), so
+           the figure is lifted by one soft contour shadow instead */
+        filter:drop-shadow(0 12px 24px rgba(0,0,0,.52));
       }
+      /* tier 1's coloured panel covers only the bottom band (top edge at
+         ~38% from the bottom), so a top-anchored character floated in
+         empty space ABOVE the panel, over the screen behind. Ground it:
+         its bottom edge sits ~44px INSIDE the panel band, so in every
+         art mode the figure stands on the tier-1 panel itself. */
+      #cutin.tier1 .p-char{ top:auto; bottom:calc(38% - 44px); }
       #cutin.tier1 .p-char{ width:min(64vw,300px); }
       #cutin.tier2 .p-char{ width:min(88vw,470px); }
       #cutin.tier3 .p-char{ width:min(92vw,520px); }
       /* the SVG fallback busts are drawn tall and narrow, so they stay a
-         step smaller — their faces remain inside the zone as well */
-      #cutin.tier1:not([data-img="on"]):not([data-cut="on"]) .p-char{ width:min(46vw,200px); }
-      #cutin.tier2:not([data-img="on"]):not([data-cut="on"]) .p-char{ width:min(60vw,300px); }
-      #cutin.tier3:not([data-img="on"]):not([data-cut="on"]) .p-char{ width:min(66vw,330px); }
+         step smaller — their faces remain inside the zone as well.
+         These rules must exclude EVERY art mode, dedicated frames
+         included: the two :not() attributes give them higher
+         specificity (1,4,0) than the [data-ded="on"] width rules
+         (1,3,0), so without the third :not() they silently shrank the
+         dedicated art to 200/300px frames (figure ≈ 24–35% of the
+         screen — the "small character in the corner" bug). */
+      #cutin.tier1:not([data-img="on"]):not([data-cut="on"]):not([data-ded="on"]) .p-char{ width:min(46vw,200px); }
+      #cutin.tier2:not([data-img="on"]):not([data-cut="on"]):not([data-ded="on"]) .p-char{ width:min(60vw,300px); }
+      #cutin.tier3:not([data-img="on"]):not([data-cut="on"]):not([data-ded="on"]) .p-char{ width:min(66vw,330px); }
       #cutin.show .p-char{ animation:pCharIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
       @keyframes pCharIn{
         0%{ transform:translateX(56%) rotate(2deg) scale(1.03); opacity:0; }
@@ -504,14 +541,18 @@
          stands over the diagonal panel and slides in with .p-char. --- */
       #cutin .charCut{
         display:none; width:auto; max-width:none; height:auto;
+        /* same bottom-edge dissolve as .charDed: no straight box-like
+           bottom line from the frame's crop */
+        -webkit-mask-image:linear-gradient(to bottom, #000 0 88%, transparent 99%);
+        mask-image:linear-gradient(to bottom, #000 0 88%, transparent 99%);
       }
       #cutin[data-cut="on"] .charCut{ display:block; }
       #cutin[data-cut="on"] .charImg{ display:none !important; }
       #cutin[data-cut="on"] .charSvg{ display:none !important; }
-      /* a touch stronger shadow in cutout mode so the silhouette lifts
-         off the panel instead of looking pasted on it */
+      /* same soft contour shadow in cutout mode (slightly deeper, still
+         no hard offset copy / box shadow) */
       #cutin[data-cut="on"] .p-char{
-        filter:drop-shadow(-18px 12px 0 rgba(10,10,12,.85)) drop-shadow(0 22px 38px rgba(0,0,0,.6));
+        filter:drop-shadow(0 14px 28px rgba(0,0,0,.58));
       }
       /* cutouts are sized by height (their width follows the figure's own
          proportions) and capped well under the screen height: at 390×844
@@ -525,23 +566,61 @@
       #cutin.nochar .p-char{ display:none; }
       /* --- dedicated cut-in art (assets/chars/<char>_a_cut.webp for
          tier 1/2, <char>_b_cut.webp for tier 3): wide transparent frames
-         composed with the face on the RIGHT and open space on the left.
-         Shown whole and centred in the face zone, so the face lands
-         right-of-centre in the upper screen while every text element
-         stays in the bottom stack; the left space simply breathes over
-         the panel. If a dedicated file is missing the loader falls back
-         to the standing cutout, then the framed illustration. --- */
-      #cutin .charDed{ display:none; width:100%; height:auto; }
+         (1216×832) whose figure occupies the RIGHT half — measured alpha
+         bounds: 'a' figures span x 51–98% of the frame, 'b' figures
+         x 32–99%, faces centred around x ≈ 65–72%, y ≈ 30%.
+         Placement is WIDTH-BASED against the FULL overlay, never a
+         small framed box. Frame widths are reverse-computed from the
+         measured alpha bounds so the FIGURE ITSELF (not the mostly
+         transparent frame) lands at the target share of the screen:
+         tier 1 ≈ 55–60% of screen width, tier 2 ≈ 70%, tier 3
+         ≈ 85–100% — with the whole figure (hair top and both sides)
+         kept inside the viewport, including the tier 2/3 camera
+         punch-in (body.personaZoom, ×1.055 about the screen centre,
+         which eats ~10px of margin on every side). 'a' figures share
+         near-identical bounds, so tiers 1/2 use one width each; 'b'
+         bounds differ per character (Rei's figure is narrower and
+         more centred in her frame), so tier 3 is tuned per character.
+         At 390px wide the maths works out to: t1 frame 487px → figure
+         ≈225px (58%), right margin ≈10px; t2 frame 570px, right:6px →
+         figure ≈263px (67%), margins ≈110px left / 17px right
+         (≈7px after zoom); t3 Mio frame 535px, right:12px → figure
+         ≈355px (91%) centred on the screen; Saki 527px/12px → ≈355px;
+         Rei 632px, right:-42px (her frame's transparent right tail
+         slides off-screen) → figure ≈355px centred. The <img> itself
+         carries no border, background or box shadow — only .p-char's
+         soft silhouette drop-shadow — and its bottom edge is dissolved
+         by the fade mask on .charDed below, so no straight rectangular
+         bottom edge (or box shadow of one) can appear.
+         Tier 2/3 anchor to the top of the overlay (over the opaque
+         scrim / full panel); tier 1 inherits the grounded bottom
+         anchor from the .tier1 .p-char rule above, so its figure
+         stands inside the bottom panel band instead of floating above
+         it. If a dedicated file is missing the loader falls back to
+         the standing cutout, then the framed illustration. --- */
+      #cutin .charDed{
+        display:none; width:100%; height:auto; border:0; background:none; box-shadow:none;
+        /* the source frames crop the body with a straight horizontal
+           cut at the bottom edge; fade the last stretch out so the
+           figure dissolves instead of ending in a box-like straight
+           line (the contour drop-shadow follows the faded alpha) */
+        -webkit-mask-image:linear-gradient(to bottom, #000 0 84%, transparent 98%);
+        mask-image:linear-gradient(to bottom, #000 0 84%, transparent 98%);
+      }
       #cutin[data-ded="on"] .charDed{ display:block; }
       #cutin[data-ded="on"] .charCut{ display:none !important; }
       #cutin[data-ded="on"] .charImg{ display:none !important; }
       #cutin[data-ded="on"] .charSvg{ display:none !important; }
-      /* the wide frame is oversized and pinned to the RIGHT edge: its
-         empty left margin slides off-screen and the face (right side of
-         the frame) lands large in the upper-right of the face zone */
-      #cutin.tier1[data-ded="on"] .p-char{ width:min(128vw,700px); left:auto; right:0; margin:0; }
-      #cutin.tier2[data-ded="on"] .p-char{ width:min(140vw,820px); left:auto; right:0; margin:0; }
-      #cutin.tier3[data-ded="on"] .p-char{ width:min(145vw,880px); left:auto; right:0; margin:0; }
+      #cutin[data-ded="on"] .p-char{
+        left:auto; right:0; margin:0; display:block;
+        filter:drop-shadow(0 12px 24px rgba(0,0,0,.52));
+      }
+      #cutin.tier1[data-ded="on"] .p-char{ width:min(125vw,500px); max-width:140vh; }
+      #cutin.tier2[data-ded="on"] .p-char{ width:min(146vw,580px); max-width:140vh; right:6px; top:calc(env(safe-area-inset-top,0px) + 24px); }
+      #cutin.tier3[data-ded="on"] .p-char{ top:calc(env(safe-area-inset-top,0px) + 30px); }
+      #cutin.tier3[data-ded="on"][data-char="mio"] .p-char{ width:min(137vw,545px); max-width:140vh; right:12px; }
+      #cutin.tier3[data-ded="on"][data-char="saki"] .p-char{ width:min(135vw,540px); max-width:140vh; right:12px; }
+      #cutin.tier3[data-ded="on"][data-char="rei"] .p-char{ width:min(162vw,645px); max-width:140vh; right:-42px; }
       /* --- bottom info stack: EVERY text element of the cut-in lives in
          this one column, pinned inside safe margins at the bottom of the
          screen — speech bubble, name plate, AWARD kicker, big title and
@@ -676,7 +755,7 @@
       @media (prefers-reduced-motion: reduce){
         #hitDisplay.show, #awardBanner.show, #turnBanner.show{ animation-duration:.01s; }
         #fever.show, #fever .frays, body.feverShake #app{ animation:none; }
-        #cutin.show .p-bg, #cutin.show .p-char, #cutin.show .p-title, #cutin.show .p-kicker, #cutin.show .p-sub, #cutin.show .cbubble, #cutin.show .p-lines{ animation:none; }
+        #cutin.show .p-bg, #cutin.show .p-char, #cutin.show .p-title, #cutin.show .p-kicker, #cutin.show .p-sub, #cutin.show .cbubble, #cutin.show .p-lines, #cutin.show::before{ animation:none; }
         #cutin .hearts path{ animation:none; }
         #swipeGuide .sg-arrow svg{ animation:none; }
         #predictDot .pring{ animation:none; }
