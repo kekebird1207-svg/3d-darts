@@ -1052,7 +1052,31 @@
     /* ================= three.js scene ================= */
     var canvas = document.getElementById('gl');
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+    /* Render scale: full quality normally, but the bull/triple cinematic
+       (slow-mo + camera zoom) temporarily drops the pixel ratio and freezes
+       shadow re-renders so the zoom stays smooth on phones. The look of the
+       shot is unchanged — only the internal resolution dips while the camera
+       is moving, then full quality is restored when it settles back. */
+    var BASE_PIXEL_RATIO = Math.min(window.devicePixelRatio || 1, 2);
+    var CINE_PIXEL_RATIO = BASE_PIXEL_RATIO;
+    if(BASE_PIXEL_RATIO > 1.01){
+      CINE_PIXEL_RATIO = window.innerWidth < 820 ? 1 : 1.25;
+      if(CINE_PIXEL_RATIO >= BASE_PIXEL_RATIO) CINE_PIXEL_RATIO = Math.max(1, BASE_PIXEL_RATIO * 0.7);
+    }
+    var cinePerfOn = false;
+    function applyCinePerf(on){
+      if(on === cinePerfOn) return;
+      cinePerfOn = on;
+      try{
+        renderer.setPixelRatio(on ? CINE_PIXEL_RATIO : BASE_PIXEL_RATIO);
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      }catch(e){}
+      if(renderer.shadowMap){
+        renderer.shadowMap.autoUpdate = !on;
+        if(!on) renderer.shadowMap.needsUpdate = true;
+      }
+    }
+    renderer.setPixelRatio(BASE_PIXEL_RATIO);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1579,7 +1603,7 @@
     /* ---- impact particles + cinematic camera state ---- */
     var particleSystems = [];
     function spawnParticles(lx, ly, color){
-      var N = 70;
+      var N = cinePerfOn ? 40 : 70; /* lighter burst while the cinematic zoom runs */
       var pos = new Float32Array(N*3), vel = [];
       for(var i=0;i<N;i++){
         pos[i*3] = BOARD.x + lx; pos[i*3+1] = BOARD.y + ly; pos[i*3+2] = BOARD.faceZ + 0.05;
@@ -1608,59 +1632,98 @@
       }
     }
     var CAM_BASE = new THREE.Vector3(0, 1.98, 0.4);
-    var cine = null;   // {phase:'flight'|'hold'|'return', t, dur, hx, hy, fromPos, fromFov}
+    /* Cinematic camera (bull / triple slow-mo zoom).
+       All motion is TIME-BASED: each phase stores an absolute start time
+       (performance.now) and a duration in ms, and the camera pose is a pure
+       function of elapsed wall-clock time. Dropped frames therefore skip
+       ahead to the correct pose instead of accumulating clamped dt steps —
+       that accumulation was what made the zoom judder and drift out of sync
+       with the dart on slower phones. Vectors are precomputed once per
+       shot (no per-frame allocation), the impact shake is a smooth decaying
+       oscillation instead of per-frame Math.random jitter, and while the
+       cinematic runs the render load is cut via applyCinePerf() (lower
+       pixel ratio, frozen shadows) plus a paused club-ambience update in
+       the frame loop. The shot itself — dolly-in to 92% of the close
+       position, FOV 55→38, 0.7s hold, 0.6s return — is unchanged. */
+    var cine = null;   // {phase:'flight'|'hold'|'return', startMs, durMs, hx, hy, hitW, closePos, fromPos, fromFov}
     var camShake = 0;
+    var camShakeStartMs = 0;
+    var _cineLook = new THREE.Vector3();
+    function cineEase(k){ k = k < 0 ? 0 : (k > 1 ? 1 : k); return k*k*(3 - 2*k); }
+    function cineSetFov(f){
+      if(Math.abs(camera.fov - f) > 0.01){ camera.fov = f; camera.updateProjectionMatrix(); }
+    }
     function startCine(hx, hy, flightDur){
       if(REDUCED) return;
-      cine = { phase:'flight', t:0, dur:flightDur, hx:hx, hy:hy, fromPos:null, fromFov:55 };
+      cine = {
+        phase:'flight', startMs: performance.now(), durMs: Math.max(16, flightDur * 1000),
+        hx:hx, hy:hy,
+        hitW: new THREE.Vector3(BOARD.x + hx*0.85, BOARD.y + hy*0.85, BOARD.faceZ),
+        closePos: new THREE.Vector3(hx*0.45, BOARD.y + hy*0.35, -3.35),
+        fromPos:null, fromFov:55
+      };
+      applyCinePerf(true);
       document.body.classList.add('cine');
     }
     function cineImpactFx(hx, hy, res){
       spawnParticles(hx, hy, res && res.kind==='bull' ? 0xff6a55 : 0xffd76a);
       spawnFlash(hx, hy, 0xffffff);
       spawnFlash(hx, hy, res && res.kind==='bull' ? 0xff5a4a : 0xffd76a);
-      camShake = 1;
+      camShake = 1; camShakeStartMs = performance.now();
       var fx = document.getElementById('flashFx');
       fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go');
-      if(cine && cine.phase === 'flight'){ cine.phase = 'hold'; cine.t = 0; }
+      if(cine && cine.phase === 'flight'){ cine.phase = 'hold'; cine.startMs = performance.now(); cine.durMs = 700; }
     }
-    function updateCine(dt){
+    function finishCine(){
+      cine = null; camShake = 0;
+      applyCinePerf(false);
+      document.body.classList.remove('cine');
+      camera.position.copy(CAM_BASE);
+      camera.lookAt(CAM_LOOK);
+      cineSetFov(55);
+    }
+    function cancelCine(){
+      if(cine || cinePerfOn){ cine = null; camShake = 0; applyCinePerf(false); }
+      document.body.classList.remove('cine');
+      camera.position.copy(CAM_BASE);
+      cineSetFov(55);
+    }
+    function updateCine(nowMs){
       if(!cine) return false;
-      cine.t += dt;
-      var hitW = new THREE.Vector3(BOARD.x + cine.hx*0.85, BOARD.y + cine.hy*0.85, BOARD.faceZ);
-      var closePos = new THREE.Vector3(cine.hx*0.45, BOARD.y + cine.hy*0.35, -3.35);
+      if(nowMs == null) nowMs = performance.now();
+      var elapsed = nowMs - cine.startMs;
       if(cine.phase === 'flight'){
-        var k = Math.min(1, cine.t / Math.max(0.01, cine.dur));
-        var e = k*k*(3-2*k);
-        camera.position.lerpVectors(CAM_BASE, closePos, e*0.92);
-        camera.position.y += Math.sin(performance.now()*0.0008) * 0.008;
-        var look = CAM_LOOK.clone().lerp(hitW, e);
-        camera.lookAt(look);
-        camera.fov = 55 - 17*e; camera.updateProjectionMatrix();
+        var e = cineEase(elapsed / Math.max(1, cine.durMs));
+        camera.position.lerpVectors(CAM_BASE, cine.closePos, e * 0.92);
+        camera.position.y += Math.sin(elapsed * 0.0016) * 0.006 * e;
+        _cineLook.copy(CAM_LOOK).lerp(cine.hitW, e);
+        camera.lookAt(_cineLook);
+        cineSetFov(55 - 17 * e);
         return true;
       }
       if(cine.phase === 'hold'){
-        camera.position.copy(closePos);
+        camera.position.copy(cine.closePos);
         if(camShake > 0.02){
-          camera.position.x += (Math.random()-0.5) * 0.05 * camShake;
-          camera.position.y += (Math.random()-0.5) * 0.05 * camShake;
+          var shAge = (nowMs - camShakeStartMs) / 1000;
+          var decay = Math.max(0, 1 - shAge / 0.45); decay *= decay;
+          var amp = 0.028 * decay;
+          if(amp > 0.0005){
+            camera.position.x += Math.sin(nowMs * 0.11) * amp + Math.sin(nowMs * 0.043 + 1.7) * amp * 0.6;
+            camera.position.y += Math.cos(nowMs * 0.097 + 0.6) * amp;
+          }
         }
-        camera.lookAt(hitW);
-        camera.fov = 38; camera.updateProjectionMatrix();
-        if(cine.t > 0.7){ cine.phase = 'return'; cine.t = 0; cine.fromPos = camera.position.clone(); cine.fromFov = 38; }
+        camera.lookAt(cine.hitW);
+        cineSetFov(38);
+        if(elapsed >= cine.durMs){ cine.phase = 'return'; cine.startMs = nowMs; cine.durMs = 600; cine.fromPos = camera.position.clone(); cine.fromFov = 38; }
         return true;
       }
       // return
-      var k2 = Math.min(1, cine.t / 0.6), e2 = k2*k2*(3-2*k2);
-      camera.position.lerpVectors(cine.fromPos || closePos, CAM_BASE, e2);
-      var look2 = hitW.clone().lerp(CAM_LOOK, e2);
-      camera.lookAt(look2);
-      camera.fov = (cine.fromFov || 38) + (55 - (cine.fromFov || 38)) * e2; camera.updateProjectionMatrix();
-      if(k2 >= 1){
-        cine = null; camShake = 0;
-        document.body.classList.remove('cine');
-        camera.fov = 55; camera.updateProjectionMatrix();
-      }
+      var e2 = cineEase(elapsed / Math.max(1, cine.durMs));
+      camera.position.lerpVectors(cine.fromPos || cine.closePos, CAM_BASE, e2);
+      _cineLook.copy(cine.hitW).lerp(CAM_LOOK, e2);
+      camera.lookAt(_cineLook);
+      cineSetFov((cine.fromFov || 38) + (55 - (cine.fromFov || 38)) * e2);
+      if(elapsed >= cine.durMs) finishCine();
       return true;
     }
 
@@ -1741,7 +1804,7 @@
       trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3*26), 3));
       var trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color:0xffd76a, transparent:true, opacity:0.85 }));
       trail.frustumCulled = false; scene.add(trail);
-      anims.push({ dart:dart, trail:trail, trailPts:[], p0:start, p1:mid, p2:end, t:0, dur:dur, cine:isCine, hx:hitLx, hy:hitLy, onDone:function(){
+      anims.push({ dart:dart, trail:trail, trailPts:[], p0:start, p1:mid, p2:end, t:0, startMs:performance.now(), dur:dur, cine:isCine, hx:hitLx, hy:hitLy, onDone:function(){
         flying = false;
         scene.remove(trail); trail.geometry.dispose(); trail.material.dispose();
         stuckDarts.push(dart);
@@ -1754,9 +1817,14 @@
       stuckDarts.forEach(function(d){ scene.remove(d); });
       stuckDarts = [];
     }
-    function updateAnims(dt){
+    function updateAnims(dt, nowMs){
+      if(nowMs == null) nowMs = performance.now();
       for(var i=anims.length-1;i>=0;i--){
-        var a = anims[i]; a.t += dt;
+        var a = anims[i];
+        /* flight progress from absolute elapsed time, so the dart stays in
+           sync with the time-based cinematic camera even when frames drop
+           (accumulating clamped dt used to stretch the flight out) */
+        a.t = (nowMs - a.startMs) / 1000;
         var k = Math.min(1, a.t / a.dur);
         var e;
         if(a.cine){ // slow-motion: crawl through the first half, then snap in
@@ -3232,8 +3300,8 @@
       if(el.netScore) el.netScore.style.display = 'none';
       hideCutin();
       G = null; flying = false; gesture = null;
-      cine = null; camShake = 0; document.body.classList.remove('cine');
-      camera.fov = 55; camera.updateProjectionMatrix();
+      cancelCine();
+      camera.lookAt(CAM_LOOK);
       el.flickFill.style.width = '0%';
       el.swipeTrail.style.opacity = '0';
       el.predictDot.style.opacity = '0'; el.predictLabel.style.opacity = '0';
@@ -3446,7 +3514,7 @@
       var t = now/1000;
       try{
         // camera: cinematic dolly on decisive hits, gentle breathing otherwise
-        var inCine = updateCine(dt);
+        var inCine = updateCine(now);
         if(!inCine){
           var br = REDUCED ? 0 : Math.sin(t*0.8) * 0.008;
           camera.position.set(CAM_BASE.x, CAM_BASE.y + br, CAM_BASE.z);
@@ -3460,7 +3528,7 @@
         handDart.position.x = HAND.x + aim.x * 0.05;
         handDart.position.y = HAND.y + aim.y * 0.05;
         handDart.rotation.z = gesture ? Math.sin(t*30) * 0.008 : 0;
-        updateAnims(dt);
+        updateAnims(dt, now);
         // crosshair + predicted landing marker: both sit on the PREDICTED hit
         // (aim + current flick power/curve), i.e. exactly where the dart will land.
         var showCross = G && G.screen === 'play' && G.turn === 'player' && !flying;
@@ -3525,8 +3593,11 @@
           previewRing.visible = false;
         }
         el.swipeGuide.style.opacity = (G && G.screen==='play' && G.turn==='player' && !flying) ? '1' : '0.45';
-        // club ambience: slow haze drift + a gentle neon breathing pulse
-        if(!REDUCED && typeof hazePlanes !== 'undefined'){
+        // club ambience: slow haze drift + a gentle neon breathing pulse.
+        // Paused while the cinematic zoom runs (cinePerfOn): the haze, beams
+        // and light pools simply hold their last state, which frees the main
+        // thread for the camera move and is not noticeable mid-zoom.
+        if(!REDUCED && !cinePerfOn && typeof hazePlanes !== 'undefined'){
           for(var hz=0; hz<hazePlanes.length; hz++){
             var hp = hazePlanes[hz];
             hp.position.x += Math.sin(t*0.11 + hp.userData.ph) * 0.0006;
