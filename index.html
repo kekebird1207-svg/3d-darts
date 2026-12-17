@@ -169,6 +169,50 @@
       #turnBanner.show{ animation:turnb 1.4s ease forwards; }
       @keyframes turnb{ 0%{opacity:0; transform:scale(.85);} 18%{opacity:1; transform:scale(1);} 75%{opacity:1;} 100%{opacity:0;} }
 
+      /* ---------- FEVER celebration (big awards only) ---------- */
+      #fever{
+        position:absolute; inset:0; z-index:9; pointer-events:none; overflow:hidden;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        opacity:0;
+      }
+      #fever.show{ animation:feverLife var(--fd,2.6s) ease forwards; }
+      #fever .frays{
+        position:absolute; left:50%; top:50%; width:220vmax; height:220vmax; margin:-110vmax 0 0 -110vmax;
+        background:repeating-conic-gradient(from 0deg, rgba(255,205,60,.22) 0deg 9deg, rgba(255,90,40,.10) 9deg 18deg, transparent 18deg 27deg);
+        animation:raySpin 9s linear infinite;
+      }
+      @keyframes raySpin{ to{ transform:rotate(360deg); } }
+      #fever .ftitle{
+        position:relative; font-size:clamp(40px,12vw,104px); font-weight:900; font-style:italic;
+        letter-spacing:.01em; text-align:center; line-height:1.1; padding:0 10px;
+        color:#ffd23c;
+        background:linear-gradient(180deg,#fffbe8 5%,#ffd23c 42%,#ff8a1e 78%,#e0483e 105%);
+        -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+        filter:drop-shadow(0 3px 0 rgba(90,10,0,.55)) drop-shadow(0 10px 30px rgba(0,0,0,.6));
+      }
+      #fever.show .ftitle{ animation:feverPop var(--fd,2.6s) cubic-bezier(.2,1.4,.3,1) forwards; }
+      @keyframes feverPop{
+        0%{ transform:scale(.25) rotate(-5deg); opacity:0; }
+        10%{ transform:scale(1.18) rotate(1.5deg); opacity:1; }
+        16%{ transform:scale(.96) rotate(0deg); }
+        22%{ transform:scale(1.04); }
+        28%{ transform:scale(1); }
+        82%{ transform:scale(1.03); opacity:1; }
+        100%{ transform:scale(1.06); opacity:0; }
+      }
+      #fever .fsub{
+        position:relative; margin-top:10px; font-size:clamp(15px,4.4vw,22px); font-weight:900; color:#fff;
+        text-shadow:0 2px 0 rgba(0,0,0,.4), 0 4px 18px rgba(0,0,0,.85); letter-spacing:.06em; text-align:center; padding:0 14px;
+      }
+      @keyframes feverLife{ 0%{opacity:0;} 6%{opacity:1;} 84%{opacity:1;} 100%{opacity:0;} }
+      #confettiCv{ position:absolute; inset:0; z-index:9; width:100%; height:100%; pointer-events:none; }
+      body.feverShake #app{ animation:appShake .55s ease; }
+      @keyframes appShake{
+        0%,100%{ transform:translate(0,0); } 15%{ transform:translate(-7px,3px); }
+        30%{ transform:translate(6px,-4px); } 45%{ transform:translate(-5px,-2px); }
+        60%{ transform:translate(4px,3px); } 75%{ transform:translate(-2px,1px); }
+      }
+
       /* ---------- Bottom controls (swipe guide) ---------- */
       #controls{
         position:absolute; left:0; right:0; z-index:5;
@@ -269,6 +313,7 @@
       }
       @media (prefers-reduced-motion: reduce){
         #hitDisplay.show, #awardBanner.show, #turnBanner.show{ animation-duration:.01s; }
+        #fever.show, #fever.show .ftitle, #fever .frays, body.feverShake #app{ animation:none; }
         #swipeGuide .sg-arrow svg{ animation:none; }
         #predictDot .pring{ animation:none; }
         #cineTop,#cineBottom{ transition:none; }
@@ -311,6 +356,8 @@
       <div id="cineTop"></div>
       <div id="cineBottom"></div>
       <div id="flashFx"></div>
+      <div id="fever"><div class="frays"></div><div class="ftitle"></div><div class="fsub"></div></div>
+      <canvas id="confettiCv"></canvas>
 
       <div id="howto">緑の丸が当たる場所。ドラッグで合わせて、上に弾いて投げる</div>
       <div id="controls">
@@ -330,7 +377,7 @@
           <p class="lead">本格ソフトダーツ。ドラッグで狙うと、ボード上に緑の丸で「当たる場所」が大きく表示されます。そのまま指を上に弾くと投げられます。ブルやトリプル20などの決め手では、カメラが寄るスローモーション演出が入ります。</p>
           <button class="modebtn" id="startCountup">
             <span class="t">カウントアップ<span class="tag">本命</span></span>
-            <span class="d">3本 × 8ラウンドの合計点を競う定番ルール。ブルは50点。ハットトリックやトン80で演出が入ります。</span>
+            <span class="d">3本 × 8ラウンドの合計点を競う定番ルール。ブルは50点。インナーブル3本の「PHOENIX EYE（THREE IN THE BLACK）」、ブル3本の「ハットトリック」、トン80では大演出が入ります。</span>
           </button>
           <button class="modebtn" id="startKunitori">
             <span class="t">国取り</span>
@@ -338,7 +385,7 @@
           </button>
           <div class="rules">
             <b>投げ方</b>：画面をドラッグして狙い、そのまま指を上に弾く（フリック）と投げます。<b>緑の丸が今離した時に当たる場所</b>で、スワイプ中も指の軌跡と一緒に動くので、丸の色が緑の時に離せば狙い通り当たります。パワーの緑ゾーンは広めで、多少弱くても強くても大きくは外れません。キーボードは矢印キーで照準、スペースで投げられます。<br>
-            <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。
+            <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。インナーブル3本で PHOENIX EYE（THREE IN THE BLACK）、ブル3本（インナー・アウター問わず）で HAT TRICK のアワードになります。
           </div>
         </div>
       </div>
@@ -409,6 +456,13 @@
       else if(name==='bull'){ tone(880,0,0.14,'triangle',0.2); tone(1318,0.09,0.22,'triangle',0.2); }
       else if(name==='ring'){ tone(1174,0,0.12,'triangle',0.16); tone(1568,0.08,0.2,'triangle',0.16); }
       else if(name==='award'){ [523,659,784,1046].forEach(function(f,i){ tone(f, i*0.09, 0.24, 'square', 0.09); }); }
+      else if(name==='fever'){
+        [523,659,784,1046].forEach(function(f,i){ tone(f, i*0.07, 0.3, 'square', 0.10); });
+        [784,988,1175,1568].forEach(function(f,i){ tone(f, 0.30 + i*0.07, 0.34, 'triangle', 0.13); });
+        tone(65, 0, 0.5, 'sine', 0.4, 40);
+        noiseBurst(0.28, 0.4, 5200, 0.10);
+        tone(2093, 0.62, 0.45, 'sine', 0.07);
+      }
       else if(name==='capture'){ [392,523,659,784].forEach(function(f,i){ tone(f, i*0.07, 0.2, 'triangle', 0.16); }); }
       else if(name==='lose'){ tone(330,0,0.2,'triangle',0.14,220); }
       else if(name==='click'){ tone(660,0,0.05,'square',0.06); }
@@ -914,6 +968,60 @@
       el.turn.textContent = text;
       el.turn.classList.remove('show'); void el.turn.offsetWidth; el.turn.classList.add('show');
     }
+
+    /* ---- FEVER: full-screen celebration, fired only for the biggest awards ---- */
+    var confetti = { parts:[], raf:0, cv:null, ctx:null, last:0 };
+    function launchConfetti(n){
+      var cv = document.getElementById('confettiCv'); if(!cv) return;
+      cv.width = window.innerWidth; cv.height = window.innerHeight;
+      confetti.cv = cv; confetti.ctx = cv.getContext('2d');
+      var colors = ['#ffd23c','#e0483e','#ffffff','#35c26e','#4a86e8','#ff8a1e'];
+      for(var i=0;i<n;i++){
+        confetti.parts.push({
+          x: window.innerWidth*(0.2+Math.random()*0.6), y: window.innerHeight*0.34 + (Math.random()-0.5)*60,
+          vx:(Math.random()-0.5)*560, vy:-(240+Math.random()*480),
+          w:6+Math.random()*7, h:8+Math.random()*10,
+          rot:Math.random()*Math.PI, vr:(Math.random()-0.5)*14,
+          color:colors[i%colors.length], circle:Math.random()<0.3, life:0, ttl:2.2+Math.random()*1.1
+        });
+      }
+      if(!confetti.raf){ confetti.last = performance.now(); confetti.raf = requestAnimationFrame(confettiStep); }
+    }
+    function confettiStep(now){
+      var dt = Math.min(0.05, (now - confetti.last)/1000); confetti.last = now;
+      var ctx = confetti.ctx, cv = confetti.cv;
+      if(!ctx || !cv){ confetti.raf = 0; return; }
+      ctx.clearRect(0,0,cv.width,cv.height);
+      confetti.parts = confetti.parts.filter(function(p){ return p.life < p.ttl && p.y < cv.height + 30; });
+      confetti.parts.forEach(function(p){
+        p.life += dt; p.vy += 620*dt; p.vx *= 0.992; p.vy *= 0.995;
+        p.x += p.vx*dt; p.y += p.vy*dt; p.rot += p.vr*dt;
+        var a = p.life > p.ttl - 0.5 ? Math.max(0,(p.ttl - p.life)/0.5) : 1;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        if(p.circle){ ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
+        else ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h * (0.35 + 0.65*Math.abs(Math.sin(p.life*7 + p.rot))));
+        ctx.restore();
+      });
+      if(confetti.parts.length){ confetti.raf = requestAnimationFrame(confettiStep); }
+      else { confetti.raf = 0; ctx.clearRect(0,0,cv.width,cv.height); }
+    }
+    function feverShow(title, sub, tier){
+      if(REDUCED){ showAward(title, sub); return; }
+      var f = document.getElementById('fever');
+      if(!f){ showAward(title, sub); return; }
+      var dur = tier >= 3 ? 3.1 : 2.5;
+      f.querySelector('.ftitle').textContent = title;
+      f.querySelector('.fsub').textContent = sub || '';
+      f.style.setProperty('--fd', dur + 's');
+      f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
+      sfx('fever');
+      el.flashFx.classList.remove('go'); void el.flashFx.offsetWidth; el.flashFx.classList.add('go');
+      camShake = tier >= 3 ? 1.7 : 1.2;
+      document.body.classList.remove('feverShake'); void document.body.offsetWidth; document.body.classList.add('feverShake');
+      launchConfetti(tier >= 3 ? 260 : 150);
+      setTimeout(function(){ f.classList.remove('show'); document.body.classList.remove('feverShake'); }, dur*1000 + 150);
+    }
     function canPlayerThrow(){
       return G && G.screen === 'play' && !flying && G.turn === 'player' && G.dartsThrown < 3;
     }
@@ -1016,7 +1124,7 @@
     function startCountup(){
       runId++;
       G = { mode:'countup', screen:'play', turn:'player', round:1, maxRound:8,
-            dartsThrown:0, total:0, roundDarts:[], bulls:0, hatTricks:0, ton80:0, maxRoundScore:0 };
+            dartsThrown:0, total:0, roundDarts:[], bulls:0, hatTricks:0, ton80:0, phoenix:0, maxRoundScore:0 };
       el.title.hidden = true; el.result.hidden = true;
       el.modeName.textContent = 'カウントアップ';
       el.scoreLabel.textContent = 'SCORE';
@@ -1049,15 +1157,17 @@
       G.maxRoundScore = Math.max(G.maxRoundScore, rs);
       var award = null;
       var allBull = darts.every(function(d){ return d.kind==='bull'; });
+      var allInner = allBull && darts.every(function(d){ return d.inner; });
       var sameNum = darts[0].base && darts[0].base !== 'BULL' && darts.every(function(d){ return d.base === darts[0].base; });
-      if(rs === 180){ award = { n:'TON 80 !!', s:'1ラウンド180点 ― 完璧な3本' }; G.ton80++; }
-      else if(allBull){ award = { n:'HAT TRICK !!', s:'3本連続ブル' }; G.hatTricks++; }
-      else if(rs >= 150) award = { n:'HIGH TON !!', s:'1ラウンド ' + rs + '点' };
+      if(rs === 180){ award = { n:'TON 80 !!', s:'1ラウンド180点 ― 完璧な3本', fever:3 }; G.ton80++; }
+      else if(allInner){ award = { n:'PHOENIX EYE', s:'THREE IN THE BLACK ― インナーブル3本、最高峰のアワード！', fever:3 }; G.phoenix++; G.hatTricks++; }
+      else if(allBull){ award = { n:'HAT TRICK', s:'ブル3本 ― ハットトリック！', fever:2 }; G.hatTricks++; }
+      else if(rs >= 150) award = { n:'HIGH TON !!', s:'1ラウンド ' + rs + '点', fever:2 };
       else if(sameNum) award = { n:'THREE IN A BED', s:darts[0].base + ' に3本そろえた' };
       else if(rs >= 100) award = { n:'LOW TON', s:'1ラウンド ' + rs + '点' };
       setTimeout(function(){
         if(myRun !== runId) return;
-        if(award) showAward(award.n, award.s);
+        if(award){ if(award.fever) feverShow(award.n, award.s, award.fever); else showAward(award.n, award.s); }
         setTimeout(function(){
           if(myRun !== runId) return;
           clearStuck();
@@ -1066,7 +1176,7 @@
           setPips(0); handDart.visible = true;
           updateCountupHud();
           showTurn('ROUND ' + G.round);
-        }, award ? 1900 : 800);
+        }, award ? (award.fever >= 3 ? 2900 : award.fever ? 2300 : 1900) : 800);
       }, 650);
     }
     function countupRank(score){
@@ -1087,6 +1197,8 @@
         '<div class="stat"><div class="k">1投平均</div><div class="v">' + avg + '</div></div>' +
         '<div class="stat"><div class="k">最高ラウンド</div><div class="v">' + G.maxRoundScore + '</div></div>' +
         '<div class="stat"><div class="k">ブル</div><div class="v">' + G.bulls + ' 本</div></div>' +
+        '<div class="stat"><div class="k">TON 80</div><div class="v">' + G.ton80 + ' 回</div></div>' +
+        '<div class="stat"><div class="k">PHOENIX EYE / THREE IN THE BLACK</div><div class="v">' + G.phoenix + ' 回</div></div>' +
         '<div class="stat"><div class="k">ハットトリック</div><div class="v">' + G.hatTricks + ' 回</div></div>' +
         '</div>' +
         '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
@@ -1232,7 +1344,7 @@
       territories.forEach(function(t){ t.owner = null; });
       mapPulse = {};
       G = { mode:'kunitori', screen:'play', turn:'player', round:1, maxRound:10,
-            dartsThrown:0, marks:{}, tripleNums:{}, innerBull:false, scoreP:0, scoreC:0,
+            dartsThrown:0, roundDarts:[], marks:{}, tripleNums:{}, innerBull:false, scoreP:0, scoreC:0,
             onPlayerHit: null };
       G.onPlayerHit = kunitoriHit;
       el.title.hidden = true; el.result.hidden = true;
@@ -1275,6 +1387,7 @@
     }
     function kunitoriHit(res){
       G.dartsThrown++; setPips(G.dartsThrown);
+      G.roundDarts.push(res);
       var t = addMark(res);
       marksChips();
       var sub = '';
@@ -1289,9 +1402,10 @@
       else handDart.visible = true;
     }
     /* resolve captures for `who` using G.marks / G.innerBull; returns event strings */
+    var lastCaptureInfo = { gained:0, stole:false };
     function resolveCaptures(who){
       var foe = who === 'player' ? 'cpu' : 'player';
-      var events = [], gained = 0, bonusTotal = 0;
+      var events = [], gained = 0, bonusTotal = 0, stoleAny = false;
       var keys = Object.keys(G.marks).sort(function(a,b){ return (G.marks[b]||0) - (G.marks[a]||0); });
       keys.forEach(function(k){
         var t = terrByNum[k]; if(!t) return;
@@ -1301,6 +1415,7 @@
         var canSteal = t.owner === foe && (t.num === 'BULL' ? G.innerBull : !!(G.tripleNums && G.tripleNums[k]));
         if(!canTake && !canSteal) return;
         t.owner = who; gained++;
+        if(canSteal) stoleAny = true;
         mapPulse[t.id] = performance.now();
         var pts = canSteal ? 120 : 100;
         var adjBonus = t.adj.some(function(id){ return terrById[id].owner === who; }) ? 30 : 0;
@@ -1313,13 +1428,25 @@
         if(who === 'player') G.scoreP += b; else G.scoreC += b;
         events.push('3領地同時制圧ボーナス +' + b);
       }
+      lastCaptureInfo = { gained:gained, stole:stoleAny };
       return events;
     }
     async function finishKunitoriPlayerRound(){
       var myRun = runId;
       await sleep(750); if(myRun !== runId) return;
+      var rd = G.roundDarts || []; G.roundDarts = [];
       var events = resolveCaptures('player');
       clearStuck();
+      // round awards and big captures get the full-screen FEVER celebration
+      var feverTier = 0, feverTitle = '', feverSub = '';
+      if(rd.length === 3 && rd.every(function(d){ return d.kind==='bull' && d.inner; })){ feverTier = 3; feverTitle = 'PHOENIX EYE'; feverSub = 'THREE IN THE BLACK ― インナーブル3本、最高峰のアワード！'; }
+      else if(rd.length === 3 && rd.every(function(d){ return d.kind==='bull'; })){ feverTier = 2; feverTitle = 'HAT TRICK'; feverSub = 'ブル3本 ― ハットトリック！'; }
+      else if(lastCaptureInfo.gained >= 3){ feverTier = 3; feverTitle = '怒涛の制圧！'; feverSub = events[0] || ''; }
+      else if(lastCaptureInfo.gained >= 2 || lastCaptureInfo.stole){ feverTier = 2; feverTitle = lastCaptureInfo.stole ? '領地奪取！' : '二領地制圧！'; feverSub = events[0] || ''; }
+      if(feverTier){
+        feverShow(feverTitle, feverSub, feverTier);
+        await sleep(feverTier >= 3 ? 2500 : 1900); if(myRun !== runId) return;
+      }
       G.marks = {}; G.tripleNums = {}; G.innerBull = false; el.marksRow.innerHTML = '';
       updateKunitoriHud();
       if(events.length){
