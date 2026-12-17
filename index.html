@@ -415,8 +415,8 @@
         box-shadow:0 0 0 6px #0a0a0c, 0 24px 70px rgba(0,0,0,.6);
         transform:rotate(-7deg);
       }
-      #cutin.tier1 .p-bg{ top:auto; bottom:9%; height:172px; }
-      #cutin.tier2 .p-bg{ top:16%; height:66%; }
+      #cutin.tier1 .p-bg{ top:auto; bottom:-9%; height:47%; }
+      #cutin.tier2 .p-bg{ top:30%; height:79%; }
       #cutin.tier3 .p-bg{ top:-14%; height:128%; transform:rotate(-7deg); background:linear-gradient(112deg, var(--theme) 0 58%, var(--theme-dark) 58.2% 100%); }
       #cutin.show .p-bg{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
       @keyframes pBgIn{
@@ -437,9 +437,9 @@
       #cutin .p-slashW,#cutin .p-slashK{ position:absolute; left:-14%; right:-14%; transform:rotate(-7deg); }
       #cutin .p-slashW{ background:#fff; height:14px; }
       #cutin .p-slashK{ background:#0a0a0c; height:7px; }
-      #cutin.tier1 .p-slashW{ bottom:calc(9% + 178px); } #cutin.tier1 .p-slashK{ bottom:calc(9% + 192px); }
-      #cutin.tier2 .p-slashW{ top:calc(16% - 20px); } #cutin.tier2 .p-slashK{ top:calc(16% - 34px); }
-      #cutin.tier3 .p-slashW{ top:6%; height:20px; } #cutin.tier3 .p-slashK{ top:calc(6% - 15px); height:9px; }
+      #cutin.tier1 .p-slashW{ bottom:39.5%; } #cutin.tier1 .p-slashK{ bottom:calc(39.5% + 15px); }
+      #cutin.tier2 .p-slashW{ top:calc(30% - 20px); } #cutin.tier2 .p-slashK{ top:calc(30% - 34px); }
+      #cutin.tier3 .p-slashW{ top:auto; bottom:38.5%; height:20px; } #cutin.tier3 .p-slashK{ top:auto; bottom:calc(38.5% + 23px); height:9px; }
       #cutin.show .p-slashW{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; animation-delay:.03s; }
       #cutin.show .p-slashK{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
       /* halftone dots + concentration / speed lines */
@@ -449,7 +449,7 @@
         background-size:15px 15px;
         -webkit-mask-image:linear-gradient(100deg, transparent 30%, #000 78%); mask-image:linear-gradient(100deg, transparent 30%, #000 78%);
       }
-      #cutin.tier1 .p-halftone{ -webkit-mask-image:linear-gradient(0deg,#000 0 34%,transparent 40%); mask-image:linear-gradient(0deg,#000 0 34%,transparent 40%); }
+      #cutin.tier1 .p-halftone{ -webkit-mask-image:linear-gradient(0deg,#000 0 42%,transparent 50%); mask-image:linear-gradient(0deg,#000 0 42%,transparent 50%); }
       #cutin .p-lines{
         position:absolute; left:50%; top:50%; width:170vmax; height:170vmax; margin:-85vmax 0 0 -85vmax; opacity:.34;
         background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.85) 0deg 2.2deg, transparent 2.2deg 7deg);
@@ -458,40 +458,45 @@
       #cutin.show .p-lines{ animation:pLines var(--cd,2.4s) linear forwards; }
       @keyframes pLines{ 0%{ transform:rotate(0deg) scale(.7); opacity:0; } 10%{ opacity:.34; } 84%{ opacity:.3; } 100%{ transform:rotate(24deg) scale(1.06); opacity:0; } }
       #cutin.tier1 .p-lines{ display:none; }
-      /* --- character: big bust crossing the panel, face-forward crop --- */
+      /* --- character: FACE ZONE = the upper screen, character only.
+         Portrait-first layout: the figure is anchored to the TOP of the
+         screen (just under the safe area) and height-capped per tier, so
+         the head and face always sit fully inside the viewport — the old
+         layout bottom-anchored figures taller than the screen itself
+         (94–118vh), which pushed every face off the top edge on phones.
+         No text element ever enters this zone; all lettering lives in
+         .p-stack in the bottom third (see below). --- */
       #cutin .p-char{
-        position:absolute; right:-2%; bottom:0; z-index:2;
+        position:absolute; left:0; right:0; margin:0 auto; z-index:2;
+        top:calc(env(safe-area-inset-top,0px) + 8px);
+        display:flex; justify-content:center; transform-origin:50% 0;
         filter:drop-shadow(-14px 10px 0 rgba(10,10,12,.9)) drop-shadow(0 18px 34px rgba(0,0,0,.55));
       }
-      /* the character is the star of the cut-in: oversized and centre-weighted,
-         bursting out of the panel instead of sitting in the corner. The vh caps
-         keep the face on-screen in short landscape viewports. */
-      #cutin.tier1 .p-char{ width:min(56vw,250px,52vh); bottom:calc(9% + 2px); right:4%; }
-      #cutin.tier2 .p-char{ width:min(102vw,660px,96vh); left:0; right:0; margin:0 auto; }
-      #cutin.tier3 .p-char{ width:min(112vw,860px,118vh); left:0; right:0; margin:0 auto; }
-      /* the SVG fallback busts are much taller than the photo crop, so they
-         stay a step smaller — otherwise their faces would leave the screen */
-      #cutin.tier1:not([data-img="on"]) .p-char{ width:min(44vw,190px,44vh); }
-      #cutin.tier2:not([data-img="on"]) .p-char{ width:min(74vw,430px,68vh); }
-      #cutin.tier3:not([data-img="on"]) .p-char{ width:min(96vw,540px,70vh); }
+      #cutin.tier1 .p-char{ width:min(64vw,300px); }
+      #cutin.tier2 .p-char{ width:min(88vw,470px); }
+      #cutin.tier3 .p-char{ width:min(92vw,520px); }
+      /* the SVG fallback busts are drawn tall and narrow, so they stay a
+         step smaller — their faces remain inside the zone as well */
+      #cutin.tier1:not([data-img="on"]):not([data-cut="on"]) .p-char{ width:min(46vw,200px); }
+      #cutin.tier2:not([data-img="on"]):not([data-cut="on"]) .p-char{ width:min(60vw,300px); }
+      #cutin.tier3:not([data-img="on"]):not([data-cut="on"]) .p-char{ width:min(66vw,330px); }
       #cutin.show .p-char{ animation:pCharIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
       @keyframes pCharIn{
-        0%{ transform:translateX(118%) rotate(4deg) scale(1.22); opacity:0; }
-        9%{ transform:translateX(0) rotate(0deg) scale(1.04); opacity:1; }
-        13%{ transform:translateX(1.2%) scale(1.0); }
-        17%,84%{ transform:translateX(0) scale(1.015); opacity:1; }
-        93%,100%{ transform:translateX(-46%) scale(1.06); opacity:0; }
+        0%{ transform:translateX(56%) rotate(2deg) scale(1.03); opacity:0; }
+        9%{ transform:translateX(0) rotate(0deg) scale(1.01); opacity:1; }
+        13%{ transform:translateX(.6%) scale(1.0); }
+        17%,84%{ transform:translateX(0) scale(1.0); opacity:1; }
+        93%,100%{ transform:translateX(-30%) scale(1.02); opacity:0; }
       }
+      #cutin .p-char .charSvg{ width:100%; }
       #cutin .p-char svg{ display:block; width:100%; height:auto; }
+      /* framed illustration fallback: one bust-up crop for every tier,
+         anchored to the top of the portrait so the face is never cropped */
       #cutin .charImg{
-        display:none; width:100%; aspect-ratio:4/5; object-fit:cover; object-position:50% 2%;
+        display:none; width:100%; aspect-ratio:4/5; object-fit:cover; object-position:50% 0%;
         clip-path:polygon(7% 0, 100% 0, 96% 100%, 0 100%);
         border:0; background:#14100e;
       }
-      /* bigger tiers crop tighter into the face: tier 2 is a square bust-up,
-         tier 3 a wide face close-up, both anchored to the top of the portrait */
-      #cutin.tier2 .charImg{ aspect-ratio:1/1; object-position:50% 0%; }
-      #cutin.tier3 .charImg{ aspect-ratio:5/4; object-position:50% 0%; }
       #cutin[data-img="on"] .charImg{ display:block; }
       #cutin[data-img="on"] .charSvg{ display:none !important; }
       /* --- cutout standing art (transparent background): NO rectangular
@@ -509,86 +514,141 @@
         filter:drop-shadow(-18px 12px 0 rgba(10,10,12,.85)) drop-shadow(0 22px 38px rgba(0,0,0,.6));
       }
       /* cutouts are sized by height (their width follows the figure's own
-         proportions) and anchored to the right, feet over the panel edge */
-      #cutin.tier1[data-cut="on"] .p-char{ width:auto; right:3%; bottom:calc(9% - 4px); }
-      #cutin.tier1[data-cut="on"] .charCut{ height:min(48vh,340px); }
-      #cutin.tier2[data-cut="on"] .p-char{ width:auto; left:auto; right:1%; margin:0; }
-      #cutin.tier2[data-cut="on"] .charCut{ height:min(94vh,820px); }
-      #cutin.tier3[data-cut="on"] .p-char{ width:auto; left:auto; right:0; margin:0; }
-      #cutin.tier3[data-cut="on"] .charCut{ height:min(108vh,980px); }
+         proportions) and capped well under the screen height: at 390×844
+         even tier 3 is ~57vh tall / ~86vw wide, face fully on screen */
+      #cutin.tier1[data-cut="on"] .p-char{ width:auto; }
+      #cutin.tier1[data-cut="on"] .charCut{ height:min(36vh,320px); }
+      #cutin.tier2[data-cut="on"] .p-char{ width:auto; }
+      #cutin.tier2[data-cut="on"] .charCut{ height:min(54vh,540px); }
+      #cutin.tier3[data-cut="on"] .p-char{ width:auto; }
+      #cutin.tier3[data-cut="on"] .charCut{ height:min(57vh,580px); }
       #cutin.nochar .p-char{ display:none; }
-      /* --- typography block: slanted, stacked, slammed --- */
-      #cutin .p-text{ position:absolute; z-index:3; left:4.5%; max-width:72%; transform:rotate(-3deg); }
-      #cutin.tier1 .p-text{ bottom:calc(9% + 26px); max-width:66%; }
-      #cutin.tier2 .p-text{ top:24%; }
-      #cutin.tier3 .p-text{ top:19%; max-width:78%; }
+      /* --- dedicated cut-in art (assets/chars/<char>_a_cut.webp for
+         tier 1/2, <char>_b_cut.webp for tier 3): wide transparent frames
+         composed with the face on the RIGHT and open space on the left.
+         Shown whole and centred in the face zone, so the face lands
+         right-of-centre in the upper screen while every text element
+         stays in the bottom stack; the left space simply breathes over
+         the panel. If a dedicated file is missing the loader falls back
+         to the standing cutout, then the framed illustration. --- */
+      #cutin .charDed{ display:none; width:100%; height:auto; }
+      #cutin[data-ded="on"] .charDed{ display:block; }
+      #cutin[data-ded="on"] .charCut{ display:none !important; }
+      #cutin[data-ded="on"] .charImg{ display:none !important; }
+      #cutin[data-ded="on"] .charSvg{ display:none !important; }
+      /* the wide frame is oversized and pinned to the RIGHT edge: its
+         empty left margin slides off-screen and the face (right side of
+         the frame) lands large in the upper-right of the face zone */
+      #cutin.tier1[data-ded="on"] .p-char{ width:min(128vw,700px); left:auto; right:0; margin:0; }
+      #cutin.tier2[data-ded="on"] .p-char{ width:min(140vw,820px); left:auto; right:0; margin:0; }
+      #cutin.tier3[data-ded="on"] .p-char{ width:min(145vw,880px); left:auto; right:0; margin:0; }
+      /* --- bottom info stack: EVERY text element of the cut-in lives in
+         this one column, pinned inside safe margins at the bottom of the
+         screen — speech bubble, name plate, AWARD kicker, big title and
+         description, stacked top-to-bottom. The face zone (upper screen)
+         stays completely text-free for every character and every tier,
+         and nothing in the stack can stick out sideways: the column is
+         width-capped to the viewport minus margins, the title font is
+         auto-fitted to the column width by JS (fitCutinTitle) with
+         wrapping as the last resort, and the bubble/description wrap
+         freely inside the column. --- */
+      #cutin .p-stack{
+        position:absolute; z-index:5; left:16px; width:min(600px, calc(100% - 32px));
+        bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);
+        display:flex; flex-direction:column; align-items:flex-start; gap:7px;
+      }
+      #cutin .p-text{ width:100%; transform:rotate(-2deg); display:flex; flex-direction:column; align-items:flex-start; gap:7px; }
       #cutin .p-kicker{
         display:inline-block; background:#0a0a0c; color:#fff; font-size:clamp(11px,3vw,15px); font-weight:900;
         letter-spacing:.34em; padding:5px 12px 5px 15px; transform:skewX(-14deg);
         box-shadow:5px 5px 0 rgba(255,255,255,.9);
       }
       #cutin .p-title{
-        margin-top:10px; font-weight:900; font-style:italic; line-height:.98; color:#fff;
-        font-size:clamp(34px,10.5vw,64px); letter-spacing:.01em; white-space:nowrap;
+        width:100%; max-width:100%; font-weight:900; font-style:italic; line-height:1.02; color:#fff;
+        font-size:clamp(30px,9vw,52px); letter-spacing:.01em;
+        white-space:normal; overflow-wrap:anywhere; word-break:break-word;
+        transform-origin:8% 50%;
         text-shadow:4px 4px 0 #0a0a0c, 9px 9px 0 rgba(10,10,12,.28);
       }
-      #cutin.tier2 .p-title{ font-size:clamp(46px,13.5vw,92px); }
-      #cutin.tier3 .p-title{ font-size:clamp(54px,16.5vw,124px); text-shadow:5px 5px 0 #0a0a0c, 12px 12px 0 rgba(10,10,12,.3); }
-      #cutin.longtitle .p-title{ white-space:normal; }
+      #cutin.tier1 .p-title{ font-size:clamp(28px,8.4vw,44px); }
+      #cutin.tier2 .p-title{ font-size:clamp(34px,10vw,58px); }
+      #cutin.tier3 .p-title{ font-size:clamp(38px,11vw,64px); text-shadow:5px 5px 0 #0a0a0c, 12px 12px 0 rgba(10,10,12,.3); }
       #cutin .p-sub{
-        margin-top:10px; display:inline-block; background:#fff; color:#0a0a0c; font-weight:900;
-        font-size:clamp(12px,3.6vw,18px); line-height:1.45; padding:6px 12px; transform:skewX(-8deg);
-        box-shadow:6px 6px 0 #0a0a0c; max-width:92%;
+        display:block; max-width:100%; background:#fff; color:#0a0a0c; font-weight:900;
+        font-size:clamp(12px,3.4vw,16px); line-height:1.45; padding:6px 12px; transform:skewX(-8deg);
+        box-shadow:6px 6px 0 #0a0a0c;
+        white-space:normal; overflow-wrap:anywhere; word-break:break-word;
       }
       #cutin .p-sub:empty{ display:none; }
       #cutin.show .p-kicker{ animation:pKick var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
       #cutin.show .p-title{ animation:pTitle var(--cd,2.4s) cubic-bezier(.2,1.6,.3,1) forwards; }
-      #cutin.show .p-sub{ animation:pKick var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; animation-delay:.05s; }
+      #cutin.show .p-sub{ animation:pSubIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; animation-delay:.05s; }
       @keyframes pKick{
         0%,6%{ transform:translateX(-46px) skewX(-14deg); opacity:0; }
         12%{ transform:translateX(0) skewX(-14deg); opacity:1; }
-        84%{ opacity:1; } 93%,100%{ transform:translateX(-30px) skewX(-14deg); opacity:0; }
+        84%{ transform:translateX(0) skewX(-14deg); opacity:1; } 93%,100%{ transform:translateX(-30px) skewX(-14deg); opacity:0; }
       }
-      #cutin .p-sub{ --sk:skewX(-8deg); }
+      @keyframes pSubIn{
+        0%,6%{ transform:translateX(-46px) skewX(-8deg); opacity:0; }
+        12%{ transform:translateX(0) skewX(-8deg); opacity:1; }
+        84%{ transform:translateX(0) skewX(-8deg); opacity:1; } 93%,100%{ transform:translateX(-30px) skewX(-8deg); opacity:0; }
+      }
       @keyframes pTitle{
-        0%,5%{ transform:scale(.18) rotate(-9deg); opacity:0; }
-        11%{ transform:scale(1.22) rotate(1.6deg); opacity:1; }
-        15%{ transform:scale(.93) rotate(-.6deg); }
-        19%{ transform:scale(1.07) rotate(.4deg); }
+        0%,5%{ transform:scale(.4) rotate(-5deg); opacity:0; }
+        11%{ transform:scale(1.07) rotate(.8deg); opacity:1; }
+        15%{ transform:scale(.97) rotate(-.3deg); }
+        19%{ transform:scale(1.02) rotate(.2deg); }
         23%,84%{ transform:scale(1) rotate(0deg); opacity:1; }
-        92%,100%{ transform:scale(1.05) translateX(-38px); opacity:0; }
+        92%,100%{ transform:scale(1.02) translateX(-24px); opacity:0; }
       }
-      /* speech line: jagged comic plate. SAFE-ZONE RULE (all characters,
-         all tiers): the bubble never sits over the character's face. Faces
-         live centre/right and in the upper half (tier 1) or lower-centre
-         (tier 2/3 photo crops), so the bubble is narrow (<=44vw), pinned
-         to the left edge, and parked in a band the face never enters:
-         tier 1 just above the bottom panel beside the typography block,
-         tier 2 above the panel's top edge, tier 3 in the top-left corner.
-         The name plate for tier 3 moves down by the title to clear it. */
+      /* speech line: jagged comic plate, now the top row of the bottom
+         stack — full column width available, always inside the safe
+         margins, never anywhere near the face */
       #cutin .cbubble{
-        position:absolute; z-index:3; left:4.5%; max-width:min(44vw,300px);
+        position:relative; z-index:3; max-width:100%;
         background:#0a0a0c; color:#fff; border:3px solid #fff; padding:9px 13px;
         font-size:clamp(13px,3.8vw,16px); font-weight:900; line-height:1.5;
         clip-path:polygon(0 8%, 4% 0, 96% 2%, 100% 22%, 98% 88%, 92% 100%, 6% 97%, 0 82%);
         box-shadow:0 10px 26px rgba(0,0,0,.45);
+        overflow-wrap:anywhere; word-break:break-word;
       }
-      #cutin.tier1 .cbubble{ bottom:calc(9% + 202px); }
-      #cutin.tier2 .cbubble{ top:max(calc(env(safe-area-inset-top,0px) + 4px), calc(16% - 116px)); }
-      #cutin.tier3 .cbubble{ top:calc(env(safe-area-inset-top,0px) + 6px); }
+      #cutin .cbubble:empty{ display:none; }
       #cutin.show .cbubble{ animation:pBubble var(--cd,2.4s) ease forwards; }
       @keyframes pBubble{ 0%,10%{ transform:scale(.6) rotate(-3deg); opacity:0; } 16%{ transform:scale(1.05) rotate(.6deg); opacity:1; } 20%,84%{ transform:scale(1); opacity:1; } 93%,100%{ opacity:0; } }
       #cutin.nochar .cbubble{ display:none; }
       #cutin .cname{
-        position:absolute; z-index:4; left:4.5%; font-size:12px; font-weight:900; letter-spacing:.08em;
+        font-size:12px; font-weight:900; letter-spacing:.08em;
         color:#0a0a0c; background:#fff; border:2.5px solid #0a0a0c; padding:4px 11px;
         transform:skewX(-12deg) rotate(-2deg); box-shadow:4px 4px 0 var(--theme-dark);
+        max-width:100%; overflow-wrap:anywhere;
       }
-      #cutin.tier1 .cname{ bottom:calc(9% + 148px); }
-      #cutin.tier2 .cname{ top:calc(16% + 14px); }
-      #cutin.tier3 .cname{ top:calc(19% - 34px); }
+      #cutin.show .cname{ animation:pNameIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
+      @keyframes pNameIn{
+        0%,6%{ transform:translateX(-40px) skewX(-12deg) rotate(-2deg); opacity:0; }
+        12%{ transform:translateX(0) skewX(-12deg) rotate(-2deg); opacity:1; }
+        84%{ transform:translateX(0) skewX(-12deg) rotate(-2deg); opacity:1; } 93%,100%{ transform:translateX(-26px) skewX(-12deg) rotate(-2deg); opacity:0; }
+      }
       #cutin.nochar .cname{ display:none; }
-      #cutin .cskip{ position:absolute; z-index:4; right:10px; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px); font-size:10px; font-weight:700; color:rgba(255,255,255,.9); text-shadow:0 1px 6px rgba(0,0,0,.9); }
+      #cutin .cskip{ align-self:flex-end; font-size:10px; font-weight:700; color:rgba(255,255,255,.9); text-shadow:0 1px 6px rgba(0,0,0,.9); }
+      /* tier 2/3 ride with the app-wide camera punch-in (body.personaZoom
+         scales #app by 1.055 around the screen centre), which would push
+         the stack's last rows a few px past the bottom edge — lift the
+         stack by ~2vh on those tiers so every row stays on screen */
+      #cutin.tier2 .p-stack, #cutin.tier3 .p-stack{ bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px + 2vh); }
+      /* short (landscape) viewports: compact the stack so it still fits
+         the bottom band and the character keeps the upper zone */
+      @media (max-height:520px){
+        #cutin .p-stack{ gap:5px; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px); }
+        #cutin .p-text{ gap:5px; }
+        #cutin .cbubble{ font-size:12.5px; padding:6px 10px; line-height:1.4; }
+        #cutin.tier1 .p-title{ font-size:clamp(22px,5.2vh,30px); }
+        #cutin.tier2 .p-title{ font-size:clamp(26px,6.4vh,38px); }
+        #cutin.tier3 .p-title{ font-size:clamp(28px,7.2vh,42px); }
+        #cutin .p-sub{ font-size:11.5px; padding:4px 9px; }
+        #cutin.tier1[data-cut="on"] .charCut{ height:min(30vh,320px); }
+        #cutin.tier2[data-cut="on"] .charCut{ height:min(44vh,540px); }
+        #cutin.tier3[data-cut="on"] .charCut{ height:min(46vh,580px); }
+      }
       /* while a cut-in is on screen the game HUD (aim banner, score plates,
          pips, swipe guide…) steps aside so nothing competes with it */
       body.cutin-on .hudbar, body.cutin-on #dartPips, body.cutin-on #marksRow,
@@ -665,18 +725,19 @@
       <div id="flashFx"></div>
       <div id="fever"><div class="frays"></div><div class="ftitle"></div><div class="fsub"></div></div>
       <canvas id="confettiCv"></canvas>
-      <!-- Award cut-in: transparent cutout standing art (chars/<char>_cut.webp)
-           when it loads, the framed illustration (chars/<char>.webp) as the
-           fallback, inline SVG characters last. Big awards only.
+      <!-- Award cut-in art, in priority order: the dedicated wide cut-in
+           frames (assets/chars/<char>_a_cut.webp for tier 1/2,
+           <char>_b_cut.webp for tier 3), then the transparent cutout
+           standing art (chars/<char>_cut.webp), then the framed
+           illustration (chars/<char>.webp), inline SVG characters last.
            The title-screen cast uses the same illustrations, again with the
            SVG kept only as the load-failure fallback. -->
       <div id="cutin" aria-hidden="true" data-char="mio" data-variant="ton80">
         <div class="p-bg"></div><div class="p-halftone"></div><div class="p-lines"></div>
         <div class="p-slashK"></div><div class="p-slashW"></div>
         <div class="p-burst" id="cutinBurst"></div>
-        <div class="p-text"><div class="p-kicker" id="cutinKicker">AWARD</div><div class="p-title" id="cutinTitle"></div><div class="p-sub" id="cutinSub"></div></div>
-        <div class="cbubble" id="cutinLine"></div>
         <div class="cchar p-char" aria-hidden="true">
+        <img class="charDed" id="cutinDedImg" alt="" draggable="false">
         <img class="charCut" id="cutinCutImg" alt="" draggable="false">
         <img class="charImg" id="cutinImg" alt="" draggable="false">
         <div class="charSvg mio">
@@ -824,8 +885,12 @@
           </svg>
         </div>
         </div>
-        <div class="cname" id="cutinName">ミオ ― 後輩系</div>
-        <div class="cskip">タップでスキップ</div>
+        <div class="p-stack">
+          <div class="cbubble" id="cutinLine"></div>
+          <div class="cname" id="cutinName">ミオ ― 後輩系</div>
+          <div class="p-text"><div class="p-kicker" id="cutinKicker">AWARD</div><div class="p-title" id="cutinTitle"></div><div class="p-sub" id="cutinSub"></div></div>
+          <div class="cskip">タップでスキップ</div>
+        </div>
       </div>
 
       <div id="howto">緑の丸が当たる場所。ドラッグで合わせて、上に弾いて投げる</div>
@@ -2109,16 +2174,17 @@
         window.speechSynthesis.speak(u);
       }catch(e){}
     }
-    /* ---- Cut-in art: transparent cutout first, framed illustration next,
-       SVG fallback ----
-       The award cut-in prefers the background-free standing cutout at
-       chars/<char>_cut.webp, then the copy bundled with this page at
-       assets/chars/<char>_cut.webp. Only if neither cutout loads does it
-       fall back to the framed illustration (chars/<char>.webp, then
-       assets/chars/<char>.webp), and if that fails too, the inline SVG
-       character stays on screen, so the cut-in never breaks. Light scenes
-       such as the title screen always keep their own art and never touch
-       these files. */
+    /* ---- Cut-in art: dedicated wide frames first, transparent cutout
+       next, framed illustration next, SVG fallback ----
+       The award cut-in prefers the dedicated cut-in frames (tier 1/2:
+       <char>_a_cut.webp, tier 3: <char>_b_cut.webp; chars/ first, then
+       assets/chars/), then the background-free standing cutout at
+       chars/<char>_cut.webp / assets/chars/<char>_cut.webp. Only if
+       neither loads does it fall back to the framed illustration
+       (chars/<char>.webp, then assets/chars/<char>.webp), and if that
+       fails too, the inline SVG character stays on screen, so the cut-in
+       never breaks. Light scenes such as the title screen always keep
+       their own art and never touch these files. */
     var charImgState = {};   // char -> 'ok' | 'fail' (absent: not settled yet)
     var charImgUrl = {};     // char -> the URL that actually loaded
     var charImgWaiters = {}; // char -> [callbacks] while a load is in flight
@@ -2184,10 +2250,61 @@
       if(charCutWaiters[char]) charCutWaiters[char].push(cb);
       else cb(charCutState[char] === 'ok');
     }
+    /* ---- Dedicated cut-in art loader (same settle/waiter pattern) ----
+       Wide made-for-cut-in frames at chars/<char>_<a|b>_cut.webp, then
+       assets/chars/<char>_<a|b>_cut.webp: 'a' for tier 1/2, 'b' (face
+       close-up) for tier 3. Missing files simply settle as 'fail' and the
+       personaShow chain falls back to the standing cutout. */
+    var charDedState = {};   // '<char>_<a|b>' -> 'ok' | 'fail'
+    var charDedUrl = {};     // '<char>_<a|b>' -> the URL that loaded
+    var charDedWaiters = {}; // '<char>_<a|b>' -> [callbacks]
+    function loadCharDed(char, variant){
+      var key = char + '_' + variant;
+      if(charDedState[key] || charDedWaiters[key]) return;
+      charDedWaiters[key] = [];
+      var urls = ['chars/' + char + '_' + variant + '_cut.webp', 'assets/chars/' + char + '_' + variant + '_cut.webp'];
+      var i = 0;
+      var settle = function(ok, url){
+        charDedState[key] = ok ? 'ok' : 'fail';
+        if(ok) charDedUrl[key] = url;
+        var ws = charDedWaiters[key] || [];
+        delete charDedWaiters[key];
+        for(var j=0;j<ws.length;j++) ws[j](ok);
+      };
+      /* Existence is probed with fetch() rather than an <img> load: until
+         the dedicated files are actually delivered, an <img> probe would
+         log a hard 404 for the page, while a fetch 404 just resolves
+         not-ok and the fallback chain below takes over silently. When a
+         file does exist, the fetch also warms the HTTP cache, so the
+         <img> swap in personaShow is instant. */
+      var attempt = function(){
+        if(i >= urls.length){ settle(false, ''); return; }
+        var url = urls[i++];
+        if(typeof fetch !== 'function'){
+          var im = new Image();
+          im.onload = function(){ settle(true, url); };
+          im.onerror = attempt;
+          im.src = url;
+          return;
+        }
+        fetch(url).then(function(r){
+          if(r && r.ok) settle(true, url); else attempt();
+        }).catch(attempt);
+      };
+      attempt();
+    }
+    function whenCharDed(char, variant, cb){
+      var key = char + '_' + variant;
+      if(charDedState[key] === 'ok'){ cb(true); return; }
+      if(charDedState[key] === 'fail'){ cb(false); return; }
+      loadCharDed(char, variant);
+      if(charDedWaiters[key]) charDedWaiters[key].push(cb);
+      else cb(charDedState[key] === 'ok');
+    }
     // Warm the illustrations up in the background so an award cut-in can
     // swap straight to them; a failure simply leaves the SVG in place.
     setTimeout(function(){
-      ['mio','rei','saki'].forEach(function(ch){ loadCharCut(ch); loadCharImg(ch); });
+      ['mio','rei','saki'].forEach(function(ch){ loadCharDed(ch, 'a'); loadCharDed(ch, 'b'); loadCharCut(ch); loadCharImg(ch); });
     }, 1500);
     /* ================= PERSONA-STYLE CUT-IN (tiered) =================
        Tier 1 mini strip / Tier 2 half-screen slash / Tier 3 full takeover.
@@ -2222,6 +2339,7 @@
       c.classList.remove('nochar'); c.classList.remove('longtitle');
       c.removeAttribute('data-img');
       c.removeAttribute('data-cut');
+      c.removeAttribute('data-ded');
       if(cutinTimer){ clearTimeout(cutinTimer); cutinTimer = 0; }
       cutinEntry = null; cutinHideAt = 0;
       personaTimers.forEach(function(t){ clearTimeout(t); }); personaTimers = [];
@@ -2267,6 +2385,31 @@
       }
       personaTimers.push(setTimeout(function(){ box.innerHTML = ''; }, 1100));
     }
+    /* Title auto-fit: the big award word must NEVER stick out of the
+       bottom stack (WHITE HORSE / PHOENIX EYE overflowed the screen in
+       the old fixed-size layout). Start from the CSS viewport-linked
+       size, measure the single-line width, and shrink the font until it
+       fits the column — with headroom for the slam-in scale animation.
+       If it still doesn't fit at the floor size, wrapping takes over. */
+    function fitCutinTitle(){
+      var t = document.getElementById('cutinTitle'); if(!t) return;
+      t.style.fontSize = '';
+      t.style.whiteSpace = 'nowrap';
+      var avail = t.clientWidth;
+      if(!avail){ t.style.whiteSpace = ''; return; }
+      var size = parseFloat(window.getComputedStyle(t).fontSize) || 40;
+      var w = t.scrollWidth;
+      if(w > avail && size > 18){
+        size = Math.max(18, Math.floor(size * (avail / w) * 0.93));
+        t.style.fontSize = size + 'px';
+        w = t.scrollWidth;
+      }
+      t.style.whiteSpace = (w <= avail + 1) ? 'nowrap' : 'normal';
+    }
+    window.addEventListener('resize', function(){
+      var c = document.getElementById('cutin');
+      if(c && (c.classList.contains('show') || c.classList.contains('static'))) fitCutinTitle();
+    });
     function personaShow(title, sub, tier, entry){
       tier = tier || personaTierFor(title);
       entry = entry || findCutinEntry(title);
@@ -2306,6 +2449,7 @@
       c.classList.add('tier' + tier);
       void c.offsetWidth;
       c.classList.add('show');
+      fitCutinTitle(); /* shrink the award word until it fits the stack width */
       document.body.classList.add('cutin-on'); /* HUD steps aside during the cut-in */
       if(f && tier >= 2){ f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); }
       if(tier >= 2){
@@ -2329,25 +2473,37 @@
       cutinVoiceDelay = tier >= 2 ? 420 : 180; cutinEntry = entry;
       if(entry){
         var shownChar = entry.char, shownEntry = entry;
-        /* Cutout standing art first: the frameless figure slides in over
-           the panel. Only when no cutout loads do we fall back to the
-           framed illustration, exactly as before. */
-        whenCharCut(shownChar, function(cutOk){
-          if(cutOk){
+        var shownVariant = tier >= 3 ? 'b' : 'a';
+        /* Dedicated cut-in art first (wide frame, face on the right):
+           'a' for tier 1/2, 'b' (face close-up) for tier 3. Only when no
+           dedicated file loads do we fall back to the standing cutout,
+           then the framed illustration, exactly as before. */
+        whenCharDed(shownChar, shownVariant, function(dedOk){
+          if(dedOk){
             if(c.getAttribute('data-char') !== shownChar) return;
             if(!c.classList.contains('show') && !c.classList.contains('static')) return;
-            var cutEl = document.getElementById('cutinCutImg');
-            if(cutEl){ cutEl.src = charCutUrl[shownChar]; cutEl.alt = shownEntry.name; }
-            c.setAttribute('data-cut', 'on');
+            var dedEl = document.getElementById('cutinDedImg');
+            if(dedEl){ dedEl.src = charDedUrl[shownChar + '_' + shownVariant]; dedEl.alt = shownEntry.name; }
+            c.setAttribute('data-ded', 'on');
             return;
           }
-          whenCharImg(shownChar, function(ok){
-            if(!ok) return;
-            if(c.getAttribute('data-char') !== shownChar) return;
-            if(!c.classList.contains('show') && !c.classList.contains('static')) return;
-            var imgEl = document.getElementById('cutinImg');
-            if(imgEl){ imgEl.src = charImgUrl[shownChar]; imgEl.alt = shownEntry.name; }
-            c.setAttribute('data-img', 'on');
+          whenCharCut(shownChar, function(cutOk){
+            if(cutOk){
+              if(c.getAttribute('data-char') !== shownChar) return;
+              if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+              var cutEl = document.getElementById('cutinCutImg');
+              if(cutEl){ cutEl.src = charCutUrl[shownChar]; cutEl.alt = shownEntry.name; }
+              c.setAttribute('data-cut', 'on');
+              return;
+            }
+            whenCharImg(shownChar, function(ok){
+              if(!ok) return;
+              if(c.getAttribute('data-char') !== shownChar) return;
+              if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+              var imgEl = document.getElementById('cutinImg');
+              if(imgEl){ imgEl.src = charImgUrl[shownChar]; imgEl.alt = shownEntry.name; }
+              c.setAttribute('data-img', 'on');
+            });
           });
         });
         /* Fanfare stab lands first, then the voice — and once it starts it
