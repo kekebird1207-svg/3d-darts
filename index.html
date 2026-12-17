@@ -352,11 +352,12 @@
       }
       #titleOverlay .titleCast{ margin:0 0 2px; }
       /* mode carousel: finger-tracking swipe, spring settle, dot indicator */
-      .carousel{ margin-top:13px; overflow:hidden; border-radius:16px; touch-action:none; }
-      .carouselTrack{ display:flex; will-change:transform; }
+      .carousel{ margin-top:13px; overflow:hidden; border-radius:16px; touch-action:pan-y; }
+      .carouselTrack{ display:flex; will-change:transform; touch-action:pan-y; }
       .mpanel{
         flex:0 0 100%; width:100%; margin:0; min-height:120px; border-radius:16px; padding:18px 18px 15px;
         position:relative; overflow:hidden; text-align:left; cursor:pointer;
+        touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
         background:linear-gradient(155deg, rgba(34,42,58,.94), rgba(11,14,20,.96));
         border:1px solid rgba(255,255,255,.16); color:#f2f4f6;
         box-shadow:inset 0 0 0 1px rgba(0,0,0,.25), 0 12px 30px rgba(0,0,0,.45);
@@ -4461,7 +4462,26 @@
     /* ---- title mode carousel: 1:1 finger tracking, rubber-band edges,
        spring settle on release. A tap on the centred panel falls through
        to that panel's own click (start / lobby); a tap on a side panel
-       only centres it; a real drag swallows the click. ---- */
+       only centres it; a real drag swallows the click.
+       Drag input is DUAL: Pointer Events AND raw touch events, because
+       iPhone Safari's pointer stream alone did not move the track on a
+       real device. A single drag slot is the mutex — one system drives
+       a gesture and the other's handlers ignore it; a not-yet-moved
+       pointer drag hands ownership over to the touch path when
+       touchstart lands, and when a drag ends the opposite system is
+       briefly suppressed so a late synthetic start from the same
+       gesture can never begin a phantom second drag. CSS gives
+       the area touch-action:pan-y, so vertical pans stay with the
+       title screen's own scroll: a touch gesture that turns out to be
+       mostly vertical is handed back (no preventDefault, track springs
+       home), while a horizontal one is preventDefault()ed on touchmove
+       (registered {passive:false}) so the scroll container that wraps
+       the title screen cannot steal it mid-drag.
+       Interference check: the game's throw handlers live on the canvas
+       element only (the title overlay is not its descendant and covers
+       it), and the document-level pointerdown listener only unlocks
+       voice — neither intercepts carousel events, so no separation
+       was needed there. ---- */
     (function(){
       var vp = $('modeCarousel'), track = $('carouselTrack');
       if(!vp || !track) return;
@@ -4469,6 +4489,7 @@
       var dots = document.querySelectorAll('#carouselDots .cdot');
       var idx = 0, offset = 0, target = 0, vel = 0, raf = null;
       var drag = null, suppressClick = false;
+      var suppressPointerUntil = 0, suppressTouchUntil = 0;
       function W(){ return vp.clientWidth || 1; }
       function render(){ track.style.transform = 'translate3d(' + offset.toFixed(1) + 'px,0,0)'; }
       function setIdx(i){
@@ -4491,37 +4512,129 @@
         if(!raf) raf = requestAnimationFrame(springStep);
       }
       function stopSpring(){ if(raf){ cancelAnimationFrame(raf); raf = null; } vel = 0; }
-      vp.addEventListener('pointerdown', function(e){
+      function muteOtherSystem(src){
+        if(src === 'touch') suppressPointerUntil = performance.now() + 600;
+        else suppressTouchUntil = performance.now() + 600;
+      }
+      function beginDrag(src, id, x, y){
         stopSpring();
-        drag = { id:e.pointerId, x0:e.clientX, off0:offset, lastX:e.clientX, lastT:performance.now(), vx:0, moved:0 };
-        try{ vp.setPointerCapture(e.pointerId); }catch(err){}
-      });
-      vp.addEventListener('pointermove', function(e){
-        if(!drag || e.pointerId !== drag.id) return;
-        var dx = e.clientX - drag.x0;
+        drag = { source:src, id:id, x0:x, y0:y, off0:offset,
+                 lastX:x, lastT:performance.now(), vx:0, moved:0, dir:null };
+      }
+      /* Shared 1:1 tracking for both input systems. canYield is true for
+         touch-driven gestures: once the motion is mostly vertical the
+         drag is released back to the page scroll and the track springs
+         home. Returns true while the gesture is locked horizontal. */
+      function trackMove(x, y, canYield){
+        if(!drag) return false;
+        var dx = x - drag.x0, dy = y - drag.y0;
         drag.moved = Math.max(drag.moved, Math.abs(dx));
+        if(canYield && !drag.dir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
+          drag.dir = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
+        }
+        if(drag.dir === 'v'){
+          var src = drag.source; drag = null;
+          muteOtherSystem(src);
+          springTo(idx);
+          return false;
+        }
         var now = performance.now(), dt = Math.max(1, now - drag.lastT);
-        drag.vx = 0.7 * drag.vx + 0.3 * ((e.clientX - drag.lastX) / dt) * 16.7; /* px per frame */
-        drag.lastX = e.clientX; drag.lastT = now;
+        drag.vx = 0.7 * drag.vx + 0.3 * ((x - drag.lastX) / dt) * 16.7; /* px per frame */
+        drag.lastX = x; drag.lastT = now;
         var raw = drag.off0 + dx, min = -(N - 1) * W();
         if(raw > 0) raw = raw * 0.35;                        /* rubber band */
         else if(raw < min) raw = min + (raw - min) * 0.35;
         offset = raw; render();
-      });
-      function endDrag(e){
-        if(!drag || (e && e.pointerId !== drag.id)) return;
-        var vx = drag.vx, wasDrag = drag.moved > 9;
+        return drag.dir === 'h';
+      }
+      function finishDrag(cancelled){
+        if(!drag) return;
+        var vx = drag.vx, wasDrag = drag.moved > 9 && drag.dir !== 'v';
+        var src = drag.source;
         drag = null;
+        muteOtherSystem(src);
         suppressClick = wasDrag;
-        if(wasDrag){
+        if(!cancelled && wasDrag){
           var proj = offset + vx * 9; /* fling projection */
           springTo(Math.round(-proj / W()));
         } else {
           springTo(idx);
         }
       }
-      vp.addEventListener('pointerup', endDrag);
-      vp.addEventListener('pointercancel', endDrag);
+      /* --- Pointer Events path --- */
+      vp.addEventListener('pointerdown', function(e){
+        if(drag) return; /* the touch path already owns this gesture */
+        if(e.pointerType === 'touch' && performance.now() < suppressPointerUntil) return;
+        if(e.button != null && e.button > 0) return;
+        beginDrag('pointer', e.pointerId, e.clientX, e.clientY);
+        try{ vp.setPointerCapture(e.pointerId); }catch(err){}
+      });
+      vp.addEventListener('pointermove', function(e){
+        if(!drag || drag.source !== 'pointer' || e.pointerId !== drag.id) return;
+        trackMove(e.clientX, e.clientY, e.pointerType === 'touch');
+      });
+      function endPointerDrag(e){
+        if(!drag || drag.source !== 'pointer' || e.pointerId !== drag.id) return;
+        finishDrag(e.type === 'pointercancel');
+      }
+      vp.addEventListener('pointerup', endPointerDrag);
+      vp.addEventListener('pointercancel', endPointerDrag);
+      /* --- Raw touch path (the iPhone Safari workhorse) ---
+         For a touch gesture the pointer stream fires first, so a
+         pointer-owned drag usually exists by the time touchstart
+         arrives. If it has not moved yet, ownership TRANSFERS to the
+         touch path (same start point and offset, so nothing jumps) —
+         from then on the pointer handlers ignore the gesture, and the
+         drag is driven by the events that demonstrably fire on the
+         device. The pointer path still owns mouse / pen input, for
+         which no touch events exist. If a pointer drag had already
+         moved (or dies mid-gesture via pointercancel while the finger
+         is still down), the remembered touch start lets the next
+         touchmove promote itself into a fresh touch drag from the
+         current position, so the gesture is never left driverless. */
+      var pendingTouch = null;
+      function findChangedTouch(e, id){
+        if(!e.changedTouches) return null;
+        for(var i = 0; i < e.changedTouches.length; i++){
+          if(e.changedTouches[i].identifier === id) return e.changedTouches[i];
+        }
+        return null;
+      }
+      function findTouch(e){ return drag ? findChangedTouch(e, drag.id) : null; }
+      vp.addEventListener('touchstart', function(e){
+        if(!e.changedTouches || !e.changedTouches.length) return;
+        var t = e.changedTouches[0];
+        pendingTouch = { id:t.identifier, x:t.clientX, y:t.clientY };
+        if(drag){
+          if(drag.source === 'pointer' && drag.moved === 0){
+            drag.source = 'touch'; drag.id = t.identifier; /* transfer */
+          }
+          return; /* otherwise the pointer path keeps this gesture */
+        }
+        if(performance.now() < suppressTouchUntil) return;
+        beginDrag('touch', t.identifier, t.clientX, t.clientY);
+        /* no preventDefault here: a plain tap must still fire click */
+      }, { passive:true });
+      vp.addEventListener('touchmove', function(e){
+        if(drag && drag.source !== 'touch') return; /* pointer path owns it */
+        if(!drag){
+          if(!pendingTouch) return;
+          var pt = findChangedTouch(e, pendingTouch.id); if(!pt) return;
+          beginDrag('touch', pt.identifier, pt.clientX, pt.clientY); /* promote */
+        }
+        var t = findTouch(e); if(!t) return;
+        var lockedH = trackMove(t.clientX, t.clientY, true);
+        if(!drag) return; /* released to the page scroll: leave it alone */
+        if(lockedH && e.cancelable) e.preventDefault();
+      }, { passive:false });
+      function endTouchDrag(e){
+        if(pendingTouch && findChangedTouch(e, pendingTouch.id)) pendingTouch = null;
+        if(!drag || drag.source !== 'touch') return;
+        if(!findTouch(e)) return;
+        finishDrag(e.type === 'touchcancel');
+      }
+      vp.addEventListener('touchend', endTouchDrag);
+      vp.addEventListener('touchcancel', endTouchDrag);
       vp.addEventListener('click', function(e){
         if(suppressClick){ suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
         var p = e.target;
