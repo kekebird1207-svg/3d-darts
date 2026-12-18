@@ -696,12 +696,21 @@
          every figure spans x ≈ 40px → 360px on a 390px screen, so
          after the tier 2/3 camera punch-in (body.personaZoom, ×1.055
          about the screen centre, which eats ~10px of margin on the
-         right and ~20px at the top) the right side still keeps ~20px
-         of margin and the hair top ~27px (tier-3 frames have alpha
-         starting at y=0, so the container top IS the hair top: it
-         sits at safe-area + 48px). Tier 2's 'a' hair starts 3.1% into
-         the frame (≈12px) under a safe-area + 36px top → ≈27px of
-         headroom after zoom. Per-character frame widths at 390px:
+         right) the right side still keeps ~20px of margin.
+         Vertical placement is PER-CHARACTER, from on-screen
+         measurements (390×844, gallery playback, peak / steady state,
+         alpha top = hair top): tier 3 sat at saki_b 18px / rei_b 24px
+         / mio_b 18px and tier 2 at saki_a 4px / rei_a 30px from the
+         screen top — hair nearly touching the edge. Each figure is
+         shifted down by exactly its shortfall to a shared 64px
+         hair-top target: tier 2 tops are safe-area + 96px (saki,
+         +60) and + 70px (rei, +34) over the old +36px base (mio
+         never appears in tier 2, so hers stays at the base), and
+         tier 3 tops are safe-area + 94px (mio / saki, +46) and
+         + 88px (rei, +40) over the old +48px base. Widths,
+         horizontal placement and the entrance animation are
+         unchanged, and the bottom stack does not move (the figure's
+         bottom edge still clears it by 35px+). Per-character frame widths at 390px:
          t1 mio 491 / rei 498 / saki 484px; t2 mio 576 / rei 583 /
          saki 569px (right:14px); t3 mio 483 (right:25px) / saki 475
          (right:25px) / rei 569px (right:-23px — her figure ends at
@@ -741,12 +750,12 @@
       #cutin.tier1[data-ded="on"][data-char="saki"] .p-char{ width:min(124vw,484px); max-width:140vh; }
       #cutin.tier2[data-ded="on"] .p-char{ width:min(146vw,580px); max-width:140vh; right:14px; top:calc(env(safe-area-inset-top,0px) + 36px); }
       #cutin.tier2[data-ded="on"][data-char="mio"] .p-char{ width:min(148vw,576px); max-width:140vh; }
-      #cutin.tier2[data-ded="on"][data-char="rei"] .p-char{ width:min(150vw,583px); max-width:140vh; }
-      #cutin.tier2[data-ded="on"][data-char="saki"] .p-char{ width:min(146vw,569px); max-width:140vh; }
+      #cutin.tier2[data-ded="on"][data-char="rei"] .p-char{ width:min(150vw,583px); max-width:140vh; top:calc(env(safe-area-inset-top,0px) + 70px); }
+      #cutin.tier2[data-ded="on"][data-char="saki"] .p-char{ width:min(146vw,569px); max-width:140vh; top:calc(env(safe-area-inset-top,0px) + 96px); }
       #cutin.tier3[data-ded="on"] .p-char{ top:calc(env(safe-area-inset-top,0px) + 48px); }
-      #cutin.tier3[data-ded="on"][data-char="mio"] .p-char{ width:min(124vw,483px); max-width:140vh; right:25px; }
-      #cutin.tier3[data-ded="on"][data-char="saki"] .p-char{ width:min(122vw,475px); max-width:140vh; right:25px; }
-      #cutin.tier3[data-ded="on"][data-char="rei"] .p-char{ width:min(146vw,569px); max-width:140vh; right:-23px; }
+      #cutin.tier3[data-ded="on"][data-char="mio"] .p-char{ width:min(124vw,483px); max-width:140vh; right:25px; top:calc(env(safe-area-inset-top,0px) + 94px); }
+      #cutin.tier3[data-ded="on"][data-char="saki"] .p-char{ width:min(122vw,475px); max-width:140vh; right:25px; top:calc(env(safe-area-inset-top,0px) + 94px); }
+      #cutin.tier3[data-ded="on"][data-char="rei"] .p-char{ width:min(146vw,569px); max-width:140vh; right:-23px; top:calc(env(safe-area-inset-top,0px) + 88px); }
       /* --- bottom info stack: EVERY text element of the cut-in lives in
          this one column, pinned inside safe margins at the bottom of the
          screen — speech bubble, name plate, AWARD kicker, big title and
