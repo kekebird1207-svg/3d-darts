@@ -3231,22 +3231,25 @@
     /* ---- award -> cut-in cast, held PER RULE TYPE ----
        Phoenix keeps the Mio / Rei / Saki list above. Dartslive has its
        OWN dedicated cast — Yuna (ユナ, the big plays) and Noa (ノア,
-       the quiet ones) — in the independent list below. Neither of them
-       has a voice yet: every entry is file:null + noVoice:true, so
+       the quiet ones) — in the independent list below. Four of their
+       entries now carry a real voice file and play exactly like the
+       phoenix cast (single shared Audio element, voice/<file>.mp3):
+       Yuna — THREE IN THE BLACK / HIGH TON, Noa — LOW TON / HAT TRICK.
+       Every other dartslive entry stays file:null + noVoice:true, so
        playVoice() / speakEntry() stay completely silent for them (no
        mp3 attempt, no SpeechSynthesis fallback) and only the award
        fanfare / SE plays, while the subtitle line still shows.
        findCutinEntry() and the gallery both read through CUTIN_CAST,
        so the two rule types never share entries. */
     var DL_CUTIN_LINES = [
-      { match:'THREE IN THE BLACK', char:'yuna', variant:'phoenix', name:'ユナ', file:null, noVoice:true, line:'スリーインザブラック！ インナーブル3本、すっごいすっごい！' },
-      { match:'HIGH TON', char:'yuna', variant:'hight', name:'ユナ', file:null, noVoice:true, line:'ハイトン！ 大きいの来たね、かっこいい！' },
+      { match:'THREE IN THE BLACK', char:'yuna', variant:'phoenix', name:'ユナ', file:'three_in_the_black_yuna.mp3', line:'スリーインザブラック！ インナーブル3本、すっごいすっごい！' },
+      { match:'HIGH TON', char:'yuna', variant:'hight', name:'ユナ', file:'high_ton_yuna.mp3', line:'ハイトン！ 大きいの来たね、かっこいい！' },
       { match:'TON 80', char:'yuna', variant:'ton80', name:'ユナ', file:null, noVoice:true, line:'トンエイティー！ 180点、最高のやつだ！' },
       { match:'THREE IN A BED', char:'yuna', variant:'bed', name:'ユナ', file:null, noVoice:true, line:'スリーインアベッド！ 同じ所に3本、ぴったり揃った！' },
       { match:'WHITE HORSE', char:'yuna', variant:'whitehorse', name:'ユナ', file:null, noVoice:true, line:'ホワイトホース！ トリプル3本、気持ちいい！' },
       { match:'HIGH OUT', char:'yuna', variant:'hight', name:'ユナ', file:null, noVoice:true, line:'ハイアウト！ 大きい残りを決めきった、すごい！' },
-      { match:'LOW TON', char:'noa', variant:'ton80', name:'ノア', file:null, noVoice:true, line:'ロートン…いい流れ。ふふ、やったね' },
-      { match:'HAT TRICK', char:'noa', variant:'capture', name:'ノア', file:null, noVoice:true, line:'ハットトリック…ブル3本。静かに、完璧' },
+      { match:'LOW TON', char:'noa', variant:'ton80', name:'ノア', file:'low_ton_noa.mp3', line:'ロートン…いい流れ。ふふ、やったね' },
+      { match:'HAT TRICK', char:'noa', variant:'capture', name:'ノア', file:'hat_trick_noa.mp3', line:'ハットトリック…ブル3本。静かに、完璧' },
       { match:'ONE BULL', char:'noa', variant:'ton80', name:'ノア', file:null, noVoice:true, line:'ワンブル…ぽとっと、いい所' },
       { match:' COUNT', char:'noa', variant:'bed', name:'ノア', file:null, noVoice:true, line:'カウント…マークいっぱい。こつこつ、えらいね' },
       { match:'制圧', char:'noa', variant:'capture', name:'ノア', file:null, noVoice:true, line:'制圧…ここ、もらったね' },
@@ -3262,7 +3265,9 @@
     var VOICE_PROFILES = {
       mio:  { pitch:1.28, rate:1.06 },
       rei:  { pitch:0.92, rate:0.95 },
-      saki: { pitch:1.08, rate:0.98 }
+      saki: { pitch:1.08, rate:0.98 },
+      yuna: { pitch:1.32, rate:1.04 },
+      noa:  { pitch:0.94, rate:0.94 }
     };
     var voiceMuted = false;
     var voiceUnlocked = false;
@@ -3283,8 +3288,11 @@
     }
     function stopSpeech(){ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){} }
     function speakEntry(entry){
-      /* noVoice entries (Yuna / Noa, who have no voice yet) never speak:
-         no SpeechSynthesis fallback either — fanfare / SE only */
+      /* noVoice entries (the still-voiceless Yuna / Noa awards) never
+         speak: no SpeechSynthesis fallback either — fanfare / SE only.
+         Voiced entries reach here only as the single fallback when
+         their mp3 fails, guarded in playVoice() so the two never
+         sound together. */
       if(!entry || voiceMuted || entry.noVoice) return;
       try{
         if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
@@ -3303,8 +3311,12 @@
       try{ if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime = 0; } }catch(e){}
     }
     function playVoice(entry){
-      /* noVoice entries (Yuna / Noa) stay silent: no mp3 load attempt
-         and no SpeechSynthesis fallback — the subtitle still shows */
+      /* noVoice entries (the still-voiceless Yuna / Noa awards) stay
+         silent: no mp3 load attempt and no SpeechSynthesis fallback —
+         the subtitle still shows. Voiced entries (incl. Yuna / Noa's
+         four) play through the one shared Audio element below; the
+         fellBack guard + stopSpeech() keep the SpeechSynthesis
+         fallback from ever doubling the file. */
       if(!entry || voiceMuted || entry.noVoice) return;
       if(entry.file){
         try{
@@ -5220,9 +5232,11 @@
         var seen = {};
         cutinLinesForRule().forEach(function(entry){
           /* de-dupe only on a real voice file (phoenix 制圧/奪取 share
-             capture_rei.mp3 and show once). Voiceless entries (Yuna /
-             Noa, file:null) must NOT collapse into one button — every
-             dartslive entry gets its own gallery button. */
+             capture_rei.mp3 and show once). Voiceless entries (the
+             still-voiceless Yuna / Noa awards, file:null) must NOT
+             collapse into one button — every dartslive entry gets its
+             own gallery button. The four voiced Yuna / Noa files are
+             each unique, so they de-dupe to themselves and stay. */
           if(entry.file){ if(seen[entry.file]) return; seen[entry.file] = 1; }
           var title = GAL_TITLES[entry.match] || entry.match;
           if(entry.match === 'インナーブル×3' && awardRule === 'dartslive') title = 'THREE IN THE BLACK';
