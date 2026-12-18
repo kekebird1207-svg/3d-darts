@@ -328,23 +328,38 @@
           radial-gradient(ellipse 85% 48% at 50% 108%, rgba(46,123,255,.32), rgba(46,123,255,0) 60%),
           linear-gradient(180deg, #0b0718, #05060e 52%, #03040a);
         align-items:flex-start;
+        /* size to the VISIBLE viewport (dvh), not the full layout
+           height: with browser toolbars shown (e.g. Firefox iOS) the
+           visible area can be ~700px on a 844px phone, and an
+           inset:0-sized layer would push the options button below it */
+        height:100vh; height:100dvh;
+        padding-top:10px; padding-bottom:10px;
       }
-      /* one-screen title: the whole screen fits the viewport with no
-         vertical scrolling at all (spacing is budgeted for a 375x812
-         phone with browser chrome), so no scroll container competes
-         with the carousel's swipe gestures */
+      /* one-screen title, budgeted in dvh: logo, cast art, carousel,
+         dots and the options button all shrink their spacing (clamp +
+         dvh) so the whole column fits the visible height down to
+         ~700px, while a tall viewport keeps the roomy layout. As a
+         safety net the column itself scrolls vertically
+         (overflow-y:auto), so the options button stays reachable even
+         where the budget still overflows; the carousel keeps its
+         gestures because its touch-action is pan-y (horizontal moves
+         go to the carousel script, vertical moves scroll this column
+         and the drag path releases — see the carousel script). */
       .titleScreen{
-        width:min(480px,94vw); margin:auto; max-height:100%; overflow:hidden;
-        display:flex; flex-direction:column; align-items:stretch; justify-content:center;
+        width:min(480px,94vw); margin:auto; max-height:100%;
+        overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+        scrollbar-width:none; touch-action:pan-y;
+        display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
         padding:2px 2px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);
       }
+      .titleScreen::-webkit-scrollbar{ display:none; }
       .neonLogo{ text-align:center; transform:rotate(-3deg); margin:2px 0 0; }
       .nl-club{
         font-size:13px; font-weight:900; letter-spacing:.58em; text-indent:.58em; color:#e3d2ff;
         text-shadow:0 0 5px #b78bff, 0 0 14px #8a2be2, 0 0 32px rgba(138,43,226,.85);
       }
       .nl-main{
-        margin:3px 0 0; font-size:clamp(46px,14.5vw,72px); font-weight:900; font-style:italic; line-height:1.04; letter-spacing:.01em; color:#fff;
+        margin:3px 0 0; font-size:clamp(42px, min(14.5vw, 11dvh), 72px); font-weight:900; font-style:italic; line-height:1.04; letter-spacing:.01em; color:#fff;
         text-shadow:0 0 3px #fff, 0 0 10px #ffb3dd, 0 0 22px #ff5ec4, 0 0 46px #ff2d95, 0 0 80px rgba(255,45,149,.8), 0 6px 30px rgba(0,0,0,.55);
         animation:neonFlicker 4.6s linear infinite;
       }
@@ -354,13 +369,13 @@
       }
       @keyframes neonFlicker{ 0%,100%{opacity:1;} 3%{opacity:.85;} 5%{opacity:1;} 42%{opacity:1;} 44%{opacity:.92;} 46%{opacity:1;} 71%{opacity:.96;} 73%{opacity:1;} }
       .nl-swoosh{
-        height:5px; width:74%; margin:8px auto 0; border-radius:3px; transform:skewX(-20deg);
+        height:5px; width:74%; margin:clamp(4px,1dvh,8px) auto 0; border-radius:3px; transform:skewX(-20deg);
         background:linear-gradient(90deg, transparent, #57c8ff 22%, #2e7bff 50%, #57c8ff 78%, transparent);
         box-shadow:0 0 12px #2e7bff, 0 0 28px rgba(46,123,255,.65);
       }
-      .titleLead{ margin:9px 8px 0; text-align:center; font-size:12.5px; line-height:1.55; color:#eef2f7; text-shadow:0 1px 8px rgba(0,0,0,.9); }
+      .titleLead{ margin:clamp(5px,1.1dvh,9px) 8px 0; text-align:center; font-size:12.5px; line-height:1.55; color:#eef2f7; text-shadow:0 1px 8px rgba(0,0,0,.9); }
       .castLead{
-        margin:11px 0 6px; text-align:center; font-size:12px; font-weight:900; letter-spacing:.14em; color:#ffd9ec;
+        margin:clamp(5px,1.3dvh,11px) 0 clamp(3px,.7dvh,6px); text-align:center; font-size:12px; font-weight:900; letter-spacing:.14em; color:#ffd9ec;
         text-shadow:0 0 10px rgba(255,45,149,.65), 0 1px 6px rgba(0,0,0,.85);
       }
       #titleOverlay .titleCast{ margin:0; }
@@ -369,9 +384,14 @@
          the script), 1:1 drag tracking is auxiliary. Prev/next buttons
          sit in their own flex slots beside the carousel, always visible,
          never overlapping panel text or the dots. */
-      .carouselRow{ display:flex; align-items:center; gap:6px; margin-top:11px; }
-      .carousel{ flex:1 1 auto; min-width:0; overflow:hidden; border-radius:16px; touch-action:none; }
-      .carouselTrack{ display:flex; will-change:transform; touch-action:none; }
+      .carouselRow{ display:flex; align-items:center; gap:6px; margin-top:clamp(6px,1.3dvh,11px); }
+      /* pan-y (not none): horizontal drags are delivered to the
+         carousel script for 1:1 tracking, while a vertical-dominant
+         gesture is handed to the title column's own scrolling — the
+         browser cancels the pointer/touch stream and the drag path
+         releases via its cancel handlers instead of fighting it */
+      .carousel{ flex:1 1 auto; min-width:0; overflow:hidden; border-radius:16px; touch-action:pan-y; }
+      .carouselTrack{ display:flex; will-change:transform; touch-action:pan-y; }
       .carBtn{
         flex:0 0 44px; width:44px; height:52px; min-height:44px; padding:0; border-radius:999px; cursor:pointer;
         display:flex; align-items:center; justify-content:center;
@@ -385,7 +405,7 @@
       .mpanel{
         flex:0 0 100%; width:100%; margin:0; min-height:0; border-radius:16px; padding:14px 15px 12px;
         position:relative; overflow:hidden; text-align:left; cursor:pointer;
-        touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-user-drag:none;
+        touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-user-drag:none;
         background:linear-gradient(155deg, rgba(34,42,58,.94), rgba(11,14,20,.96));
         border:1px solid rgba(255,255,255,.16); color:#f2f4f6;
         box-shadow:inset 0 0 0 1px rgba(0,0,0,.25), 0 12px 30px rgba(0,0,0,.45);
@@ -398,11 +418,11 @@
       .mpanel .t .tag{ font-size:11px; font-weight:800; color:#fff; background:var(--red); border-radius:5px; padding:2px 7px; margin-left:8px; vertical-align:3px; }
       .mpanel .d{ display:block; margin-top:5px; font-size:12px; color:#c3cedb; line-height:1.55; }
       .mpanel .go{ display:inline-block; margin-top:8px; font-size:12px; font-weight:900; letter-spacing:.12em; color:var(--pa,#e8b33c); }
-      .cdotRow{ display:flex; gap:9px; justify-content:center; align-items:center; margin-top:10px; }
+      .cdotRow{ display:flex; gap:9px; justify-content:center; align-items:center; margin-top:clamp(6px,1.2dvh,10px); }
       .cdot{ width:9px; height:9px; min-height:9px; border-radius:50%; border:none; padding:0; background:rgba(255,255,255,.30); cursor:pointer; transition:transform .25s, background .25s, box-shadow .25s; }
       .cdot.on{ background:#ffd76a; transform:scale(1.3); box-shadow:0 0 10px rgba(232,179,60,.9); }
-      .carHint{ text-align:center; margin-top:6px; font-size:10.5px; letter-spacing:.18em; color:rgba(230,238,246,.55); }
-      .titleFoot{ margin-top:10px; }
+      .carHint{ text-align:center; margin-top:clamp(3px,.7dvh,6px); font-size:10.5px; letter-spacing:.18em; color:rgba(230,238,246,.55); }
+      .titleFoot{ margin-top:clamp(6px,1.2dvh,10px); }
       .titleFoot .ghostbtn{ color:#eef2f7; border-color:rgba(255,255,255,.30); background:rgba(10,13,20,.5); margin-top:0; min-height:44px; padding:10px; }
       /* options + in-game dart-parts sheets */
       #optionsOverlay{ z-index:11; }
@@ -413,7 +433,7 @@
       .tmascot{ flex:1 1 0; max-width:150px; min-width:0; text-align:center; }
       /* title cast: generated illustration first, cloned SVG only as fallback */
       .tmascot .tmimg{
-        display:block; width:100%; aspect-ratio:5/6; object-fit:cover; object-position:50% 8%;
+        display:block; width:100%; aspect-ratio:5/6; max-height:21dvh; object-fit:cover; object-position:50% 8%;
         border-radius:14px; border:2px solid rgba(255,255,255,.85);
         box-shadow:0 8px 20px rgba(0,0,0,.35); background:#1a2230;
       }
