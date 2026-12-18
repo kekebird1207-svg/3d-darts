@@ -510,6 +510,43 @@
       .finalscore{ text-align:center; font-size:15px; color:var(--ink-dim); }
       .finalscore b{ display:block; font-size:44px; color:var(--ink); font-variant-numeric:tabular-nums; }
 
+
+      /* ---------- My Card (player card) ---------- */
+      #mycardOverlay{ z-index:12; }
+      .playcard{ border-radius:14px; padding:12px 14px; color:#fff; border:1.5px solid rgba(255,255,255,.28); box-shadow:0 8px 22px rgba(0,0,0,.35); background:linear-gradient(135deg,#2a3242,#141a26); }
+      .playcard.frame-phoenix{ background:linear-gradient(135deg,#5c0f14,#a31f18 48%,#171114); border-color:#ff8a7a; }
+      .playcard.frame-dartslive{ background:linear-gradient(135deg,#0d2f66,#1450b4 55%,#7fb2e8); border-color:#a8ccff; }
+      .playcard.frame-gold{ background:linear-gradient(135deg,#6b4d08,#c9962e 52%,#3a2c05); border-color:#ffd76a; }
+      .playcard.frame-galaxy{ background:linear-gradient(135deg,#160a38,#3b1d8f 48%,#0a2a66); border-color:#9db8ff; }
+      .pc-head{ display:flex; align-items:center; gap:11px; }
+      .pcicon{ width:52px; height:52px; border-radius:50%; object-fit:cover; object-position:50% 8%; border:2px solid rgba(255,255,255,.85); flex:0 0 auto; background:#222; }
+      .pcicon.sm{ width:32px; height:32px; }
+      .pcdisc{ display:inline-flex; align-items:center; justify-content:center; }
+      .pcdisc .pcdot{ width:34%; height:34%; border-radius:50%; background:rgba(255,255,255,.92); box-shadow:inset 0 0 0 3px rgba(0,0,0,.16); }
+      .pcguest{ display:inline-flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:#fff; background:linear-gradient(135deg,#5a6a80,#2c3646); }
+      .pc-id{ min-width:0; }
+      .pc-name{ font-size:19px; font-weight:900; letter-spacing:.03em; text-shadow:0 1px 6px rgba(0,0,0,.5); overflow-wrap:anywhere; }
+      .pc-sub{ font-size:11.5px; font-weight:700; opacity:.9; margin-top:2px; }
+      .pc-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:11px; }
+      .pc-stat{ background:rgba(0,0,0,.28); border-radius:9px; padding:6px 3px; text-align:center; }
+      .pc-stat .k{ font-size:8.5px; font-weight:800; letter-spacing:.01em; opacity:.88; line-height:1.35; min-height:23px; display:flex; align-items:center; justify-content:center; }
+      .pc-stat .v{ font-size:17px; font-weight:900; font-variant-numeric:tabular-nums; }
+      .pc-mini{ padding:9px 11px; }
+      .pc-mini .pcicon{ width:40px; height:40px; }
+      .pc-mini .pc-name{ font-size:15.5px; }
+      .resultCards{ display:flex; flex-direction:column; gap:8px; margin:0 0 14px; }
+      #oppCardHud{ position:absolute; top:calc(env(safe-area-inset-top,0px) + 96px); right:10px; z-index:5; width:min(228px,58vw); pointer-events:none; }
+      #oppCardHud.low{ top:calc(env(safe-area-inset-top,0px) + 198px); }
+      body.cutin-on #oppCardHud{ opacity:0 !important; visibility:hidden; }
+      .pc-choices{ display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+      .pc-choice{ display:inline-flex; align-items:center; gap:7px; padding:6px 12px 6px 6px; border-radius:999px; cursor:pointer; border:1.5px solid var(--panel-line); background:var(--btn); color:var(--btn-ink); font-size:12.5px; font-weight:800; }
+      .pc-choice.sel{ background:#c1272d; border-color:#c1272d; color:#fff; }
+      .pc-choice.framechip{ color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.65); padding:9px 14px; border-color:rgba(255,255,255,.35); }
+      .pc-choice.framechip.frame-standard{ background:linear-gradient(135deg,#2a3242,#141a26); }
+      .pc-choice.framechip.frame-phoenix{ background:linear-gradient(135deg,#5c0f14,#a31f18); }
+      .pc-choice.framechip.frame-dartslive{ background:linear-gradient(135deg,#0d2f66,#1450b4); }
+      .pc-choice.framechip.frame-gold{ background:linear-gradient(135deg,#6b4d08,#c9962e); }
+      .pc-choice.framechip.frame-galaxy{ background:linear-gradient(135deg,#160a38,#3b1d8f); }
       /* ---------- Map overlay ---------- */
       #mapOverlay{ z-index:11; flex-direction:column; background:rgba(4,6,10,.72); }
       #mapCard{ width:min(560px,96vw); }
@@ -945,6 +982,7 @@
       <div id="marksRow"></div>
       <div id="terrScore"><span class="tchip me" id="terrMe">あなた 0</span><span class="tchip cpu" id="terrCpu">CPU 0</span></div>
       <div id="netScore"><span class="tchip me" id="netMe">あなた 0</span><span class="tchip cpu" id="netOpp">相手 0</span></div>
+      <div id="oppCardHud" style="display:none"></div>
       <div id="zero1Score" hidden>
         <div class="z1card" id="z1MeCard"><div class="z1name">あなた</div><div class="z1num" id="z1Me">501</div></div>
         <div class="z1mid">ROUND<br><span id="z1Round">1</span></div>
@@ -1197,6 +1235,7 @@
           <div class="carHint">スワイプでモード切替</div>
           <div class="titleFoot">
             <button class="ghostbtn" id="optionsBtn">オプション</button>
+            <button class="ghostbtn" id="titleCardBtn">マイカード</button>
           </div>
         </div>
       </div>
@@ -1207,18 +1246,24 @@
           <h2 class="sheetTitle">オプション</h2>
           <p class="lead" style="margin-bottom:12px">投げ方やルールの確認、ダーツ設定とカットインのギャラリーはこちらから。</p>
           <button class="ghostbtn" id="optionsPartsBtn" style="margin-top:0">ダーツ設定 ― バレル／シャフト／フライト</button>
+          <button class="ghostbtn" id="optionsCardBtn">マイカード ― 名前・アイコン・枠と戦績</button>
           <button class="ghostbtn" id="openGallery">カットイン確認 ― アワード演出ギャラリー</button>
           <div class="prow" style="margin:4px 0 2px"><span class="plabel">背景</span>
             <button class="nchip themechip sel" data-theme="club">クラブ</button>
             <button class="nchip themechip" data-theme="galaxy">ギャラクシー</button>
           </div>
           <p style="margin:0 0 4px;font-size:11.5px;color:var(--ink-dim);line-height:1.5">背景テーマはいつでも切り替えられます。通信対戦の01ゲーム（301／501）では自動でギャラクシーになります。</p>
+          <div class="prow" style="margin:4px 0 2px"><span class="plabel" style="flex-basis:86px">アワード判定</span>
+            <button class="nchip rulechip sel" data-rule="phoenix">フェニックス式</button>
+            <button class="nchip rulechip" data-rule="dartslive">ダーツライブ式</button>
+          </div>
+          <p style="margin:0 0 4px;font-size:11.5px;color:var(--ink-dim);line-height:1.5">LOW TON／HIGH TONの点数とTHREE IN A BEDの条件が変わり、ボードと背景の見た目もタイプに合わせて切り替わります。背景を手動で変えた場合はそちらが優先され、タイプを切り替えると連動に戻ります。通信対戦ではホストの設定が両画面に適用されます。</p>
           <div class="rules">
             <b>投げ方</b>：画面をドラッグして狙い、そのまま指を上に弾く（フリック）と投げます。<b>緑の丸が今離した時に当たる場所</b>で、スワイプ中も指の軌跡と一緒に動くので、丸の色が緑の時に離せば狙い通り当たります。パワーの緑ゾーンは広めで、多少弱くても強くても大きくは外れません。キーボードは矢印キーで照準、スペースで投げられます。<br>
             <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。<br>
-            <b>アワード</b>（フェニックス公式定義・複数同時成立）：インナーブル3本＝PHOENIX EYE（THREE IN THE BLACK）、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152点以上＝HIGH TON、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。<br>
-            <b>カウントアップ</b>：3本 × 8ラウンドの合計点勝負。アワードはフェニックス公式定義で複数同時成立します。<br>
-            <b>クリケットカウントアップ</b>（フェニックス公式「CRICKET COUNT-UP」）：対象ナンバーは20・19・18・17・16・15・ブルのみ（他は0点・0マーク）。シングル1マーク／ダブル2マーク／トリプル3マーク、ブルはアウター1マーク・インナー2マーク。得点はナンバー×倍率、ブルはアウター25点・インナー50点。3マークでそのナンバーはクローズ表示になります。<b>WHITE HORSE</b>＝15〜20の異なるクリケットナンバー3つへトリプルを1本ずつ（ブルは対象外、マーク済みかどうかは不問）。<b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。<br>
+            <b>アワード</b><span id="ruleAwardDesc">（フェニックス公式定義・複数同時成立）：インナーブル3本＝PHOENIX EYE（THREE IN THE BLACK）、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152〜179点＝HIGH TON（180点はTON 80のみ）、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。</span><br>
+            <b>カウントアップ</b>：3本 × 8ラウンドの合計点勝負。<span id="ruleCountupDesc">アワードはフェニックス公式定義で複数同時成立します。</span><br>
+            <b>クリケットカウントアップ</b>（フェニックス公式「CRICKET COUNT-UP」）：対象ナンバーは20・19・18・17・16・15・ブルのみ（他は0点・0マーク）。シングル1マーク／ダブル2マーク／トリプル3マーク、ブルはアウター1マーク・インナー2マーク。得点はナンバー×倍率、ブルはアウター25点・インナー50点。3マークでそのナンバーはクローズ表示になります。<b>WHITE HORSE</b>＝<span id="ruleWhiteHorseDesc">15〜20の異なるクリケットナンバー3つへトリプルを1本ずつ（ブルは対象外、マーク済みかどうかは不問）</span>。<span id="ruleMarkDesc"><b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。</span><br>
             <b>国取り</b>：日本地図の陣取り戦。CPUと交互に投げ、数字を揃えて領地を奪い合う10ラウンド制。<br>
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
@@ -1301,6 +1346,10 @@
             <button class="bigbtn" id="netJoinBtn">参加する</button>
           </div>
           <div class="netstatus" id="netStatus" role="status"></div>
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px">
+            <div><div style="font-size:11px;font-weight:800;color:var(--ink-dim);margin-bottom:4px">あなたのカード</div><div id="netMyCard"></div></div>
+            <div><div style="font-size:11px;font-weight:800;color:var(--ink-dim);margin-bottom:4px">相手のカード（接続すると届きます）</div><div id="netOppCard"></div></div>
+          </div>
           <button class="ghostbtn" id="netClose">やめる</button>
         </div>
       </div>
@@ -1321,6 +1370,22 @@
           <p class="lead" style="margin-bottom:10px">各アワードのカットインをタップで再生できます。ボイス付きです。</p>
           <div class="galgrid" id="galleryGrid"></div>
           <button class="ghostbtn" id="galleryClose">閉じる</button>
+        </div>
+      </div>
+
+
+      <!-- My Card (on-device profile) -->
+      <div class="overlay" id="mycardOverlay" hidden>
+        <div class="card">
+          <h2 class="sheetTitle">マイカード</h2>
+          <p class="lead" style="margin-bottom:12px">名前・アイコン・カードの枠を選べます。プロフィールと戦績はこの端末の中だけに保存され、通信対戦では接続時に相手へ送られます。</p>
+          <div id="mycardPreview"></div>
+          <div class="prow" style="margin-top:14px"><span class="plabel">名前</span>
+            <input id="mycardName" maxlength="12" placeholder="ゲスト" autocomplete="off" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--panel-line);background:var(--btn);color:var(--btn-ink);font-size:15px;font-weight:700">
+          </div>
+          <div class="partsSec" style="margin-top:10px"><div class="ptitle">アイコン</div><div class="pc-choices" id="mycardIcons"></div></div>
+          <div class="partsSec"><div class="ptitle">カードの枠</div><div class="pc-choices" id="mycardFrames"></div></div>
+          <button class="bigbtn" id="mycardClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
 
@@ -1710,7 +1775,7 @@
        (options sheet); a 01 versus game always plays on galaxy. */
     var bgTheme = 'club';
     var clubGroup = new THREE.Group(); scene.add(clubGroup);
-    var galaxyGroup = null, galaxyAura = null, galaxyStars = null;
+    var galaxyGroup = null, galaxyAura = null, galaxyStars = null, galaxyStarMats = [];
     var _realSceneAdd = scene.add.bind(scene);
     scene.add = function(o){ clubGroup.add(o); return scene; };
     function effectiveTheme(){
@@ -1723,6 +1788,74 @@
       if(galaxyAura) galaxyAura.visible = gal;
       if(scene.background && scene.background.setHex) scene.background.setHex(gal ? 0x04061a : 0x0a0714);
       if(scene.fog) scene.fog.color.setHex(gal ? 0x04061a : 0x0a0714);
+    }
+
+    /* ---- award rule sets (phoenix / dartslive) ----
+       awardRule is the single source of truth for judgeAwards(), the
+       rules text, the result stat labels, the gallery subs, the board
+       palette and the linked background theme. It persists in
+       localStorage 'dartsAwardRule' (default 'phoenix').
+       phoenix:   LOW TON 101+, HIGH TON 152+, BED = same number, any
+                  mix of triple/double (no singles).
+       dartslive: LOW TON 100-150, HIGH TON 151+, BED = same number AND
+                  same area (all triple or all double, no mixing).
+       Look linkage: phoenix pairs with the red/black club board + club
+       theme, dartslive with the blue/white board + galaxy theme. A
+       manual theme-chip pick is respected until the rule is switched
+       again, at which point the linked look returns (setAwardRule
+       re-applies it). Online guests apply the host's rule for the
+       session via setAwardRule(rule, true) — skipSave keeps their own
+       saved preference untouched. */
+    var awardRule = 'phoenix';
+    try{
+      var savedRule = localStorage.getItem('dartsAwardRule');
+      if(savedRule === 'dartslive' || savedRule === 'phoenix') awardRule = savedRule;
+    }catch(e){}
+    /* assigned by the cut-in gallery builder further down; setAwardRule
+       calls it (when present) so gallery labels follow the rule set */
+    var refreshGallery = null;
+    var BOARD_PALETTES = {
+      phoenix:   { base:'#101114', surround:'#151619', black:'#20211f', cream:'#e6d3a3', ringA:'#c1272d', ringB:'#1e7a46', bullOuter:'#1e7a46', bullInner:'#c1272d', spider:'rgba(200,205,215,.55)', num:'#e8e9eb', body:0x17181c },
+      dartslive: { base:'#d7e2ee', surround:'#e9eff6', black:'#1d3355', cream:'#f4f8fc', ringA:'#1450b4', ringB:'#3fa7e0', bullOuter:'#3fa7e0', bullInner:'#1450b4', spider:'rgba(70,100,140,.6)', num:'#173a6b', body:0x33517a }
+    };
+    function renderRuleTexts(){
+      var dl = awardRule === 'dartslive';
+      var a = $('ruleAwardDesc'), c = $('ruleCountupDesc');
+      if(a) a.textContent = dl
+        ? '（ダーツライブ式・複数同時成立）：インナーブル3本＝THREE IN THE BLACK、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字の同じエリアに3本（ダブル3本またはトリプル3本・混合不可・シングルは不可）＝THREE IN A BED、3本合計151〜179点＝HIGH TON（180点はTON 80のみ）、100〜150点＝LOW TON。ダーツライブ式専用アワード：ブルちょうど1本＝ONE BULL、01ゲームで残り100点以上から上がるとHIGH OUT。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。'
+        : '（フェニックス公式定義・複数同時成立）：インナーブル3本＝PHOENIX EYE（THREE IN THE BLACK）、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152〜179点＝HIGH TON（180点はTON 80のみ）、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。';
+      if(c) c.textContent = dl
+        ? 'アワードはダーツライブ式で複数同時成立します。'
+        : 'アワードはフェニックス公式定義で複数同時成立します。';
+      var w = $('ruleWhiteHorseDesc');
+      if(w) w.textContent = dl
+        ? 'まだクローズしていない15〜20の異なるクリケットナンバー3つへトリプルを1本ずつ（ブルは対象外、ラウンド開始時点で3ナンバーとも未クローズが条件）'
+        : '15〜20の異なるクリケットナンバー3つへトリプルを1本ずつ（ブルは対象外、マーク済みかどうかは不問）';
+      var md = $('ruleMarkDesc');
+      if(md) md.innerHTML = dl
+        ? '<b>COUNTアワード</b>＝1ラウンドの合計が5マーク以上で「5 COUNT〜9 COUNT」、9カウントが最高で、WHITE HORSEと同時成立もあります。'
+        : '<b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。';
+    }
+    function refreshBoardTexture(){
+      if(typeof boardFace === 'undefined' || !boardFace) return;
+      var old = boardFace.material.map;
+      boardFace.material.map = boardTexture();
+      boardFace.material.needsUpdate = true;
+      if(old && old.dispose) old.dispose();
+      var P = BOARD_PALETTES[awardRule] || BOARD_PALETTES.phoenix;
+      if(typeof boardBody !== 'undefined' && boardBody) boardBody.material.color.setHex(P.body);
+    }
+    function setAwardRule(v, skipSave){
+      awardRule = (v === 'dartslive') ? 'dartslive' : 'phoenix';
+      if(!skipSave){ try{ localStorage.setItem('dartsAwardRule', awardRule); }catch(e){} }
+      document.querySelectorAll('.rulechip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-rule') === awardRule); });
+      renderRuleTexts();
+      if(refreshGallery) refreshGallery();
+      /* look linkage: board palette + background theme follow the rule */
+      bgTheme = (awardRule === 'dartslive') ? 'galaxy' : 'club';
+      document.querySelectorAll('.themechip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-theme') === bgTheme); });
+      applyTheme();
+      refreshBoardTexture();
     }
 
     /* ---- room ---- */
@@ -2040,30 +2173,72 @@
     (function buildGalaxy(){
       galaxyGroup = new THREE.Group();
       galaxyGroup.position.set(0, 2, -4);
+      galaxyStarMats = [];
       var c = document.createElement('canvas'); c.width = 1024; c.height = 512;
       var g = c.getContext('2d');
       var grad = g.createLinearGradient(0, 0, 0, 512);
-      grad.addColorStop(0, '#03040f'); grad.addColorStop(0.45, '#070c22');
-      grad.addColorStop(0.75, '#0f0823'); grad.addColorStop(1, '#04050c');
+      grad.addColorStop(0, '#020309'); grad.addColorStop(0.38, '#050a1c');
+      grad.addColorStop(0.68, '#0a0619'); grad.addColorStop(1, '#02030a');
       g.fillStyle = grad; g.fillRect(0, 0, 1024, 512);
       function cloud(x, y, r, rgb, a){
-        var rg = g.createRadialGradient(x, y, 0, x, y, r);
-        rg.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
-        rg.addColorStop(1, 'rgba(' + rgb + ',0)');
-        g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+        /* layered halo -> mid -> core, so each nebula has depth instead
+           of reading as one flat painted blob */
+        [[1, a * 0.32], [0.62, a * 0.62], [0.34, a]].forEach(function(L){
+          var rg = g.createRadialGradient(x, y, 0, x, y, r * L[0]);
+          rg.addColorStop(0, 'rgba(' + rgb + ',' + L[1] + ')');
+          rg.addColorStop(0.55, 'rgba(' + rgb + ',' + (L[1] * 0.45) + ')');
+          rg.addColorStop(1, 'rgba(' + rgb + ',0)');
+          g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2);
+        });
       }
-      cloud(240, 300, 300, '46,123,255', 0.32);
-      cloud(700, 180, 340, '138,43,226', 0.32);
-      cloud(880, 360, 260, '255,45,149', 0.22);
-      cloud(480, 120, 220, '87,200,255', 0.25);
-      cloud(120, 90, 190, '64,80,220', 0.28);
-      cloud(600, 420, 260, '30,60,180', 0.26);
-      for(var i = 0; i < 900; i++){
-        var r = Math.random();
-        g.globalAlpha = 0.22 + Math.random() * 0.5;
-        g.fillStyle = r < 0.12 ? '#aee6ff' : r < 0.2 ? '#ffc7e3' : '#ffffff';
-        var s = Math.random() < 0.06 ? 2.0 : 1.1;
-        g.fillRect(Math.random() * 1024, Math.random() * 512, s, s);
+      g.globalCompositeOperation = 'screen';
+      cloud(250, 310, 330, '38,92,220', 0.30);
+      cloud(710, 170, 360, '104,52,210', 0.30);
+      cloud(890, 370, 280, '214,52,132', 0.20);
+      cloud(490, 110, 240, '64,150,235', 0.24);
+      cloud(110, 80, 200, '52,64,200', 0.26);
+      cloud(610, 430, 280, '24,52,160', 0.24);
+      cloud(390, 250, 190, '140,90,220', 0.16);
+      /* milky-way band: a soft diagonal river of light with dust stars
+         clustered along it (triangular falloff across the band) */
+      var seed = 987654;
+      function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      g.save(); g.translate(512, 256); g.rotate(-0.42);
+      var mw = g.createLinearGradient(0, -120, 0, 120);
+      mw.addColorStop(0, 'rgba(170,200,255,0)');
+      mw.addColorStop(0.5, 'rgba(180,205,255,0.13)');
+      mw.addColorStop(1, 'rgba(170,200,255,0)');
+      g.fillStyle = mw; g.fillRect(-640, -120, 1280, 240);
+      for(var mi = 0; mi < 700; mi++){
+        var mx = (rnd() * 2 - 1) * 620;
+        var my = ((rnd() + rnd() + rnd()) / 3 * 2 - 1) * 105;
+        g.globalAlpha = 0.10 + rnd() * 0.4;
+        g.fillStyle = rnd() < 0.15 ? '#cfe6ff' : '#ffffff';
+        var ms = rnd() < 0.05 ? 1.8 : 1.0;
+        g.fillRect(mx, my, ms, ms);
+      }
+      g.restore(); g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+      /* baked star layers in the dome texture: a faint field, a mid
+         layer, and a few bright stars with a soft glow halo */
+      for(var li = 0; li < 3; li++){
+        var cnt = [620, 200, 46][li];
+        for(var i = 0; i < cnt; i++){
+          var sx = Math.random() * 1024, sy = Math.random() * 512;
+          var tr = Math.random();
+          var tintS = tr < 0.12 ? '#aee6ff' : tr < 0.2 ? '#ffc7e3' : '#ffffff';
+          if(li === 2){
+            var sg2 = g.createRadialGradient(sx, sy, 0, sx, sy, 7);
+            sg2.addColorStop(0, 'rgba(255,255,255,0.95)');
+            sg2.addColorStop(0.35, 'rgba(200,220,255,0.35)');
+            sg2.addColorStop(1, 'rgba(200,220,255,0)');
+            g.fillStyle = sg2; g.beginPath(); g.arc(sx, sy, 7, 0, Math.PI * 2); g.fill();
+          }
+          g.globalAlpha = li === 0 ? 0.16 + Math.random() * 0.3 : li === 1 ? 0.4 + Math.random() * 0.4 : 0.95;
+          g.fillStyle = tintS;
+          var ss = li === 0 ? 1.0 : li === 1 ? 1.5 : 2.2;
+          g.fillRect(sx - ss / 2, sy - ss / 2, ss, ss);
+        }
       }
       g.globalAlpha = 1;
       var nebTex = new THREE.CanvasTexture(c);
@@ -2071,34 +2246,57 @@
       var dome = new THREE.Mesh(new THREE.SphereGeometry(26, 32, 18),
         new THREE.MeshBasicMaterial({ map: nebTex, side: THREE.BackSide, fog: false, depthWrite: false }));
       galaxyGroup.add(dome);
-      // star points shell
-      var N = 800, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
-      var tint = [[1,1,1], [0.68,0.9,1], [1,0.78,0.89], [1,0.9,0.7]];
-      for(var j = 0; j < N; j++){
-        var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-        var rr = 13 + Math.random() * 10;
-        pos[j*3]   = rr * Math.sin(ph) * Math.cos(th);
-        pos[j*3+1] = rr * Math.cos(ph) * 0.7;
-        pos[j*3+2] = rr * Math.sin(ph) * Math.sin(th);
-        var tc = tint[Math.floor(Math.random() * tint.length)], b = 0.5 + Math.random() * 0.5;
-        col[j*3] = tc[0] * b; col[j*3+1] = tc[1] * b; col[j*3+2] = tc[2] * b;
+      /* star points: soft round sprite (the old square points read as
+         cheap pixels) in three depth layers — a faint dense field, a
+         mid layer, and a sparse bright layer. Total point count stays
+         about the same as before (~830), and each layer twinkles on its
+         own phase/speed in the frame loop for a graded shimmer. */
+      var sc = document.createElement('canvas'); sc.width = sc.height = 64;
+      var sgc = sc.getContext('2d');
+      var sgr = sgc.createRadialGradient(32, 32, 0, 32, 32, 32);
+      sgr.addColorStop(0, 'rgba(255,255,255,1)');
+      sgr.addColorStop(0.28, 'rgba(255,255,255,.85)');
+      sgr.addColorStop(0.62, 'rgba(210,225,255,.28)');
+      sgr.addColorStop(1, 'rgba(210,225,255,0)');
+      sgc.fillStyle = sgr; sgc.fillRect(0, 0, 64, 64);
+      var starTex = new THREE.CanvasTexture(sc);
+      function starLayer(count, size, base, speed, phase, additive){
+        var pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
+        var tint = [[1,1,1], [0.68,0.9,1], [1,0.78,0.89], [1,0.9,0.7]];
+        for(var j = 0; j < count; j++){
+          var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+          var rr = 13 + Math.random() * 10;
+          pos[j*3]   = rr * Math.sin(ph) * Math.cos(th);
+          pos[j*3+1] = rr * Math.cos(ph) * 0.7;
+          pos[j*3+2] = rr * Math.sin(ph) * Math.sin(th);
+          var tc = tint[Math.floor(Math.random() * tint.length)], b = 0.5 + Math.random() * 0.5;
+          col[j*3] = tc[0] * b; col[j*3+1] = tc[1] * b; col[j*3+2] = tc[2] * b;
+        }
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        var mat = new THREE.PointsMaterial({ size: size, map: starTex, vertexColors: true, transparent: true, opacity: base, fog: false, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending });
+        var pts = new THREE.Points(geo, mat);
+        galaxyGroup.add(pts);
+        galaxyStarMats.push({ mat: mat, base: base, speed: speed, phase: phase });
+        return pts;
       }
-      var sg = new THREE.BufferGeometry();
-      sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      sg.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      galaxyStars = new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.08, vertexColors: true, transparent: true, opacity: 0.8, fog: false, depthWrite: false }));
-      galaxyGroup.add(galaxyStars);
+      starLayer(620, 0.10, 0.50, 0.35, 0.0, false);
+      galaxyStars = starLayer(170, 0.17, 0.80, 0.55, 2.1, false);
+      starLayer(40, 0.34, 0.95, 0.80, 4.4, true);
       galaxyGroup.visible = false;
       scene.add(galaxyGroup);
-      // glowing aura ring hugging the board, like the cabinet artwork
+      // glowing aura ring hugging the board: finer falloff, a cool white
+      // core line and a violet shoulder so it reads as light, not a disc
       var ac = document.createElement('canvas'); ac.width = ac.height = 256;
       var ag = ac.getContext('2d');
       var arg = ag.createRadialGradient(128, 128, 0, 128, 128, 128);
       arg.addColorStop(0, 'rgba(40,90,255,0)');
-      arg.addColorStop(0.55, 'rgba(40,90,255,0.08)');
-      arg.addColorStop(0.68, 'rgba(87,200,255,0.32)');
-      arg.addColorStop(0.76, 'rgba(150,225,255,0.52)');
-      arg.addColorStop(0.84, 'rgba(46,123,255,0.18)');
+      arg.addColorStop(0.50, 'rgba(46,110,255,0.05)');
+      arg.addColorStop(0.63, 'rgba(87,160,255,0.16)');
+      arg.addColorStop(0.71, 'rgba(150,200,255,0.32)');
+      arg.addColorStop(0.76, 'rgba(195,228,255,0.42)');
+      arg.addColorStop(0.82, 'rgba(120,110,255,0.16)');
       arg.addColorStop(1, 'rgba(46,123,255,0)');
       ag.fillStyle = arg; ag.fillRect(0, 0, 256, 256);
       var auraTex = new THREE.CanvasTexture(ac);
@@ -2110,14 +2308,37 @@
       scene.add(galaxyAura);
     })();
 
-    /* ---- dartboard texture ---- */
+    /* ---- dartboard texture (palette follows awardRule: phoenix =
+       red/black club board, dartslive = blue/white board; geometry,
+       wire and number layout are identical, only the colours swap) ---- */
     function boardTexture(){
+      var P = BOARD_PALETTES[awardRule] || BOARD_PALETTES.phoenix;
       var S = 1024, C = S/2, c = document.createElement('canvas'); c.width = c.height = S;
       var g = c.getContext('2d');
-      g.fillStyle = '#101114'; g.fillRect(0,0,S,S);
-      g.beginPath(); g.arc(C,C,508,0,Math.PI*2); g.fillStyle = '#151619'; g.fill();
-      var R = 440; // double outer edge in px
-      var COL = { black:'#20211f', cream:'#e6d3a3', red:'#c1272d', green:'#1e7a46' };
+      /* palette-derived shading helpers: every effect below is computed
+         FROM the active palette, so the phoenix (red/black) and
+         dartslive (blue/white) skins share the same upgraded material
+         feel and switching rulesets only swaps the colours */
+      function hx(hex){ var n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+      function mix(hex, tgt, amt){ var a = hx(hex); return 'rgb(' + Math.round(a[0] + (tgt - a[0]) * amt) + ',' + Math.round(a[1] + (tgt - a[1]) * amt) + ',' + Math.round(a[2] + (tgt - a[2]) * amt) + ')'; }
+      function lum(hex){ var a = hx(hex); return 0.3 * a[0] + 0.59 * a[1] + 0.11 * a[2]; }
+      var seed = 1234567;
+      function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      g.fillStyle = P.base; g.fillRect(0,0,S,S);
+      /* surround: soft radial falloff + a whisper of speckle so the
+         number ring sits on a material, not a flat disc */
+      var sgr2 = g.createRadialGradient(C, C, 60, C, C, 512);
+      sgr2.addColorStop(0, mix(P.surround, 255, 0.10));
+      sgr2.addColorStop(0.72, P.surround);
+      sgr2.addColorStop(1, mix(P.surround, 0, 0.34));
+      g.beginPath(); g.arc(C,C,508,0,Math.PI*2); g.fillStyle = sgr2; g.fill();
+      for(var sp = 0; sp < 480; sp++){
+        var spa = rnd() * Math.PI * 2, spr = 448 + rnd() * 58;
+        g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)';
+        g.fillRect(C + Math.cos(spa) * spr, C + Math.sin(spa) * spr, 1.6, 1.6);
+      }
+      var R = 440; // double outer edge in px (geometry unchanged: scoring radii identical)
+      var COL = { black:P.black, cream:P.cream, red:P.ringA, green:P.ringB };
       function wedge(r0, r1, i, color){
         var a0 = (-90 - 9 + i*18) * Math.PI/180, a1 = a0 + 18*Math.PI/180;
         g.beginPath();
@@ -2132,26 +2353,100 @@
         wedge(R*0.52, R*0.60, i, ring);   // triple
         wedge(R*0.918, R, i, ring);      // double
       }
-      g.beginPath(); g.arc(C,C,70,0,Math.PI*2); g.fillStyle = COL.green; g.fill();
-      g.beginPath(); g.arc(C,C,31,0,Math.PI*2); g.fillStyle = COL.red; g.fill();
-      // spider (wires)
-      g.strokeStyle = 'rgba(200,205,215,.55)'; g.lineWidth = 2;
-      [31,70,R*0.52,R*0.60,R*0.918,R].forEach(function(r){ g.beginPath(); g.arc(C,C,r,0,Math.PI*2); g.stroke(); });
-      for(var j=0;j<20;j++){
-        var a = (-90 - 9 + j*18) * Math.PI/180;
-        g.beginPath(); g.moveTo(C+Math.cos(a)*70, C+Math.sin(a)*70); g.lineTo(C+Math.cos(a)*R, C+Math.sin(a)*R); g.stroke();
+      /* sisal fibre grain over the scoring area: thousands of tiny
+         deterministic speckles + short radial strokes, clipped to the
+         double ring — flat colour becomes woven fibre */
+      g.save();
+      g.beginPath(); g.arc(C, C, R, 0, Math.PI*2); g.clip();
+      for(var fb = 0; fb < 2400; fb++){
+        var fa = rnd() * Math.PI * 2, fr = Math.sqrt(rnd()) * R;
+        g.fillStyle = rnd() < 0.52 ? 'rgba(0,0,0,.055)' : 'rgba(255,255,255,.045)';
+        var fs = 0.8 + rnd() * 1.4;
+        g.fillRect(C + Math.cos(fa) * fr, C + Math.sin(fa) * fr, fs, fs);
       }
-      // numbers
-      g.fillStyle = '#e8e9eb'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = '700 44px Arial, sans-serif';
+      g.lineWidth = 1.1;
+      for(var fs2 = 0; fs2 < 420; fs2++){
+        var sa = rnd() * Math.PI * 2, sr0 = 72 + rnd() * (R - 90), sl = 5 + rnd() * 9;
+        g.strokeStyle = rnd() < 0.5 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.04)';
+        g.beginPath();
+        g.moveTo(C + Math.cos(sa) * sr0, C + Math.sin(sa) * sr0);
+        g.lineTo(C + Math.cos(sa) * (sr0 + sl), C + Math.sin(sa) * (sr0 + sl));
+        g.stroke();
+      }
+      /* depth shading: gentle top light, edges fall away */
+      var dgr = g.createRadialGradient(C, C, R * 0.4, C, C, R);
+      dgr.addColorStop(0, 'rgba(0,0,0,0)');
+      dgr.addColorStop(0.86, 'rgba(0,0,0,.05)');
+      dgr.addColorStop(1, 'rgba(0,0,0,.20)');
+      g.fillStyle = dgr; g.fillRect(C - R, C - R, R * 2, R * 2);
+      var lgr = g.createLinearGradient(0, C - R, 0, C + R * 0.3);
+      lgr.addColorStop(0, 'rgba(255,255,255,.055)');
+      lgr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = lgr; g.fillRect(C - R, C - R, R * 2, R * 2);
+      g.restore();
+      /* bull: domed radial shading (offset highlight) + specular glint,
+         so it reads as a raised, glossy centre */
+      function bullDome(r, color, hiAmt){
+        var bg = g.createRadialGradient(C - r * 0.36, C - r * 0.40, r * 0.08, C, C, r * 1.12);
+        bg.addColorStop(0, mix(color, 255, hiAmt));
+        bg.addColorStop(0.52, color);
+        bg.addColorStop(1, mix(color, 0, 0.32));
+        g.beginPath(); g.arc(C, C, r, 0, Math.PI*2); g.fillStyle = bg; g.fill();
+        g.save();
+        g.translate(C - r * 0.34, C - r * 0.42); g.rotate(-0.6);
+        g.beginPath(); g.ellipse(0, 0, r * 0.30, r * 0.15, 0, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(255,255,255,.30)'; g.fill();
+        g.restore();
+        g.beginPath(); g.arc(C, C, r, 0, Math.PI*2);
+        g.strokeStyle = 'rgba(0,0,0,.32)'; g.lineWidth = 3; g.stroke();
+      }
+      bullDome(70, P.bullOuter, 0.26);
+      bullDome(31, P.bullInner, 0.36);
+      /* spider (wires): three passes — a soft drop shadow, the wire
+         itself, and a thin top highlight — reads as real metal wire
+         standing off the fibre instead of a printed line */
+      function spiderPass(off, style, w){
+        g.save(); g.translate(off, off);
+        g.strokeStyle = style; g.lineWidth = w;
+        [31,70,R*0.52,R*0.60,R*0.918,R].forEach(function(r){ g.beginPath(); g.arc(C,C,r,0,Math.PI*2); g.stroke(); });
+        for(var j=0;j<20;j++){
+          var a = (-90 - 9 + j*18) * Math.PI/180;
+          g.beginPath(); g.moveTo(C+Math.cos(a)*70, C+Math.sin(a)*70); g.lineTo(C+Math.cos(a)*R, C+Math.sin(a)*R); g.stroke();
+        }
+        g.restore();
+      }
+      spiderPass(1.3, 'rgba(0,0,0,.38)', 3.4);
+      spiderPass(0, P.spider, 2.1);
+      spiderPass(-0.7, 'rgba(255,255,255,.30)', 0.9);
+      /* number ring: a subtly shaded band with metallic edge lines,
+         numbers embossed (shadow pass under the face pass) */
+      g.beginPath(); g.arc(C, C, 478, 0, Math.PI*2);
+      g.strokeStyle = lum(P.surround) < 128 ? mix(P.surround, 255, 0.07) : mix(P.surround, 0, 0.05);
+      g.lineWidth = 64; g.stroke();
+      [445, 511].forEach(function(rr2){
+        g.beginPath(); g.arc(C, C, rr2, 0, Math.PI*2);
+        g.strokeStyle = P.spider; g.lineWidth = 2.2; g.stroke();
+      });
+      var numShadow = lum(P.num) > 140 ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.5)';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '800 46px Arial, sans-serif';
       for(var n=0;n<20;n++){
         var ang = (-90 + n*18) * Math.PI/180;
         g.save();
         g.translate(C+Math.cos(ang)*478, C+Math.sin(ang)*478);
         g.rotate(ang + Math.PI/2);
-        g.fillText(String(ORDER[n]), 0, 0);
+        g.fillStyle = numShadow; g.fillText(String(ORDER[n]), 1.8, 2.4);
+        g.fillStyle = P.num; g.fillText(String(ORDER[n]), 0, 0);
         g.restore();
       }
+      /* cabinet rim: a diagonal metallic sweep around the outside */
+      var rimGr = g.createLinearGradient(0, 0, S, S);
+      rimGr.addColorStop(0, mix(P.surround, 255, 0.42));
+      rimGr.addColorStop(0.35, mix(P.surround, 0, 0.30));
+      rimGr.addColorStop(0.62, mix(P.surround, 255, 0.22));
+      rimGr.addColorStop(1, mix(P.surround, 0, 0.48));
+      g.beginPath(); g.arc(C, C, 504, 0, Math.PI*2);
+      g.strokeStyle = rimGr; g.lineWidth = 7; g.stroke();
       var t = new THREE.CanvasTexture(c);
       if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
@@ -2159,10 +2454,10 @@
     }
     var boardGroup = new THREE.Group();
     var boardBody = new THREE.Mesh(new THREE.CylinderGeometry(1.19, 1.19, 0.1, 48),
-      new THREE.MeshStandardMaterial({ color:0x17181c, roughness:0.6 }));
+      new THREE.MeshStandardMaterial({ color:0x17181c, roughness:0.42, metalness:0.35 }));
     boardBody.rotation.x = Math.PI/2; boardBody.castShadow = true; boardGroup.add(boardBody);
     var boardFace = new THREE.Mesh(new THREE.CircleGeometry(1.1636, 48),
-      new THREE.MeshStandardMaterial({ map:boardTexture(), roughness:0.85 }));
+      new THREE.MeshStandardMaterial({ map:boardTexture(), roughness:0.88 }));
     boardFace.position.z = 0.052; boardFace.receiveShadow = true; boardGroup.add(boardFace);
     boardGroup.position.set(BOARD.x, BOARD.y, BOARD.z);
     scene.add(boardGroup);
@@ -2432,6 +2727,117 @@
     var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
+    /* ================= MY CARD (on-device profile + lifetime stats) ====
+       Profile persists in localStorage 'dartsMyCard' as exactly
+       {name, icon, frame}; lifetime match / award tallies persist in
+       'dartsMyStats'. No server and no account: at match start the card
+       is exchanged over the existing PeerJS connection (the host rides
+       it on 'start', the guest answers with a 'card' message) and the
+       received opponent card lives in NET.oppCard. A peer that sends
+       no card (old version) simply leaves the default guest card up. */
+    var CARD_ICONS = ['guest','mio','rei','saki','crimson','blue','gold','green','violet'];
+    var CARD_FRAMES = ['standard','phoenix','dartslive','gold','galaxy'];
+    var CARD_ICON_LABEL = { guest:'ゲスト', mio:'ミオ', rei:'レイ', saki:'サキ', crimson:'レッド', blue:'ブルー', gold:'ゴールド', green:'グリーン', violet:'バイオレット' };
+    var CARD_ICON_COLOR = { crimson:'#e0483e', blue:'#4a86e8', gold:'#e8b33c', green:'#35c26e', violet:'#8a5cf6' };
+    var CARD_FRAME_LABEL = { standard:'スタンダード', phoenix:'フェニックス', dartslive:'ダーツライブ', gold:'ゴールド', galaxy:'ギャラクシー' };
+    var AWARD_KEYS = ['phoenix','ton80','hat','bed','hight','lowt','onebull','whitehorse','mark','highout'];
+    function defaultCard(){ return { name:'ゲスト', icon:'guest', frame:'standard' }; }
+    function blankStats(){ var a = {}; AWARD_KEYS.forEach(function(k){ a[k] = 0; }); return { matches:0, wins:0, losses:0, draws:0, awards:a }; }
+    function sanitizeStats(v){
+      var o = blankStats(); if(!v || typeof v !== 'object') return o;
+      ['matches','wins','losses','draws'].forEach(function(k){ var n = parseInt(v[k], 10); if(isFinite(n) && n > 0) o[k] = Math.min(n, 999999); });
+      if(v.awards && typeof v.awards === 'object') AWARD_KEYS.forEach(function(k){ var n = parseInt(v.awards[k], 10); if(isFinite(n) && n > 0) o.awards[k] = Math.min(n, 999999); });
+      return o;
+    }
+    function sanitizeCard(c){
+      var d = defaultCard(); if(!c || typeof c !== 'object') return d;
+      var nm = (typeof c.name === 'string') ? c.name.trim().slice(0, 16) : '';
+      return { name: nm || d.name,
+               icon: CARD_ICONS.indexOf(c.icon) >= 0 ? c.icon : d.icon,
+               frame: CARD_FRAMES.indexOf(c.frame) >= 0 ? c.frame : d.frame,
+               stats: sanitizeStats(c.stats) };
+    }
+    var myCard = defaultCard();
+    try{
+      var _mc = JSON.parse(localStorage.getItem('dartsMyCard') || 'null');
+      if(_mc){ var _sc = sanitizeCard(_mc); myCard = { name:_sc.name, icon:_sc.icon, frame:_sc.frame }; }
+    }catch(e){}
+    var myStats = blankStats();
+    try{ myStats = sanitizeStats(JSON.parse(localStorage.getItem('dartsMyStats') || 'null')); }catch(e){}
+    function saveMyCard(){ try{ localStorage.setItem('dartsMyCard', JSON.stringify({ name:myCard.name, icon:myCard.icon, frame:myCard.frame })); }catch(e){} }
+    function saveMyStats(){ try{ localStorage.setItem('dartsMyStats', JSON.stringify(myStats)); }catch(e){} }
+    function myCardPayload(){ return { name:myCard.name, icon:myCard.icon, frame:myCard.frame, stats: sanitizeStats(myStats) }; }
+    function recordAwards(awards){
+      if(!awards || !awards.length) return;
+      var changed = false;
+      awards.forEach(function(a){
+        if(!a || !a.key) return;
+        var k = a.key.indexOf('mark') === 0 ? 'mark' : a.key;
+        if(AWARD_KEYS.indexOf(k) >= 0){ myStats.awards[k]++; changed = true; }
+      });
+      if(changed) saveMyStats();
+    }
+    function recordMatch(result){
+      if(typeof G !== 'undefined' && G){ if(G._cardRecorded) return; G._cardRecorded = true; }
+      myStats.matches++;
+      if(result === 'win') myStats.wins++;
+      else if(result === 'loss') myStats.losses++;
+      else if(result === 'draw') myStats.draws++;
+      saveMyStats();
+    }
+    function escHtml(v){
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){
+        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch];
+      });
+    }
+    function cardIconHtml(icon, cls){
+      if(icon === 'mio' || icon === 'rei' || icon === 'saki')
+        return '<img class="pcicon ' + (cls || '') + '" src="assets/chars/' + icon + '.webp" alt="" draggable="false">';
+      if(CARD_ICON_COLOR[icon])
+        return '<span class="pcicon pcdisc ' + (cls || '') + '" style="background:radial-gradient(circle at 35% 32%, rgba(255,255,255,.75), rgba(255,255,255,0) 46%),' + CARD_ICON_COLOR[icon] + '"><span class="pcdot"></span></span>';
+      return '<span class="pcicon pcguest ' + (cls || '') + '">ゲ</span>';
+    }
+    function playcardHtml(profile, stats, mini){
+      var p = sanitizeCard(profile);
+      var st = sanitizeStats(stats || p.stats);
+      var a = st.awards;
+      var head = '<div class="pc-head">' + cardIconHtml(p.icon) +
+        '<div class="pc-id"><div class="pc-name">' + escHtml(p.name) + '</div>' +
+        '<div class="pc-sub">' + (st.matches
+          ? ('対戦 ' + st.matches + ' ・ ' + st.wins + '勝 ' + st.losses + '敗' + (st.draws ? ' ' + st.draws + '分' : ''))
+          : 'まだ対戦記録がありません') + '</div></div></div>';
+      if(mini) return '<div class="playcard frame-' + p.frame + ' pc-mini">' + head + '</div>';
+      var cells = [['対戦', st.matches], ['勝', st.wins], ['敗', st.losses], ['引分', st.draws],
+        ['PHOENIX EYE / BLACK', a.phoenix], ['TON 80', a.ton80], ['HAT TRICK', a.hat], ['THREE IN A BED', a.bed],
+        ['HIGH TON', a.hight], ['LOW TON', a.lowt], ['WHITE HORSE', a.whitehorse], ['MARK / COUNT', a.mark]];
+      if(a.onebull) cells.push(['ONE BULL', a.onebull]);
+      if(a.highout) cells.push(['HIGH OUT', a.highout]);
+      var grid = cells.map(function(c){ return '<div class="pc-stat"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div></div>'; }).join('');
+      return '<div class="playcard frame-' + p.frame + '">' + head + '<div class="pc-grid">' + grid + '</div></div>';
+    }
+    function resultCardsHtml(){
+      var mine = playcardHtml(myCard, myStats, true);
+      if(typeof NET !== 'undefined' && typeof G !== 'undefined' && G && G.net)
+        return '<div class="resultCards">' + mine + playcardHtml(NET.oppCard || defaultCard(), NET.oppCard ? NET.oppCard.stats : null, true) + '</div>';
+      return '<div class="resultCards">' + mine + '</div>';
+    }
+    function refreshMyCardUI(){
+      var prev = $('mycardPreview'); if(prev) prev.innerHTML = playcardHtml(myCard, myStats);
+      var nm = $('mycardName'); if(nm && document.activeElement !== nm) nm.value = myCard.name;
+      document.querySelectorAll('.iconchip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-icon') === myCard.icon); });
+      document.querySelectorAll('.framechip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-frame') === myCard.frame); });
+      var own = $('netMyCard'); if(own) own.innerHTML = playcardHtml(myCard, myStats, true);
+    }
+    function refreshOppCardUI(){
+      var oc = (typeof NET !== 'undefined' && NET.oppCard) ? NET.oppCard : null;
+      var html = oc ? playcardHtml(oc, oc.stats, true) : playcardHtml(defaultCard(), null, true);
+      var lob = $('netOppCard'); if(lob) lob.innerHTML = html;
+      var hud = $('oppCardHud'); if(hud) hud.innerHTML = html;
+      var z = document.querySelector('#z1OppCard .z1name');
+      if(z) z.textContent = oc ? oc.name : '相手';
+    }
+
+
     /* ================= game state ================= */
     var G = null;         // active game
     var runId = 0;        // invalidates stale async loops
@@ -2626,6 +3032,22 @@
       { match:'制圧', char:'rei', variant:'capture', name:'レイ', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' },
       { match:'奪取', char:'rei', variant:'capture', name:'レイ', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' }
     ];
+    /* ---- award -> cut-in cast, held PER RULE TYPE ----
+       Both rule types currently point at the same CUTIN_LINES: Mio /
+       Rei / Saki keep their awards under phoenix and dartslive alike.
+       When a dedicated dartslive cast (new characters) arrives, only
+       CUTIN_CAST.dartslive needs its own entry list — findCutinEntry()
+       and the gallery both read through this table, so nothing else
+       has to change. */
+    /* dartslive-only awards ride in the dartslive cast list, with
+       provisional casting from the current trio (same pool rule as
+       CUTIN_CAST: a dedicated dartslive cast replaces this list later) */
+    var DL_CUTIN_LINES = CUTIN_LINES.concat([
+      { match:'ONE BULL', char:'mio', variant:'ton80', name:'ミオ', file:'one_bull_mio.mp3', line:'ワンブル！ いいところに決まったね！' },
+      { match:'HIGH OUT', char:'saki', variant:'hight', name:'サキ', file:'high_out_saki.mp3', line:'ハイアウト！ 大きい残りから決めきったね！' }
+    ]);
+    var CUTIN_CAST = { phoenix: CUTIN_LINES, dartslive: DL_CUTIN_LINES };
+    function cutinLinesForRule(){ return CUTIN_CAST[awardRule] || CUTIN_LINES; }
     /* ---- Mascot voices: real voice files first (voice/<file>.mp3, placed
        next to the game), falling back to browser SpeechSynthesis (Japanese,
        per-character pitch/rate) only when a file is missing or fails.
@@ -2855,13 +3277,20 @@
     var cutinShownAt = 0, cutinHideAt = 0, cutinVoiceDelay = 0, cutinEntry = null;
     function findCutinEntry(title){
       if(!title) return null;
-      for(var i=0;i<CUTIN_LINES.length;i++){ if(title.indexOf(CUTIN_LINES[i].match) >= 0) return CUTIN_LINES[i]; }
+      var lines = cutinLinesForRule();
+      for(var i=0;i<lines.length;i++){ if(title.indexOf(lines[i].match) >= 0) return lines[i]; }
+      /* dartslive names the inner-bull award THREE IN THE BLACK; until
+         a dedicated dartslive cast lands in CUTIN_CAST it resolves to
+         the same entry as PHOENIX EYE (Saki) */
+      if(awardRule === 'dartslive' && title.indexOf('THREE IN THE BLACK') >= 0){
+        for(var j=0;j<lines.length;j++){ if(lines[j].match === 'PHOENIX EYE') return lines[j]; }
+      }
       return null;
     }
     function personaTierFor(title){
       if(!title) return 1;
-      if(/PHOENIX EYE|TON 80|WHITE HORSE|9 MARK/.test(title)) return 3;
-      if(/HIGH TON|HAT TRICK|7 MARK|8 MARK/.test(title)) return 2;
+      if(/PHOENIX EYE|THREE IN THE BLACK|TON 80|WHITE HORSE|9 MARK|9 COUNT/.test(title)) return 3;
+      if(/HIGH TON|HIGH OUT|HAT TRICK|7 MARK|8 MARK|7 COUNT|8 COUNT/.test(title)) return 2;
       return 1;
     }
     function hideCutin(){
@@ -3058,7 +3487,7 @@
        Everything is gated behind G.net — solo and CPU play never touch it,
        and if the PeerJS CDN failed to load the lobby button just disables. */
     var NET = { peer:null, conn:null, role:null, code:'', active:false, mode:'countup',
-                starter:'host', gameNo:0, remoteQueue:[], remoteBusy:false, kuniWaiter:null };
+                starter:'host', gameNo:0, remoteQueue:[], remoteBusy:false, kuniWaiter:null, oppCard:null };
     var NET_PREFIX = 'darts-club-3d-';
     function netAvailable(){ return typeof Peer !== 'undefined'; }
     function netSend(obj){ try{ if(NET.conn && NET.conn.open) NET.conn.send(obj); }catch(e){} }
@@ -3067,7 +3496,7 @@
     function updateNetScore(){
       if(!G) return;
       el.netMe.textContent = 'あなた ' + G.total;
-      el.netOpp.textContent = '相手 ' + (G.oppTotal || 0);
+      el.netOpp.textContent = ((NET.oppCard && NET.oppCard.name) || '相手') + ' ' + (G.oppTotal || 0);
     }
     function netDestroyPeer(){
       try{ if(NET.conn) NET.conn.close(); }catch(e){}
@@ -3076,13 +3505,15 @@
     }
     function netLeave(sendBye){
       if(sendBye) netSend({ t:'bye' });
-      NET.active = false; NET.remoteQueue = []; NET.remoteBusy = false; NET.kuniWaiter = null;
+      NET.active = false; NET.remoteQueue = []; NET.remoteBusy = false; NET.kuniWaiter = null; NET.oppCard = null;
+      var _oh1 = $('oppCardHud'); if(_oh1) _oh1.style.display = 'none';
       netDestroyPeer();
       if(el.netScore) el.netScore.style.display = 'none';
       $('zero1Score').hidden = true;
     }
     function netShowDisconnect(){
-      NET.active = false; NET.remoteQueue = []; NET.kuniWaiter = null;
+      NET.active = false; NET.remoteQueue = []; NET.kuniWaiter = null; NET.oppCard = null;
+      var _oh2 = $('oppCardHud'); if(_oh2) _oh2.style.display = 'none';
       netDestroyPeer();
       if(el.netScore) el.netScore.style.display = 'none';
       $('zero1Score').hidden = true;
@@ -3094,7 +3525,7 @@
         if(NET.role === 'host'){
           netStatus('つながりました！ 対戦を開始します…');
           setTimeout(function(){
-            netSend({ t:'start', mode: NET.mode, gameNo: 0, starter: 'host' });
+            netSend({ t:'start', mode: NET.mode, gameNo: 0, starter: 'host', rule: awardRule, card: myCardPayload() });
             NET.gameNo = 0; NET.starter = 'host';
             netBeginGame(NET.mode);
           }, 700);
@@ -3111,7 +3542,17 @@
       if(msg.t === 'start'){
         NET.mode = msg.mode || 'countup';
         NET.gameNo = msg.gameNo || 0; NET.starter = msg.starter || 'host';
+        /* host's award rule set governs the session on both screens
+           (skipSave: the guest's own saved preference stays untouched) */
+        if(msg.rule === 'phoenix' || msg.rule === 'dartslive') setAwardRule(msg.rule, true);
+        NET.oppCard = msg.card ? sanitizeCard(msg.card) : defaultCard();
+        netSend({ t:'card', card: myCardPayload() });
+        refreshOppCardUI();
         netBeginGame(NET.mode);
+      }
+      else if(msg.t === 'card'){
+        NET.oppCard = msg.card ? sanitizeCard(msg.card) : defaultCard();
+        refreshOppCardUI();
       }
       else if(msg.t === 'dart'){
         NET.remoteQueue.push(msg);
@@ -3178,7 +3619,14 @@
       if(!G) return;
       G.net = true;
       G.oppTotal = 0; G.oppRoundDarts = []; G.oppRoundCricket = [];
+      /* opponent cricket marks are tracked cumulatively (and snapshotted
+         at each round start) so the dartslive WHITE HORSE open-number
+         condition judges identically on both screens */
+      var om = {}; CRICKET_KEYS.forEach(function(k){ om[k] = 0; });
+      G.oppCricketMarks = om; G.oppRoundMarksBefore = Object.assign({}, om);
       G.localPlayed = false; G.remotePlayed = false;
+      var _hud = $('oppCardHud'); if(_hud){ _hud.style.display = 'block'; _hud.classList.toggle('low', G.mode === 'zero1'); }
+      refreshOppCardUI();
       if(mode === 'kunitori'){
         el.netScore.style.display = 'none';
         $('zero1Score').hidden = true;
@@ -3208,6 +3656,7 @@
       G.screen = 'result'; handDart.visible = false;
       var mine = G.total, opp = G.oppTotal || 0;
       var win = mine > opp, draw = mine === opp;
+      recordMatch(draw ? 'draw' : win ? 'win' : 'loss');
       el.resultCard.innerHTML =
         '<div class="rank" style="font-size:44px">' + (draw ? '引き分け' : win ? '勝利！' : '敗北…') + '</div>' +
         '<div class="finalscore">最終スコア<b>' + mine + ' ― ' + opp + '</b>あなた ― 相手</div>' +
@@ -3215,6 +3664,7 @@
         '<div class="stat"><div class="k">あなたの最高ラウンド</div><div class="v">' + G.maxRoundScore + '</div></div>' +
         '<div class="stat"><div class="k">ラウンド</div><div class="v">' + G.maxRound + '</div></div>' +
         '</div>' +
+        resultCardsHtml() +
         '<button class="bigbtn" id="againBtn">再戦する</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ（ソロに戻る）</button>';
       el.result.hidden = false;
@@ -3235,6 +3685,7 @@
       if(G.mode === 'cricket'){
         G.roundCricketDarts = [];
         G.roundMarksBefore = Object.assign({}, G.cricketMarks);
+        G.oppRoundMarksBefore = Object.assign({}, G.oppCricketMarks || {});
         updateCricketHud(); cricketMarksChips();
       }
       if(G.mode === 'countup') updateCountupHud();
@@ -3303,12 +3754,16 @@
         else if(G.mode === 'cricket'){
           var ci = cricketInfoFor(res);
           G.oppRoundCricket.push({ cKey: ci.key, cMarks: ci.marks, cTriple: ci.triple });
+          if(ci.key){
+            if(!G.oppCricketMarks) G.oppCricketMarks = {};
+            G.oppCricketMarks[ci.key] = (G.oppCricketMarks[ci.key] || 0) + ci.marks;
+          }
           G.oppTotal += ci.points;
           var rm = G.oppRoundCricket.reduce(function(a,d){ return a+d.cMarks; }, 0);
           showHit(res.label, ci.points > 0 ? ci.points + '点' : '0点', '相手 ― このラウンド ' + rm + 'マーク', res.kind === 'bull' || ci.triple);
           updateNetScore();
           if(G.oppRoundCricket.length >= 3){
-            var cawards = judgeCricketAwards(G.oppRoundCricket, null);
+            var cawards = judgeCricketAwards(G.oppRoundCricket, G.oppRoundMarksBefore);
             if(done) done();
             remoteAwardThen(cawards, netRemoteRoundDone);
             return;
@@ -3329,11 +3784,17 @@
           showHit(res.label, res.points > 0 ? res.points + '点' : '', '相手 ― 残り ' + olive, res.kind === 'bull');
           updateZero1Hud();
           if(olive === 0){
+            /* HIGH OUT (dartslive only), judged on the opponent's
+               round-start committed remaining (G.oppTotal, still intact) */
+            var oRoundStart = G.oppTotal || 0;
+            var oHighOut = (awardRule === 'dartslive' && oRoundStart >= 100);
+            if(oHighOut) G.oppHighOut = (G.oppHighOut || 0) + 1;
             G.oppTotal = 0;
             G.oppRoundDarts = [];
             updateZero1Hud();
             if(done) done();
-            setTimeout(function(){ showZero1Result(); }, 1300);
+            if(oHighOut) feverShow('HIGH OUT', '相手 ― 残り ' + oRoundStart + '点からフィニッシュ！', 2);
+            setTimeout(function(){ showZero1Result(); }, oHighOut ? 2800 : 1300);
             return;
           }
           if(G.oppRoundDarts.length >= 3){
@@ -3495,27 +3956,49 @@
       }, { cine: decisive, cfg: partsCfg(), speedFactor: combinedFactors().speed });
     }
 
-    /* ============ round awards — PHOENIX official definitions; awards STACK ============
-       LOW TON: round total 101+ / HIGH TON: round total 152+
-       HAT TRICK: all 3 bull (inner/outer mix ok) / PHOENIX EYE: all 3 inner bull
-       TON 80: all 3 triple-20
-       THREE IN A BED: all 3 are triple or double of the SAME number (T/D mix ok; any single kills it)
+    /* ============ round awards — two switchable rule sets (awardRule); awards STACK ============
+       Common: HAT TRICK (all 3 bull, inner/outer mix ok), PHOENIX EYE (all 3
+       inner bull), TON 80 (all 3 triple-20).
+       phoenix:   LOW TON 101+ / HIGH TON 152+; THREE IN A BED = triple or
+                  double of the SAME number, T/D mix ok, any single kills it.
+       dartslive: LOW TON 100-150 / HIGH TON 151+; THREE IN A BED = the SAME
+                  number in the SAME area — all triple or all double, no mix.
        Returns every earned award, biggest first; [0] is the one shown as the main celebration. */
     function judgeAwards(darts){
       if(!darts || darts.length !== 3) return [];
+      var dl = awardRule === 'dartslive';
       var rs = darts.reduce(function(a,d){ return a+d.points; }, 0);
       var allBull = darts.every(function(d){ return d.kind==='bull'; });
       var allInner = allBull && darts.every(function(d){ return d.inner; });
       var allT20 = darts.every(function(d){ return d.kind==='triple' && d.base===20; });
       var sameNum = darts[0].base && darts[0].base !== 'BULL' && darts.every(function(d){ return d.base === darts[0].base; });
-      var bed = sameNum && darts.every(function(d){ return d.kind==='triple' || d.kind==='double'; });
+      var allTriple = darts.every(function(d){ return d.kind==='triple'; });
+      var allDouble = darts.every(function(d){ return d.kind==='double'; });
+      var bed, bedSub;
+      if(dl){
+        bed = sameNum && (allTriple || allDouble);
+        bedSub = darts[0].base + ' の' + (allTriple ? 'トリプル' : 'ダブル') + 'に3本そろえた';
+      } else {
+        bed = sameNum && darts.every(function(d){ return d.kind==='triple' || d.kind==='double'; });
+        bedSub = darts[0].base + ' のトリプル／ダブルに3本そろえた';
+      }
       var out = [];
-      if(allInner) out.push({ key:'phoenix', n:'PHOENIX EYE', s:'THREE IN THE BLACK ― インナーブル3本、最高峰のアワード！', fever:3 });
+      if(allInner) out.push({ key:'phoenix', n: dl ? 'THREE IN THE BLACK' : 'PHOENIX EYE', s: dl ? 'インナーブル3本 ― 最高峰のアワード！' : 'THREE IN THE BLACK ― インナーブル3本、最高峰のアワード！', fever:3 });
       if(allT20) out.push({ key:'ton80', n:'TON 80 !!', s:'トリプル20×3 ― 1ラウンド180点！', fever:3 });
-      if(bed) out.push({ key:'bed', n:'THREE IN A BED', s:darts[0].base + ' のトリプル／ダブルに3本そろえた' });
+      if(bed) out.push({ key:'bed', n:'THREE IN A BED', s:bedSub });
       if(allBull) out.push({ key:'hat', n:'HAT TRICK', s:'ブル3本 ― ハットトリック！', fever:2 });
-      if(rs >= 152) out.push({ key:'hight', n:'HIGH TON !!', s:'1ラウンド ' + rs + '点', fever:2 });
-      else if(rs >= 101) out.push({ key:'lowt', n:'LOW TON', s:'1ラウンド ' + rs + '点' });
+      /* 180 is TON 80 only in both sets — HIGH TON never stacks on it */
+      if(dl){
+        if(rs >= 151 && rs <= 179) out.push({ key:'hight', n:'HIGH TON !!', s:'1ラウンド ' + rs + '点', fever:2 });
+        else if(rs >= 100 && rs <= 150) out.push({ key:'lowt', n:'LOW TON', s:'1ラウンド ' + rs + '点' });
+        /* dartslive only: exactly one bull in the round (2 is nothing,
+           3 is HAT TRICK) */
+        var bullCount = darts.filter(function(d){ return d.kind === 'bull'; }).length;
+        if(bullCount === 1) out.push({ key:'onebull', n:'ONE BULL', s:'ブルちょうど1本' });
+      } else {
+        if(rs >= 152 && rs <= 179) out.push({ key:'hight', n:'HIGH TON !!', s:'1ラウンド ' + rs + '点', fever:2 });
+        else if(rs >= 101 && rs <= 151) out.push({ key:'lowt', n:'LOW TON', s:'1ラウンド ' + rs + '点' });
+      }
       return out;
     }
     /* main award's sub-line, with any other simultaneously-earned awards listed after it */
@@ -3524,15 +4007,18 @@
       return main.s + (others.length ? '　＋同時成立：' + others.join(' ／ ') : '');
     }
 
-    /* ============ CRICKET awards — PHOENIX official definitions ============
+    /* ============ CRICKET awards — rule set follows awardRule ============
        Cricket numbers: 20,19,18,17,16,15,BULL only.
        Marks per dart: single 1 / double 2 / triple 3; bull outer 1 / inner 2.
        MARK AWARD: a round totalling 5+ marks earns "5 MARK" .. "9 MARK" (9 is max).
        WHITE HORSE (CRICKET / CRICKET COUNT-UP only): all 3 darts are triples of
-       DIFFERENT cricket numbers among 15-20 only. Bull is NOT eligible, and
-       whether a number was already marked does not matter.
-       darts: enriched cricket darts {key, marks, isTripleEquiv}
-       marksBefore: kept for call compatibility; WHITE HORSE ignores it. */
+       DIFFERENT cricket numbers among 15-20 only; bull is NOT eligible.
+         phoenix:   already-closed numbers still count.
+         dartslive: all 3 numbers must still be OPEN at round start
+                    (marksBefore, the round-start mark snapshot, < 3 each).
+       darts: enriched cricket darts {cKey, cMarks, cTriple}
+       marksBefore: round-start marks snapshot (local G.roundMarksBefore,
+       online opponent G.oppRoundMarksBefore). */
     var CRICKET_NUMS = [20,19,18,17,16,15];
     var CRICKET_KEYS = ['20','19','18','17','16','15','BULL'];
     function judgeCricketAwards(darts, marksBefore){
@@ -3543,10 +4029,14 @@
       var allTriple = darts.every(function(d){ return !!d.cTriple; });
       var allHorseNums = keys.every(function(k){ return k && k !== 'BULL' && CRICKET_NUMS.indexOf(parseInt(k, 10)) >= 0; });
       var whiteHorse = distinct && allTriple && allHorseNums;
+      if(whiteHorse && awardRule === 'dartslive'){
+        whiteHorse = !!marksBefore && keys.every(function(k){ return (marksBefore[k] || 0) < 3; });
+      }
       var out = [];
       if(whiteHorse) out.push({ key:'whitehorse', n:'WHITE HORSE', s:'15〜20の異なるナンバー3つにトリプル！ ― ' + keys.join('・'), fever:3 });
       if(totalMarks >= 5){
-        var mk = { key:'mark'+totalMarks, n: totalMarks + ' MARK', s:'1ラウンド ' + totalMarks + 'マーク！', marks: totalMarks };
+        /* same condition, two names: MARK (phoenix) / COUNT (dartslive) */
+        var mk = { key:'mark'+totalMarks, n: totalMarks + (awardRule === 'dartslive' ? ' COUNT' : ' MARK'), s:'1ラウンド ' + totalMarks + 'マーク！', marks: totalMarks };
         if(totalMarks >= 9){ mk.fever = 3; mk.s = '1ラウンド 9マーク ― パーフェクト！'; }
         else if(totalMarks >= 7){ mk.fever = 2; }
         out.push(mk);
@@ -3577,7 +4067,7 @@
       runId++;
       G = { mode:'zero1', screen:'play', turn:'player', round:1, maxRound:20,
             dartsThrown:0, total:points, startPoints:points, roundDarts:[],
-            zero1Bust:false, zero1OppBust:false, maxRoundScore:0 };
+            zero1Bust:false, zero1OppBust:false, maxRoundScore:0, highOut:0, oppHighOut:0 };
       el.title.hidden = true; el.result.hidden = true;
       el.modeName.textContent = '01 ― ' + points;
       el.scoreLabel.textContent = '残り';
@@ -3621,10 +4111,16 @@
       showHit(res.label, res.points > 0 ? res.points + '点' : '', '残り ' + live, res.kind === 'bull');
       updateZero1Hud();
       if(live === 0){
+        /* HIGH OUT (dartslive only): finished from a round-start
+           committed remaining of 100+ (G.total still holds it here) */
+        var roundStartRemain = G.total;
+        var highOut = (awardRule === 'dartslive' && roundStartRemain >= 100);
+        if(highOut){ G.highOut = (G.highOut || 0) + 1; recordAwards([{ key:'highout' }]); }
         G.total = 0;
         G.roundDarts = [];
         updateZero1Hud();
-        setTimeout(function(){ if(myRun === runId) showZero1Result(); }, 1300);
+        if(highOut) feverShow('HIGH OUT', '残り ' + roundStartRemain + '点からフィニッシュ！', 2);
+        setTimeout(function(){ if(myRun === runId) showZero1Result(); }, highOut ? 2800 : 1300);
         return;
       }
       if(G.dartsThrown >= 3){
@@ -3646,13 +4142,18 @@
       var fin = mine === 0, ofin = opp === 0;
       var win = fin || (!ofin && mine < opp);
       var draw = !fin && !ofin && mine === opp;
+      recordMatch(draw ? 'draw' : win ? 'win' : 'loss');
       el.resultCard.innerHTML =
         '<div class="rank" style="font-size:44px">' + (draw ? '引き分け' : win ? '勝利！' : '敗北…') + '</div>' +
         '<div class="finalscore">' + (fin ? '上がり！ 残り0に到達' : ofin ? '相手が上がりました' : 'ラウンド上限 ― 残り点の少ない方の勝ち') + '<b>' + mine + ' ― ' + opp + '</b>あなたの残り ― 相手の残り</div>' +
         '<div class="statgrid">' +
         '<div class="stat"><div class="k">ゲーム</div><div class="v">' + G.startPoints + '</div></div>' +
         '<div class="stat"><div class="k">ラウンド</div><div class="v">' + G.round + '</div></div>' +
+        (awardRule === 'dartslive' ?
+          '<div class="stat"><div class="k">HIGH OUT</div><div class="v">' + (G.highOut || 0) + ' 回</div></div>' +
+          '<div class="stat"><div class="k">相手のHIGH OUT</div><div class="v">' + (G.oppHighOut || 0) + ' 回</div></div>' : '') +
         '</div>' +
+        resultCardsHtml() +
         '<button class="bigbtn" id="againBtn">再戦する</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ（ソロに戻る）</button>';
       el.result.hidden = false;
@@ -3707,6 +4208,7 @@
         else if(a.key==='hight') G.highTon++;
         else if(a.key==='lowt') G.lowTon++;
       });
+      recordAwards(awards);
       var award = awards.length ? awards[0] : null;
       var awardSub = award ? awardSubWithOthers(award, awards) : '';
       setTimeout(function(){
@@ -3734,6 +4236,7 @@
     }
     function showCountupResult(){
       G.screen = 'result'; handDart.visible = false;
+      recordMatch(null);
       var avg = (G.total / (G.maxRound*3)).toFixed(1);
       el.resultCard.innerHTML =
         '<div class="rank">' + countupRank(G.total) + '</div>' +
@@ -3743,12 +4246,13 @@
         '<div class="stat"><div class="k">最高ラウンド</div><div class="v">' + G.maxRoundScore + '</div></div>' +
         '<div class="stat"><div class="k">ブル</div><div class="v">' + G.bulls + ' 本</div></div>' +
         '<div class="stat"><div class="k">TON 80</div><div class="v">' + G.ton80 + ' 回</div></div>' +
-        '<div class="stat"><div class="k">PHOENIX EYE / THREE IN THE BLACK</div><div class="v">' + G.phoenix + ' 回</div></div>' +
+        '<div class="stat"><div class="k">' + (awardRule === 'dartslive' ? 'THREE IN THE BLACK' : 'PHOENIX EYE') + '</div><div class="v">' + G.phoenix + ' 回</div></div>' +
         '<div class="stat"><div class="k">ハットトリック</div><div class="v">' + G.hatTricks + ' 回</div></div>' +
         '<div class="stat"><div class="k">THREE IN A BED</div><div class="v">' + G.bed + ' 回</div></div>' +
-        '<div class="stat"><div class="k">HIGH TON（152点〜）</div><div class="v">' + G.highTon + ' 回</div></div>' +
-        '<div class="stat"><div class="k">LOW TON（101点〜）</div><div class="v">' + G.lowTon + ' 回</div></div>' +
+        '<div class="stat"><div class="k">HIGH TON（' + (awardRule === 'dartslive' ? 151 : 152) + '点〜）</div><div class="v">' + G.highTon + ' 回</div></div>' +
+        '<div class="stat"><div class="k">LOW TON（' + (awardRule === 'dartslive' ? 100 : 101) + '点〜）</div><div class="v">' + G.lowTon + ' 回</div></div>' +
         '</div>' +
+        resultCardsHtml() +
         '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
       el.result.hidden = false;
@@ -3828,6 +4332,7 @@
         else if(a.key === 'mark9') G.mark9++;
         if(a.key && a.key.indexOf('mark') === 0) G.markAwards++;
       });
+      recordAwards(awards);
       var award = awards.length ? awards[0] : null;
       var awardSub = award ? awardSubWithOthers(award, awards) : '';
       setTimeout(function(){
@@ -3856,6 +4361,7 @@
     }
     function showCricketResult(){
       G.screen = 'result'; handDart.visible = false;
+      recordMatch(null);
       var avg = (G.total / (G.maxRound*3)).toFixed(1);
       el.resultCard.innerHTML =
         '<div class="rank">' + cricketRank(G.total) + '</div>' +
@@ -3869,9 +4375,12 @@
         '<div class="stat"><div class="k">ブル</div><div class="v">' + G.bulls + ' 本</div></div>' +
         '<div class="stat"><div class="k">WHITE HORSE</div><div class="v">' + G.whiteHorse + ' 回</div></div>' +
         '<div class="stat"><div class="k">9 MARK</div><div class="v">' + G.mark9 + ' 回</div></div>' +
-        '<div class="stat"><div class="k">MARKアワード（5〜）</div><div class="v">' + G.markAwards + ' 回</div></div>' +
+        '<div class="stat"><div class="k">' + (awardRule === 'dartslive' ? 'COUNT' : 'MARK') + 'アワード（5〜）</div><div class="v">' + G.markAwards + ' 回</div></div>' +
         '</div>' +
-        '<div class="rules" style="margin:0 0 14px">WHITE HORSEは、15〜20の異なるクリケットナンバー3つへのトリプルでのみ成立します（ブルは対象外・マーク済みかどうかは不問）。</div>' +
+        resultCardsHtml() +
+        '<div class="rules" style="margin:0 0 14px">' + (awardRule === 'dartslive'
+          ? 'WHITE HORSEは、まだクローズしていない15〜20の異なるクリケットナンバー3つへのトリプルでのみ成立します（ブルは対象外、ラウンド開始時点で3ナンバーとも未クローズが条件）。'
+          : 'WHITE HORSEは、15〜20の異なるクリケットナンバー3つへのトリプルでのみ成立します（ブルは対象外・マーク済みかどうかは不問）。') + '</div>' +
         '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
       el.result.hidden = false;
@@ -4113,6 +4622,7 @@
       // the biggest award is the main display, big captures get the FEVER celebration when no award fired
       var awards = judgeAwards(rd);
       awards.forEach(function(a){ G.awards[a.key] = (G.awards[a.key] || 0) + 1; });
+      recordAwards(awards);
       var feverTier = 0, feverTitle = '', feverSub = '', plainAward = null;
       if(awards.length){
         var main = awards[0];
@@ -4233,6 +4743,7 @@
       var mine = terrCount('player'), cpu = terrCount('cpu');
       var win = mine > cpu || (mine === cpu && G.scoreP >= G.scoreC);
       var draw = mine === cpu && G.scoreP === G.scoreC;
+      recordMatch(draw ? 'draw' : win ? 'win' : 'loss');
       el.resultCard.innerHTML =
         '<div class="rank" style="font-size:40px">' + (draw ? '引き分け' : win ? '勝利！' : '敗北…') + '</div>' +
         '<div class="finalscore">領地<b>' + mine + ' ― ' + cpu + '</b></div>' +
@@ -4242,7 +4753,8 @@
         '<div class="stat"><div class="k">制圧した領地</div><div class="v">' + mine + ' / ' + territories.length + '</div></div>' +
         '<div class="stat"><div class="k">ラウンド</div><div class="v">' + G.maxRound + '</div></div>' +
         '</div>' +
-        '<div class="rules" style="margin:0 0 14px">あなたの<b>アワード</b>：PHOENIX EYE ' + aw('phoenix') + '回 ／ TON 80 ' + aw('ton80') + '回 ／ THREE IN A BED ' + aw('bed') + '回 ／ HAT TRICK ' + aw('hat') + '回 ／ HIGH TON ' + aw('hight') + '回 ／ LOW TON ' + aw('lowt') + '回</div>' +
+        '<div class="rules" style="margin:0 0 14px">あなたの<b>アワード</b>：' + (awardRule === 'dartslive' ? 'THREE IN THE BLACK' : 'PHOENIX EYE') + ' ' + aw('phoenix') + '回 ／ TON 80 ' + aw('ton80') + '回 ／ THREE IN A BED ' + aw('bed') + '回 ／ HAT TRICK ' + aw('hat') + '回 ／ HIGH TON ' + aw('hight') + '回 ／ LOW TON ' + aw('lowt') + '回</div>' +
+        resultCardsHtml() +
         '<button class="bigbtn" id="againBtn">もう一度戦う</button>' +
         '<button class="ghostbtn" id="mapBtn2">最終マップを見る</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
@@ -4265,6 +4777,7 @@
       runId++;
       if(typeof NET !== 'undefined' && NET.active) netLeave(true);
       if(el.netScore) el.netScore.style.display = 'none';
+      var _oh3 = $('oppCardHud'); if(_oh3) _oh3.style.display = 'none';
       hideCutin();
       G = null; flying = false; gesture = null;
       cancelCine();
@@ -4439,23 +4952,41 @@
         'LOW TON':'1ラウンド 101点',
         'THREE IN A BED':'同じ数字のトリプル／ダブル3本',
         'HAT TRICK':'ブル3本',
+        'ONE BULL':'1ラウンドでブルちょうど1本',
+        'HIGH OUT':'残り100点以上からフィニッシュ',
         '制圧':'国取り ― 領地を制圧'
       };
-      var seen = {};
-      CUTIN_LINES.forEach(function(entry){
-        if(seen[entry.file]) return; seen[entry.file] = 1; /* 制圧/奪取 share one voice file */
-        var title = GAL_TITLES[entry.match] || entry.match;
-        var b = document.createElement('button');
-        b.className = 'galbtn';
-        var gt = document.createElement('span'); gt.className = 'gt'; gt.textContent = title;
-        var gc = document.createElement('span'); gc.className = 'gc'; gc.textContent = entry.name;
-        b.appendChild(gt); b.appendChild(gc);
-        b.addEventListener('click', function(){
-          unlockVoice();
-          personaShow(title, GAL_SUBS[entry.match] || '', 0, entry);
+      /* buttons are rebuilt whenever the rule set changes (refreshGallery
+         is called from setAwardRule), so the cast list, the award names
+         (PHOENIX EYE vs THREE IN THE BLACK) and the subs always follow
+         the active type */
+      function buildGallery(){
+        grid.innerHTML = '';
+        var seen = {};
+        cutinLinesForRule().forEach(function(entry){
+          if(seen[entry.file]) return; seen[entry.file] = 1; /* 制圧/奪取 share one voice file */
+          var title = GAL_TITLES[entry.match] || entry.match;
+          if(entry.match === 'PHOENIX EYE' && awardRule === 'dartslive') title = 'THREE IN THE BLACK';
+          var b = document.createElement('button');
+          b.className = 'galbtn';
+          var gt = document.createElement('span'); gt.className = 'gt'; gt.textContent = title;
+          var gc = document.createElement('span'); gc.className = 'gc'; gc.textContent = entry.name;
+          b.appendChild(gt); b.appendChild(gc);
+          b.addEventListener('click', function(){
+            unlockVoice();
+            /* award names / subs follow the active rule set */
+            var sub = GAL_SUBS[entry.match] || '';
+            if(entry.match === 'PHOENIX EYE' && awardRule === 'dartslive') sub = 'インナーブル3本';
+            else if(entry.match === 'HIGH TON') sub = '1ラウンド ' + (awardRule === 'dartslive' ? '151点' : '152点');
+            else if(entry.match === 'LOW TON') sub = '1ラウンド ' + (awardRule === 'dartslive' ? '100点' : '101点');
+            else if(entry.match === 'THREE IN A BED') sub = (awardRule === 'dartslive') ? '同じ数字の同じエリアに3本（ダブル3本／トリプル3本）' : GAL_SUBS[entry.match];
+            personaShow(title, sub, 0, entry);
+          });
+          grid.appendChild(b);
         });
-        grid.appendChild(b);
-      });
+      }
+      buildGallery();
+      refreshGallery = buildGallery;
       $('openGallery').addEventListener('click', function(){ sfx('click'); $('galleryOverlay').hidden = false; });
       $('galleryClose').addEventListener('click', function(){ sfx('click'); $('galleryOverlay').hidden = true; });
       $('galleryOverlay').addEventListener('click', function(e){ if(e.target === this) this.hidden = true; });
@@ -4469,7 +5000,7 @@
       var desc = btn.querySelector('.d');
       var defaultDesc = desc.textContent;
       var netLoading = false;
-      function openLobby(){ $('netOverlay').hidden = false; netStatus(''); }
+      function openLobby(){ $('netOverlay').hidden = false; netStatus(''); refreshMyCardUI(); refreshOppCardUI(); }
       /* PeerJS loads async so a slow/blocked CDN can never stall the game;
          if it is not there yet when the button is tapped, load it on demand
          and only give up (with the old message) when that load fails too. */
@@ -4493,9 +5024,9 @@
         };
         document.head.appendChild(s);
       });
-      document.querySelectorAll('.nchip').forEach(function(ch){
+      document.querySelectorAll('.nchip[data-nmode]').forEach(function(ch){
         ch.addEventListener('click', function(){
-          document.querySelectorAll('.nchip').forEach(function(c){ c.classList.remove('sel'); });
+          document.querySelectorAll('.nchip[data-nmode]').forEach(function(c){ c.classList.remove('sel'); });
           ch.classList.add('sel');
           NET.mode = ch.getAttribute('data-nmode');
           sfx('click');
@@ -4511,6 +5042,28 @@
     $('optionsBtn').addEventListener('click', function(){ sfx('click'); $('optionsOverlay').hidden = false; });
     $('optionsClose').addEventListener('click', function(){ sfx('click'); $('optionsOverlay').hidden = true; });
     $('optionsOverlay').addEventListener('click', function(e){ if(e.target === this) this.hidden = true; });
+    $('optionsCardBtn').addEventListener('click', function(){ sfx('click'); refreshMyCardUI(); $('mycardOverlay').hidden = false; });
+    $('titleCardBtn').addEventListener('click', function(){ sfx('click'); refreshMyCardUI(); $('mycardOverlay').hidden = false; });
+    $('mycardClose').addEventListener('click', function(){ sfx('click'); $('mycardOverlay').hidden = true; });
+    $('mycardOverlay').addEventListener('click', function(e){ if(e.target === this) this.hidden = true; });
+    (function buildCardChoices(){
+      var ic = $('mycardIcons');
+      if(ic){
+        ic.innerHTML = CARD_ICONS.map(function(k){ return '<button class="pc-choice iconchip" data-icon="' + k + '">' + cardIconHtml(k, 'sm') + '<span>' + CARD_ICON_LABEL[k] + '</span></button>'; }).join('');
+        ic.querySelectorAll('.iconchip').forEach(function(ch){ ch.addEventListener('click', function(){ myCard.icon = ch.getAttribute('data-icon'); saveMyCard(); refreshMyCardUI(); sfx('click'); }); });
+      }
+      var fc = $('mycardFrames');
+      if(fc){
+        fc.innerHTML = CARD_FRAMES.map(function(k){ return '<button class="pc-choice framechip frame-' + k + '" data-frame="' + k + '"><span>' + CARD_FRAME_LABEL[k] + '</span></button>'; }).join('');
+        fc.querySelectorAll('.framechip').forEach(function(ch){ ch.addEventListener('click', function(){ myCard.frame = ch.getAttribute('data-frame'); saveMyCard(); refreshMyCardUI(); sfx('click'); }); });
+      }
+      var nm = $('mycardName');
+      if(nm){
+        nm.addEventListener('input', function(){ myCard.name = nm.value.trim().slice(0, 12) || 'ゲスト'; saveMyCard(); refreshMyCardUI(); });
+        nm.addEventListener('change', function(){ nm.value = myCard.name; });
+      }
+      refreshMyCardUI(); refreshOppCardUI();
+    })();
     $('optionsPartsBtn').addEventListener('click', function(){ sfx('click'); $('partsOverlay').hidden = false; });
     $('partsBtn').addEventListener('click', function(){ sfx('click'); $('partsOverlay').hidden = false; });
     $('partsClose').addEventListener('click', function(){ sfx('click'); $('partsOverlay').hidden = true; });
@@ -4524,6 +5077,16 @@
         applyTheme();
       });
     });
+    /* ---- award rule chips: setAwardRule centralises save + chip state
+       + rules text + board palette + linked background. The init call
+       (skipSave) syncs every surface to the value loaded at boot. ---- */
+    document.querySelectorAll('.rulechip').forEach(function(ch){
+      ch.addEventListener('click', function(){
+        setAwardRule(ch.getAttribute('data-rule'));
+        sfx('click');
+      });
+    });
+    setAwardRule(awardRule, true);
     /* ---- title mode carousel ----
        MAIN LINE: start->end swipe detection. touchstart / pointerdown
        record the gesture's start point on the carousel container, and
@@ -4875,8 +5438,11 @@
         // galaxy ambience: a barely-there drift plus a slow, gentle star
         // twinkle — kept dimmer than the board, never fast or flashy
         if(galaxyGroup && galaxyGroup.visible && !REDUCED){
-          galaxyGroup.rotation.y += dt * 0.003;
-          if(galaxyStars) galaxyStars.material.opacity = 0.74 + Math.sin(t * 0.45) * 0.13;
+          galaxyGroup.rotation.y += dt * 0.0022;
+          for(var gs = 0; gs < galaxyStarMats.length; gs++){
+            var gm = galaxyStarMats[gs];
+            gm.mat.opacity = gm.base * (0.78 + 0.22 * Math.sin(t * gm.speed + gm.phase));
+          }
         }
         if(!REDUCED && !cinePerfOn && typeof hazePlanes !== 'undefined'){
           for(var hz=0; hz<hazePlanes.length; hz++){
