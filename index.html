@@ -247,6 +247,8 @@
         30%{ transform:translate(7px,-4px) scale(var(--zoom,1)); } 45%{ transform:translate(-5px,-2px) scale(var(--zoom,1)); }
         60%{ transform:translate(4px,3px) scale(var(--zoom,1)); } 75%{ transform:translate(-2px,1px) scale(var(--zoom,1)); }
       }
+      body.bigShake #app{ animation:appShakeBig .62s ease; }
+      @keyframes appShakeBig{ 0%,100%{ transform:translate(0,0) scale(var(--zoom,1)); } 12%{ transform:translate(-13px,5px) scale(var(--zoom,1)); } 26%{ transform:translate(11px,-6px) scale(var(--zoom,1)); } 40%{ transform:translate(-8px,-3px) scale(var(--zoom,1)); } 54%{ transform:translate(6px,4px) scale(var(--zoom,1)); } 68%{ transform:translate(-3px,2px) scale(var(--zoom,1)); } 82%{ transform:translate(1px,-1px) scale(var(--zoom,1)); } }
       /* camera punch-in that rides with tier 2/3 cut-ins */
       #app{ transition:transform .22s cubic-bezier(.2,.9,.25,1); }
       body.personaZoom{ --zoom:1.055; }
@@ -767,6 +769,15 @@
       #cutin.show .p-lines{ animation:pLines var(--cd,2.4s) linear forwards; }
       @keyframes pLines{ 0%{ transform:rotate(0deg) scale(.7); opacity:0; } 10%{ opacity:.34; } 84%{ opacity:.3; } 100%{ transform:rotate(24deg) scale(1.06); opacity:0; } }
       #cutin.tier1 .p-lines{ display:none; }
+      #cutin .p-linesB{ position:absolute; left:50%; top:44%; width:180vmax; height:180vmax; margin:-90vmax 0 0 -90vmax; z-index:1; pointer-events:none; opacity:0; background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.9) 0deg 1.3deg, transparent 1.3deg 5deg); -webkit-mask-image:radial-gradient(circle, transparent 9%, #000 30%, transparent 66%); mask-image:radial-gradient(circle, transparent 9%, #000 30%, transparent 66%); }
+      #cutin.show .p-linesB{ animation:pLinesBurst .68s cubic-bezier(.2,.7,.3,1) forwards; }
+      @keyframes pLinesBurst{ 0%{ transform:scale(.55) rotate(-6deg); opacity:0; } 14%{ opacity:.5; } 55%{ opacity:.28; } 100%{ transform:scale(1.12) rotate(5deg); opacity:0; } }
+      #cutin .p-shine{ position:absolute; top:-25%; bottom:-25%; left:0; width:34%; z-index:3; pointer-events:none; opacity:0; transform:translateX(-160%) rotate(9deg); background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,.38) 38%, rgba(255,255,255,.75) 50%, rgba(255,255,255,.38) 62%, transparent 100%); mix-blend-mode:screen; }
+      #cutin.show .p-shine{ animation:pShineSweep .6s ease-in-out .36s forwards; }
+      @keyframes pShineSweep{ 0%{ transform:translateX(-160%) rotate(9deg); opacity:0; } 18%{ opacity:1; } 82%{ opacity:1; } 100%{ transform:translateX(430%) rotate(9deg); opacity:0; } }
+      #cutin .p-flash{ position:absolute; inset:0; z-index:8; pointer-events:none; opacity:0; background:#fff; }
+      #cutin.show .p-flash{ animation:pFlashGo .5s ease-out forwards; }
+      @keyframes pFlashGo{ 0%{ opacity:0; } 9%{ opacity:.8; } 100%{ opacity:0; } }
       /* --- character: FACE ZONE = the upper screen, character only.
          Portrait-first layout: the figure is anchored to the TOP of the
          screen (just under the safe area) and height-capped per tier, so
@@ -1094,8 +1105,8 @@
       @keyframes pSpark{ 0%{ transform:translate(0,0) scale(.3) rotate(0deg); opacity:1; } 100%{ transform:translate(var(--sx,40px),var(--sy,-40px)) scale(1.15) rotate(120deg); opacity:0; } }
       @media (prefers-reduced-motion: reduce){
         #hitDisplay.show, #awardBanner.show, #turnBanner.show{ animation-duration:.01s; }
-        #fever.show, #fever .frays, body.feverShake #app{ animation:none; }
-        #cutin.show .p-bg, #cutin.show .p-char, #cutin.show .p-title, #cutin.show .p-kicker, #cutin.show .p-sub, #cutin.show .cbubble, #cutin.show .p-lines, #cutin.show .p-slashW, #cutin.show .p-slashK, #cutin.show .cname, #cutin.show::before{ animation:none; }
+        #fever.show, #fever .frays, body.feverShake #app, body.bigShake #app{ animation:none; }
+        #cutin.show .p-bg, #cutin.show .p-char, #cutin.show .p-title, #cutin.show .p-kicker, #cutin.show .p-sub, #cutin.show .cbubble, #cutin.show .p-lines, #cutin.show .p-linesB, #cutin.show .p-shine, #cutin.show .p-flash, #cutin.show .p-slashW, #cutin.show .p-slashK, #cutin.show .cname, #cutin.show::before{ animation:none; }
         #cutin .hearts path{ animation:none; }
         #swipeGuide .sg-arrow svg{ animation:none; }
         .ld-star, .lp-flameIcon{ animation:none; }
@@ -1163,6 +1174,7 @@
         <div class="p-bg"></div><div class="p-halftone"></div><div class="p-lines"></div>
         <div class="p-slashK"></div><div class="p-slashW"></div>
         <div class="p-burst" id="cutinBurst"></div>
+        <div class="p-linesB"></div><div class="p-shine"></div><div class="p-flash"></div>
         <div class="cchar p-char" aria-hidden="true">
         <img class="charDed" id="cutinDedImg" alt="" draggable="false">
         <img class="charCut" id="cutinCutImg" alt="" draggable="false">
@@ -1601,6 +1613,7 @@
           comp.attack.value = 0.003; comp.release.value = 0.22;
           masterBus = AC.createGain(); masterBus.gain.value = 0.9;
           masterBus.connect(comp); comp.connect(AC.destination);
+          loadGuitarSe();
         }catch(e){}
       }
       if(AC && AC.state==='suspended') AC.resume();
@@ -1790,7 +1803,7 @@
     function softKick(t0, vol){ tone(128, t0, 0.16, 'sine', vol, 50); }
     function softSnare(t0, vol){ noiseBurst(t0, 0.09, 1900, vol, 'bandpass'); tone(190, t0, 0.06, 'triangle', vol * 0.5, 130); }
     function softHat(t0, vol){ noiseBurst(t0, 0.035, 8200, vol, 'highpass'); }
-    function playFanfare(tier, charKey){
+    function playFanfarePiano(tier, charKey){
       if(!audio()) return;
       var pk = PIANO_KEYS[charKey] || PIANO_KEYS.gold;
       var T = pk.tonic, CH = pk.chords, BS = pk.bass;
@@ -1857,6 +1870,75 @@
       });
       pianoNote(T + CH[0][2] + 24, 2.02, 1.0, 0.085);
     }
+    /* --- guitar SE engine: pre-recorded stingers per tier plus a short
+       looping award BGM, decoded once into buffers. Any load failure
+       leaves gtrReady false forever and every caller falls back to the
+       piano fanfare above — the game never depends on these files. --- */
+    var gtrBufs = {}, gtrReady = false, gtrLoading = false;
+    var bgmSrc = null, bgmGain = null;
+    function loadGuitarSe(){
+      if(gtrLoading || gtrReady) return;
+      gtrLoading = true;
+      var ac = AC; if(!ac) return;
+      var jobs = [
+        ['1', 'se/gtr_t1.mp3'], ['2', 'se/gtr_t2.mp3'],
+        ['3', 'se/gtr_t3.mp3'], ['bgm', 'se/award_bgm.mp3']
+      ].map(function(pair){
+        return fetch(pair[1]).then(function(r){
+          if(!r.ok) throw new Error('guitar se load failed');
+          return r.arrayBuffer();
+        }).then(function(ab){
+          return new Promise(function(res, rej){
+            var p = ac.decodeAudioData(ab, res, rej);
+            if(p && p.catch) p.catch(rej);
+          });
+        }).then(function(buf){ gtrBufs[pair[0]] = buf; });
+      });
+      Promise.all(jobs).then(function(){ gtrReady = true; }).catch(function(){ gtrReady = false; });
+    }
+    function playGtrStinger(tier){
+      var ac = audio(); if(!ac) return;
+      var buf = gtrBufs[tier]; if(!buf) return;
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var g = ac.createGain(); g.gain.value = 0.95;
+      src.connect(g); g.connect(outBus()); src.start();
+    }
+    function startAwardBgm(){
+      if(!gtrReady) return;
+      var ac = audio(); if(!ac) return;
+      if(bgmSrc){ try{ bgmSrc.stop(); }catch(e){} bgmSrc = null; }
+      if(bgmGain){ try{ bgmGain.disconnect(); }catch(e){} bgmGain = null; }
+      var buf = gtrBufs.bgm; if(!buf) return;
+      bgmGain = ac.createGain(); bgmGain.gain.value = 0;
+      bgmGain.connect(outBus());
+      bgmSrc = ac.createBufferSource(); bgmSrc.buffer = buf; bgmSrc.loop = true;
+      bgmSrc.connect(bgmGain); bgmSrc.start();
+      bgmGain.gain.linearRampToValueAtTime(1.0, ac.currentTime + 0.15);
+    }
+    function stopAwardBgm(){
+      var src = bgmSrc, g = bgmGain, ac = AC;
+      bgmSrc = null; bgmGain = null;
+      if(!src) return;
+      if(ac && g){
+        try{
+          g.gain.cancelScheduledValues(ac.currentTime);
+          g.gain.setValueAtTime(g.gain.value, ac.currentTime);
+          g.gain.linearRampToValueAtTime(0, ac.currentTime + 0.22);
+        }catch(e){}
+      }
+      setTimeout(function(){
+        try{ src.stop(); }catch(e){}
+        try{ if(g) g.disconnect(); }catch(e){}
+      }, 250);
+    }
+    function duckAwardBgm(on){
+      if(!bgmGain || !AC) return;
+      try{ bgmGain.gain.setTargetAtTime(on ? 0.30 : 1.0, AC.currentTime, 0.12); }catch(e){}
+    }
+    function playFanfare(tier, charKey){
+      if(gtrReady){ playGtrStinger(tier); startAwardBgm(); }
+      else playFanfarePiano(tier, charKey);
+    }
     function sfx(name){
       if(!audio()) return;
       if(name==='throw'){ noiseBurst(0, 0.16, 2600, 0.10, 'bandpass'); }
@@ -1864,8 +1946,8 @@
       else if(name==='wall'){ noiseBurst(0, 0.06, 1100, 0.16); tone(240, 0, 0.06, 'triangle', 0.07, 120); }
       else if(name==='bull'){ thock(0, 1); kick(0, 0.42); bassNote(131, 0, 0.4, 0.22); sparkle([880,1175,1568], 0.02, 0.06, 0.08); }
       else if(name==='ring'){ thock(0, 0.78); tone(185, 0, 0.20, 'sine', 0.16, 92); sparkle([1175,1568], 0.02, 0.05, 0.06); }
-      else if(name==='award'){ playFanfare(1, 'gold'); }
-      else if(name==='fever'){ playFanfare(3, 'gold'); }
+      else if(name==='award'){ if(gtrReady) playGtrStinger(1); else playFanfarePiano(1, 'gold'); }
+      else if(name==='fever'){ if(gtrReady) playGtrStinger(3); else playFanfarePiano(3, 'gold'); }
       else if(name==='capture'){ brassChord([392,494,587], 0, 0.22, 0.10); sparkle([784,988], 0.08, 0.06, 0.06); }
       else if(name==='lose'){ tone(330,0,0.22,'triangle',0.12,220); tone(262,0.14,0.3,'triangle',0.10,196); }
       else if(name==='click'){ tone(660,0,0.05,'triangle',0.05); }
@@ -3341,7 +3423,10 @@
         if(jaVoice) u.voice = jaVoice;
         var p = VOICE_PROFILES[entry.char] || { pitch:1, rate:1 };
         u.pitch = p.pitch; u.rate = p.rate; u.volume = 1;
+        u.onend = function(){ duckAwardBgm(false); };
+        u.onerror = function(){ duckAwardBgm(false); };
         window.speechSynthesis.cancel();
+        duckAwardBgm(true);
         window.speechSynthesis.speak(u);
       }catch(e){ /* voice is decoration only; ignore failures */ }
     }
@@ -3359,7 +3444,7 @@
       if(!entry || voiceMuted || entry.noVoice) return;
       if(entry.file){
         try{
-          if(!voiceAudio) voiceAudio = new Audio();
+          if(!voiceAudio){ voiceAudio = new Audio(); voiceAudio.addEventListener('ended', function(){ duckAwardBgm(false); }); }
           var fellBack = false;
           var fallback = function(){ if(fellBack) return; fellBack = true; speakEntry(entry); };
           voiceAudio.onerror = fallback;
@@ -3372,6 +3457,7 @@
           };
           voiceAudio.addEventListener('loadedmetadata', onMeta);
           var pr = voiceAudio.play();
+          duckAwardBgm(true);
           if(pr && pr.catch) pr.catch(fallback);
           return;
         }catch(e){ speakEntry(entry); return; }
@@ -3383,7 +3469,7 @@
       // player's taps/throws are that gesture, so unlock on the first one:
       // prime the voice <audio> element and the speech fallback.
       if(voiceUnlocked) return; voiceUnlocked = true;
-      try{ if(!voiceAudio) voiceAudio = new Audio(); }catch(e){}
+      try{ if(!voiceAudio){ voiceAudio = new Audio(); voiceAudio.addEventListener('ended', function(){ duckAwardBgm(false); }); } }catch(e){}
       try{
         if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
         var u = new SpeechSynthesisUtterance('');
@@ -3603,7 +3689,8 @@
       personaTimers.forEach(function(t){ clearTimeout(t); }); personaTimers = [];
       var f = document.getElementById('fever'); if(f) f.classList.remove('show');
       document.body.classList.remove('personaCine'); document.body.classList.remove('personaZoom');
-      document.body.classList.remove('feverShake'); document.body.classList.remove('cutin-on');
+      document.body.classList.remove('feverShake'); document.body.classList.remove('bigShake'); document.body.classList.remove('cutin-on');
+      stopAwardBgm();
     }
     /* The cut-in must never vanish mid-line: once the voice file's length
        is known, stretch the hold (hide timer AND --cd, so the CSS exit
@@ -3777,6 +3864,7 @@
         el.flashFx.classList.remove('go'); void el.flashFx.offsetWidth; el.flashFx.classList.add('go');
         camShake = tier >= 3 ? 1.6 : 1.1;
         document.body.classList.remove('feverShake'); void document.body.offsetWidth; document.body.classList.add('feverShake');
+        if(tier >= 3){ document.body.classList.remove('bigShake'); void document.body.offsetWidth; document.body.classList.add('bigShake'); }
         if(tier >= 3) personaTimers.push(setTimeout(function(){
           el.flashFx.classList.remove('go'); void el.flashFx.offsetWidth; el.flashFx.classList.add('go');
         }, 320));
