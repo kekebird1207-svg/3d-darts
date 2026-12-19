@@ -76,6 +76,10 @@
         font-variant-numeric:tabular-nums;
       }
       .chip b{ color:var(--accent); }
+      #marksRow .svchip{ display:inline-block; margin:2px 3px; padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:800; color:#fff; background:rgba(18,22,38,.78); box-shadow:var(--shadow); font-variant-numeric:tabular-nums; }
+      #marksRow .svtarget{ background:#e8a33c; color:#23180a; }
+      #marksRow .svlife{ background:#e0483e; }
+      #marksRow .svstreak{ background:#35c26e; }
 
       #terrScore{
         position:absolute; top:calc(env(safe-area-inset-top,0px) + 56px); right:10px; z-index:5;
@@ -1406,6 +1410,11 @@
                 <span class="d">ver.P のルール。対象ナンバーだけを狙って、マークと得点を稼ぐ練習モード。</span>
                 <span class="go">タップでスタート ▸</span>
               </button>
+              <button class="modebtn mpanel" id="startSurvival" style="--pa:#f2762e">
+                <span class="t">サバイバル<span class="tag" style="background:#f2762e">エンドレス</span></span>
+                <span class="d">呼ばれる的を外すとライフが減る、終わりのないスコアアタック。ライフ3つでどこまで伸ばせる？</span>
+                <span class="go">タップでスタート ▸</span>
+              </button>
               <button class="modebtn mpanel" id="startNet" style="--pa:#4a86e8">
                 <span class="t">通信対戦<span class="tag" style="background:#2456ff">オンライン</span></span>
                 <span class="d">友だちと1対1のリアルタイム対戦。6桁コードを伝えるだけで、相手の投げもそのまま再現されます。</span>
@@ -1419,7 +1428,8 @@
             <button class="cdot on" data-ci="0" aria-label="カウントアップ"></button>
             <button class="cdot" data-ci="1" aria-label="国取り"></button>
             <button class="cdot" data-ci="2" aria-label="クリケットカウントアップ"></button>
-            <button class="cdot" data-ci="3" aria-label="通信対戦"></button>
+            <button class="cdot" data-ci="3" aria-label="サバイバル"></button>
+            <button class="cdot" data-ci="4" aria-label="通信対戦"></button>
           </div>
           <div class="carHint">スワイプでモード切替</div>
           <div class="titleFoot">
@@ -1604,7 +1614,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.1';
+    var BUILD_ID = '20261220.2';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -4816,6 +4826,159 @@
       if(G.ton80 > 0 || G.total >= 700) sfx('award');
     }
 
+    /* ================= SURVIVAL ================= */
+    function loadSurvivalBest(){
+      try{
+        var b = JSON.parse(localStorage.getItem('dartsSurvivalBest') || 'null');
+        if(b && typeof b.score === 'number') return b;
+        return null;
+      }catch(e){ return null; }
+    }
+    function saveSurvivalBest(b){
+      try{ localStorage.setItem('dartsSurvivalBest', JSON.stringify(b)); }catch(e){}
+    }
+    function startSurvival(){
+      runId++;
+      G = { mode:'survival', screen:'play', turn:'player', round:1, dartsThrown:0, total:0, roundDarts:[], lives:3, streak:0, bestStreak:0, hits:0, faced:0, target:null };
+      el.title.hidden = true; el.result.hidden = true;
+      el.modeName.textContent = 'サバイバル'; el.scoreLabel.textContent = 'SCORE';
+      el.mapBtn.hidden = true; el.terrScore.style.display = 'none'; el.howto.style.display = 'none';
+      clearStuck(); setPips(0);
+      nextSurvivalTarget(); updateSurvivalHud();
+      showTurn('サバイバル開始！');
+    }
+    function survivalLevel(){
+      return Math.min(4, 1 + Math.floor(G.faced / 12));
+    }
+    function pickSurvivalTarget(){
+      var nums = [20,19,18,17,16,15];
+      var n = nums[Math.floor(Math.random() * nums.length)];
+      var lv = survivalLevel();
+      var r = Math.random();
+      if(lv <= 1){
+        if(r < 0.25) return { kind:'bull', label:'ブル' };
+        return { kind:'num', num:n, minMult:1, label:'' + n };
+      }
+      if(lv === 2){
+        if(r < 0.20) return { kind:'bull', label:'ブル' };
+        if(r < 0.55) return { kind:'num', num:n, minMult:2, label:n + ' のダブル／トリプル' };
+        return { kind:'num', num:n, minMult:1, label:'' + n };
+      }
+      if(lv === 3){
+        if(r < 0.30) return { kind:'anyTriple', label:'トリプル（どれでも）' };
+        if(r < 0.55) return { kind:'numMult', num:n, mult:3, label:'トリプル ' + n };
+        if(r < 0.70) return { kind:'bull', inner:true, label:'インナーブル' };
+        return { kind:'num', num:n, minMult:2, label:n + ' のダブル／トリプル' };
+      }
+      /* level 4 */
+      if(r < 0.45){
+        var tnums = [20,19,18];
+        var tn = tnums[Math.floor(Math.random() * tnums.length)];
+        return { kind:'numMult', num:tn, mult:3, label:'トリプル ' + tn };
+      }
+      if(r < 0.65) return { kind:'bull', inner:true, label:'インナーブル' };
+      if(r < 0.80) return { kind:'anyTriple', label:'トリプル（どれでも）' };
+      return { kind:'numMult', num:20, mult:2, label:'ダブル 20' };
+    }
+    function nextSurvivalTarget(){
+      G.target = pickSurvivalTarget();
+    }
+    function survivalTargetHit(t, res){
+      if(!t || !res) return false;
+      if(t.kind === 'bull') return res.kind === 'bull' && (!t.inner || !!res.inner);
+      if(t.kind === 'anyDouble') return res.kind === 'double';
+      if(t.kind === 'anyTriple') return res.kind === 'triple';
+      if(t.kind === 'num') return res.base === t.num && res.mult >= (t.minMult || 1);
+      if(t.kind === 'numMult') return res.base === t.num && res.mult === t.mult;
+      return false;
+    }
+    function updateSurvivalHud(){
+      el.roundLabel.textContent = 'ROUND ' + G.round;
+      el.scoreVal.textContent = G.total;
+      var hearts = '';
+      for(var i = 0; i < G.lives; i++) hearts += '♥';
+      for(var j = G.lives; j < 3; j++) hearts += '♡';
+      var html = '<span class="svchip svtarget">ねらい： ' + (G.target ? G.target.label : '') + '</span>' +
+        '<span class="svchip svlife">ライフ ' + hearts + '</span>';
+      if(G.streak >= 2) html += '<span class="svchip svstreak">' + G.streak + ' 連続的中</span>';
+      el.marksRow.innerHTML = html;
+    }
+    function survivalHit(res){
+      G.faced++; G.dartsThrown++; setPips(G.dartsThrown);
+      G.roundDarts.push(res);
+      var hit = survivalTargetHit(G.target, res);
+      if(hit){
+        G.total += res.points;
+        G.hits++; G.streak++;
+        if(G.streak > G.bestStreak) G.bestStreak = G.streak;
+        showHit(res.label, res.points + '点', '的中！ 連続 ' + G.streak + ' 本', res.kind === 'bull');
+      } else {
+        G.lives--; G.streak = 0;
+        showHit(res.label, '', G.lives > 0 ? 'ミス… ライフ残り ' + G.lives : 'ミス…', res.kind === 'bull');
+      }
+      updateSurvivalHud();
+      if(G.lives <= 0){
+        var myRun = runId;
+        setTimeout(function(){
+          if(myRun !== runId) return;
+          finishSurvivalRound(true);
+        }, 900);
+      } else if(G.dartsThrown >= 3){
+        finishSurvivalRound(false);
+      } else {
+        nextSurvivalTarget(); updateSurvivalHud(); handDart.visible = true;
+      }
+    }
+    function finishSurvivalRound(gameOver){
+      var myRun = runId;
+      var awards = judgeAwards(G.roundDarts);
+      recordAwards(awards);
+      var award = awards.length ? awards[0] : null;
+      var awardSub = award ? awardSubWithOthers(award, awards) : '';
+      setTimeout(function(){
+        if(myRun !== runId) return;
+        if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else personaShow(award.n, awardSub, 1); }
+        setTimeout(function(){
+          if(myRun !== runId) return;
+          if(gameOver){ showSurvivalGameOver(); return; }
+          G.round++; G.dartsThrown = 0; G.roundDarts = [];
+          setPips(0); clearStuck();
+          nextSurvivalTarget(); updateSurvivalHud();
+          handDart.visible = true;
+          showTurn('ROUND ' + G.round);
+        }, award ? (award.fever >= 3 ? 2900 : award.fever ? 2300 : 1900) : 800);
+      }, 650);
+    }
+    function showSurvivalGameOver(){
+      G.screen = 'result'; handDart.visible = false;
+      recordMatch(null);
+      var prevBest = loadSurvivalBest();
+      var isNew = !prevBest || G.total > prevBest.score;
+      var best = prevBest;
+      if(isNew){
+        best = { score:G.total, streak:G.bestStreak, darts:G.faced, date:new Date().toISOString().slice(0,10) };
+        saveSurvivalBest(best);
+      }
+      var bestScore = best ? best.score : G.total;
+      el.resultCard.innerHTML =
+        '<div class="rank" style="font-size:40px">ゲームオーバー</div>' +
+        '<div class="finalscore">最終スコア<b>' + G.total + '</b>点' + (isNew ? ' NEW RECORD!' : '') + '</div>' +
+        '<div class="statgrid">' +
+        '<div class="stat"><div class="k">到達ラウンド</div><div class="v">' + G.round + '</div></div>' +
+        '<div class="stat"><div class="k">投げた本数</div><div class="v">' + G.faced + ' 本</div></div>' +
+        '<div class="stat"><div class="k">的中</div><div class="v">' + G.hits + ' 本</div></div>' +
+        '<div class="stat"><div class="k">最大連続</div><div class="v">' + G.bestStreak + ' 本</div></div>' +
+        '<div class="stat"><div class="k">自己ベスト</div><div class="v">' + bestScore + ' 点</div></div>' +
+        '</div>' +
+        resultCardsHtml() +
+        '<button class="bigbtn" id="againBtn">もう一度挑戦</button>' +
+        '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
+      el.result.hidden = false;
+      $('againBtn').addEventListener('click', function(){ sfx('click'); startSurvival(); });
+      $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
+      if(isNew) sfx('award'); else sfx('lose');
+    }
+
     /* ================= CRICKET COUNT-UP (PHOENIX) ================= */
     function startCricket(){
       runId++;
@@ -5325,6 +5488,7 @@
       if(!G) return;
       if(G.mode === 'countup') countupHit(res);
       else if(G.mode === 'cricket') cricketHit(res);
+      else if(G.mode === 'survival') survivalHit(res);
       else if(G.mode === 'zero1') zero1Hit(res);
       else if(G.onPlayerHit) G.onPlayerHit(res);
     }
@@ -5578,6 +5742,7 @@
     })();
     $('startCountup').addEventListener('click', function(){ sfx('click'); startCountup(); });
     $('startCricket').addEventListener('click', function(){ sfx('click'); startCricket(); });
+    $('startSurvival').addEventListener('click', function(){ sfx('click'); startSurvival(); });
     $('startKunitori').addEventListener('click', function(){ sfx('click'); startKunitori(); });
     /* ---- online lobby wiring ---- */
     (function(){
