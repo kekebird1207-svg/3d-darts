@@ -132,6 +132,27 @@
       }
       .nchip.sel{ background:#c1272d; border-color:#c1272d; color:#fff; }
       #dcOverlay{ z-index:13; }
+      /* ghost (async versus) sheet */
+      #ghostOverlay{ z-index:13; }
+      #ghostOverlay h2{ margin:0 0 4px; font-size:22px; font-weight:900; }
+      #ghostOverlay .sub{ margin:0 0 10px; font-size:12.5px; color:var(--ink-dim); line-height:1.55; }
+      #ghostOverlay .ptitle{ font-size:13px; font-weight:900; letter-spacing:.04em; margin-bottom:6px; }
+      #ghostOverlay .txtin{
+        width:100%; padding:10px 12px; border-radius:12px; resize:vertical;
+        border:1.5px solid var(--panel-line); background:var(--btn); color:var(--btn-ink);
+        font-size:12.5px; font-family:inherit; line-height:1.5; word-break:break-all;
+        user-select:text; -webkit-user-select:text;
+      }
+      #ghostOverlay .btn{
+        display:block; width:100%; padding:12px; min-height:48px; margin-top:9px;
+        border-radius:14px; cursor:pointer; font-size:15px; font-weight:700;
+      }
+      #ghostOverlay .btn.ghost{ border:1px solid var(--panel-line); background:transparent; color:var(--ink); }
+      #ghostOverlay .btn.primary{
+        border:none; color:#fff; font-weight:900; letter-spacing:.06em;
+        background:linear-gradient(180deg,#d63a30,#a31f18);
+      }
+      #ghostOverlay .btn:active{ transform:scale(.98); }
 
       /* ---------- Crosshair / hit display ---------- */
       #cross{
@@ -1420,6 +1441,11 @@
                 <span class="d">呼ばれる的を外すとライフが減る、終わりのないスコアアタック。ライフ3つでどこまで伸ばせる？</span>
                 <span class="go">タップでスタート ▸</span>
               </button>
+              <button class="modebtn mpanel" id="startGhost" style="--pa:#8a5cf6">
+                <span class="t">ゴースト対戦<span class="tag" style="background:#8a5cf6">非同期</span></span>
+                <span class="d">友だちのカウントアップ記録と、時間をずらして対戦。コードを渡すだけ、同時接続は不要です。</span>
+                <span class="go">タップでコード入力 ▸</span>
+              </button>
               <button class="modebtn mpanel" id="startNet" style="--pa:#4a86e8">
                 <span class="t">通信対戦<span class="tag" style="background:#2456ff">オンライン</span></span>
                 <span class="d">友だちと1対1のリアルタイム対戦。6桁コードを伝えるだけで、相手の投げもそのまま再現されます。</span>
@@ -1434,7 +1460,8 @@
             <button class="cdot" data-ci="1" aria-label="国取り"></button>
             <button class="cdot" data-ci="2" aria-label="クリケットカウントアップ"></button>
             <button class="cdot" data-ci="3" aria-label="サバイバル"></button>
-            <button class="cdot" data-ci="4" aria-label="通信対戦"></button>
+            <button class="cdot" data-ci="4" aria-label="ゴースト対戦"></button>
+            <button class="cdot" data-ci="5" aria-label="通信対戦"></button>
           </div>
           <div class="carHint">スワイプでモード切替</div>
           <div class="titleFoot">
@@ -1473,6 +1500,8 @@
             <b>アワード</b><span id="ruleAwardDesc">（ver.P の定義・複数同時成立）：インナーブル3本＝インナーブル×3、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152〜179点＝HIGH TON（180点はTON 80のみ）、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。</span><br>
             <b>カウントアップ</b>：3本 × 8ラウンドの合計点勝負。<span id="ruleCountupDesc">アワードはver.P の定義で複数同時成立します。</span><br>
             <b>クリケットカウントアップ</b>（ver.P の「CRICKET COUNT-UP」）：対象ナンバーは20・19・18・17・16・15・ブルのみ（他は0点・0マーク）。シングル1マーク／ダブル2マーク／トリプル3マーク、ブルはアウター1マーク・インナー2マーク。得点はナンバー×倍率、ブルはアウター25点・インナー50点。3マークでそのナンバーはクローズ表示になります。<b>WHITE HORSE</b>＝<span id="ruleWhiteHorseDesc">15〜20の異なるクリケットナンバー3つへトリプルを1本ずつ（ブルは対象外、マーク済みかどうかは不問）</span>。<span id="ruleMarkDesc"><b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。</span><br>
+            <b>サバイバル</b>：呼ばれる的を外すとライフ減。当て続けてスコアを伸ばすエンドレス。<br>
+            <b>ゴースト対戦</b>：カウントアップの記録をコード化。友だちのコードで非同期対戦。<br>
             <b>国取り</b>：日本地図の陣取り戦。CPUと交互に投げ、数字を揃えて領地を奪い合う10ラウンド制。<br>
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
@@ -1564,6 +1593,22 @@
         </div>
       </div>
 
+      <!-- Ghost (async versus via shared code) -->
+      <div class="overlay" id="ghostOverlay" hidden>
+        <div class="card">
+          <h2>ゴースト対戦</h2>
+          <p class="sub">カウントアップの記録をコードにして渡すと、相手はあとからその記録と対戦できます。同時に接続する必要はありません。</p>
+          <div class="ptitle" style="margin-top:4px">あなたのコード</div>
+          <textarea class="txtin" id="ghostMyCode" rows="3" readonly placeholder="まだ記録がありません。カウントアップを遊ぶとコードが作られます"></textarea>
+          <button class="btn ghost" id="ghostCopyBtn">コードをコピー</button>
+          <div class="ptitle" style="margin-top:14px">ゴーストと対戦</div>
+          <textarea class="txtin" id="ghostCodeInput" rows="3" placeholder="もらったゴーストコードを貼り付け"></textarea>
+          <button class="btn primary" id="ghostStartBtn">このゴーストと対戦</button>
+          <div class="netstatus" id="ghostStatus"></div>
+          <button class="btn ghost" id="ghostClose">閉じる</button>
+        </div>
+      </div>
+
       <!-- Disconnect notice -->
       <div class="overlay" id="dcOverlay" hidden>
         <div class="card">
@@ -1621,7 +1666,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.3';
+    var BUILD_ID = '20261220.4';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -3070,7 +3115,9 @@
       title:$('titleOverlay'), result:$('resultOverlay'), resultCard:$('resultCard'),
       mapOverlay:$('mapOverlay'), mapCanvas:$('mapCanvas'), mapEvents:$('mapEvents'),
       terrList:$('terrList'), mapRoundInfo:$('mapRoundInfo'), mapBtn:$('mapBtn'),
-      netScore:$('netScore'), netMe:$('netMe'), netOpp:$('netOpp')
+      netScore:$('netScore'), netMe:$('netMe'), netOpp:$('netOpp'),
+      oppCardHud:$('oppCardHud'),
+      ghostOverlay:$('ghostOverlay'), ghostMyCode:$('ghostMyCode'), ghostCodeInput:$('ghostCodeInput'), ghostStatus:$('ghostStatus')
     };
     var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
@@ -3176,7 +3223,7 @@
     }
     function resultCardsHtml(){
       var mine = playcardHtml(myCard, myStats, true);
-      if(typeof NET !== 'undefined' && typeof G !== 'undefined' && G && G.net)
+      if(typeof NET !== 'undefined' && typeof G !== 'undefined' && G && (G.net || G.ghost))
         return '<div class="resultCards">' + mine + playcardHtml(NET.oppCard || defaultCard(), NET.oppCard ? NET.oppCard.stats : null, true) + '</div>';
       return '<div class="resultCards">' + mine + '</div>';
     }
@@ -4325,7 +4372,7 @@
       else if(mode === 'zero501') startZero1(501);
       else startCountup();
       if(!G) return;
-      G.net = true;
+      G.net = true; G.ghost = null;
       G.oppTotal = 0; G.oppRoundDarts = []; G.oppRoundCricket = [];
       /* opponent cricket marks are tracked cumulatively (and snapshotted
          at each round start) so the dartslive WHITE HORSE open-number
@@ -4870,15 +4917,162 @@
       if(win && !draw) sfx('fever'); else if(!draw) sfx('lose');
     }
 
+    /* ================= GHOST (async versus via a shared code) =================
+       A solo count-up game is recorded dart by dart (G.ghostFlat) and,
+       when all 24 darts are in, encoded on the result screen into a
+       portable code: base64url of the UTF-8 JSON {v:1, card, d} where
+       d joins the 24 dart codes with commas (M = miss / out, B = outer
+       bull, I = inner bull, otherwise number + S/D/T). Pasting someone
+       else's code starts a ghost match: a normal count-up for the
+       player, with the ghost's rounds revealed one round at a time.
+       No server and no live connection — copy & paste only. */
+    function dartToCode(res){
+      if(!res) return 'M';
+      if(res.kind === 'miss' || res.kind === 'out') return 'M';
+      if(res.kind === 'bull') return res.inner ? 'I' : 'B';
+      return '' + res.base + (res.mult === 3 ? 'T' : res.mult === 2 ? 'D' : 'S');
+    }
+    function codeToRes(code){
+      if(code === 'M') return { base:0, mult:0, points:0, label:'ミス', kind:'miss', inner:false, r:1.2 };
+      if(code === 'B') return { base:'BULL', mult:1, points:25, label:'ブル', kind:'bull', inner:false, r:0.12 };
+      if(code === 'I') return { base:'BULL', mult:1, points:50, label:'インナーブル', kind:'bull', inner:true, r:0.05 };
+      var m = /^([1-9]|1[0-9]|20)([SDT])$/.exec(code || '');
+      if(!m) return { base:0, mult:0, points:0, label:'ミス', kind:'miss', inner:false, r:1.2 };
+      var n = parseInt(m[1], 10);
+      var mult = m[2] === 'T' ? 3 : m[2] === 'D' ? 2 : 1;
+      var kind = m[2] === 'T' ? 'triple' : m[2] === 'D' ? 'double' : 'single';
+      var word = m[2] === 'T' ? 'トリプル' : m[2] === 'D' ? 'ダブル' : 'シングル';
+      return { base:n, mult:mult, points:n * mult, label:word + ' ' + n, kind:kind, inner:false, r:0.8 };
+    }
+    function encodeGhostCode(){
+      var payload = { v:1, card: myCardPayload(), d: (G && G.ghostFlat ? G.ghostFlat : []).join(',') };
+      var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function decodeGhostCode(str){
+      try{
+        if(typeof str !== 'string') return null;
+        var s = str.replace(/\s+/g, '');
+        if(!s) return null;
+        var b64 = s.replace(/-/g, '+').replace(/_/g, '/');
+        while(b64.length % 4) b64 += '=';
+        var obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if(!obj || obj.v !== 1 || typeof obj.d !== 'string') return null;
+        var codes = obj.d.split(',');
+        if(codes.length !== 24) return null;
+        var re = /^(M|B|I|([1-9]|1[0-9]|20)[SDT])$/;
+        for(var i = 0; i < codes.length; i++) if(!re.test(codes[i])) return null;
+        var rounds = [], total = 0;
+        for(var r = 0; r < 8; r++){
+          var round = [];
+          for(var j = 0; j < 3; j++){
+            var res = codeToRes(codes[r * 3 + j]);
+            round.push(res); total += res.points;
+          }
+          rounds.push(round);
+        }
+        return { card: sanitizeCard(obj.card), rounds: rounds, total: total };
+      }catch(e){ return null; }
+    }
+    function startGhostMatch(ghost){
+      if(!ghost) return;
+      startCountup();
+      G.net = false;
+      G.ghost = ghost;
+      G.oppTotal = 0;
+      NET.oppCard = ghost.card;
+      refreshOppCardUI();
+      if(el.oppCardHud){ el.oppCardHud.style.display = 'block'; el.oppCardHud.classList.remove('low'); }
+      el.netScore.style.display = 'flex';
+      el.modeName.textContent = 'ゴースト対戦';
+      updateCountupHud();
+      showHit(ghost.card.name + ' のゴースト', '合計 ' + ghost.total + '点', 'ラウンドごとに開示されます', true);
+    }
+    function ghostRoundDone(){
+      if(!G || !G.ghost) return;
+      clearStuck();
+      var round = G.ghost.rounds[G.round - 1] || [];
+      var gs = round.reduce(function(a, d){ return a + d.points; }, 0);
+      G.oppTotal = (G.oppTotal || 0) + gs;
+      updateNetScore();
+      showHit('ゴースト ROUND ' + G.round, gs + '点', round.map(function(d){ return d.label; }).join(' ／ '), false);
+      var myRun = runId;
+      var last = G.round >= G.maxRound;
+      setTimeout(function(){
+        if(myRun !== runId || !G || !G.ghost) return;
+        if(last){ showGhostResult(); return; }
+        G.round++; G.dartsThrown = 0; G.roundDarts = [];
+        setPips(0); handDart.visible = true;
+        updateCountupHud();
+        showTurn('ROUND ' + G.round);
+      }, 1500);
+    }
+    function showGhostResult(){
+      if(!G || !G.ghost) return;
+      G.screen = 'result'; handDart.visible = false;
+      var ghost = G.ghost;
+      var mine = G.total, opp = G.oppTotal || 0;
+      var win = mine > opp, draw = mine === opp;
+      recordMatch(draw ? 'draw' : win ? 'win' : 'loss');
+      addRankPoints(Math.floor(G.total / 20));
+      missionScore('cu', G.total);
+      if(el.oppCardHud) el.oppCardHud.style.display = 'none';
+      el.netScore.style.display = 'none';
+      el.resultCard.innerHTML =
+        '<h2 class="sheetTitle">ゴースト対戦 結果</h2>' +
+        '<div class="statgrid">' +
+        '<div class="stat"><div class="k">あなたの合計</div><div class="v">' + mine + '</div></div>' +
+        '<div class="stat"><div class="k">' + escHtml(ghost.card.name) + 'の合計</div><div class="v">' + opp + '</div></div>' +
+        '<div class="stat"><div class="k">勝敗</div><div class="v">' + (draw ? '引き分け' : win ? '勝ち！' : '負け…') + '</div></div>' +
+        '<div class="stat"><div class="k">あなたのランク</div><div class="v">' + countupRank(G.total) + '</div></div>' +
+        '</div>' +
+        resultCardsHtml() +
+        '<button class="ghostbtn" id="ghostAgainBtn">もう一度同じゴーストと</button>' +
+        '<button class="bigbtn" id="backBtn" style="margin-top:9px">タイトルへ</button>';
+      el.result.hidden = false;
+      $('ghostAgainBtn').addEventListener('click', function(){ sfx('click'); startGhostMatch(ghost); });
+      $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
+      if(win) sfx('fever'); else if(!draw) sfx('lose');
+    }
+    function openGhostOverlay(){
+      var code = null;
+      try{ code = localStorage.getItem('dartsLastGhostCode'); }catch(e){}
+      if(el.ghostMyCode) el.ghostMyCode.value = code || '';
+      if(el.ghostStatus) el.ghostStatus.textContent = code ? '' : 'あなたのコードは、カウントアップを1ゲーム遊ぶと作られます。';
+      el.ghostOverlay.hidden = false;
+    }
+    $('ghostClose').addEventListener('click', function(){ sfx('click'); el.ghostOverlay.hidden = true; });
+    el.ghostOverlay.addEventListener('click', function(e){ if(e.target === this) this.hidden = true; });
+    $('ghostCopyBtn').addEventListener('click', function(){
+      sfx('click');
+      var code = el.ghostMyCode ? el.ghostMyCode.value : '';
+      if(!code){ if(el.ghostStatus) el.ghostStatus.textContent = 'まだコードがありません'; return; }
+      el.ghostMyCode.select();
+      var done = function(){ if(el.ghostStatus) el.ghostStatus.textContent = 'コピーしました。友だちに送ってね。'; };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(code).then(done, function(){ try{ document.execCommand('copy'); }catch(e){} done(); });
+      } else { try{ document.execCommand('copy'); }catch(e){} done(); }
+    });
+    $('ghostStartBtn').addEventListener('click', function(){
+      sfx('click');
+      var ghost = decodeGhostCode(el.ghostCodeInput ? el.ghostCodeInput.value : '');
+      if(!ghost){ if(el.ghostStatus) el.ghostStatus.textContent = 'コードが読み取れませんでした。もらったコード全文を貼り付け直してね。'; return; }
+      el.ghostOverlay.hidden = true;
+      startGhostMatch(ghost);
+    });
+
     /* ================= COUNT-UP ================= */
     function startCountup(){
       runId++;
       G = { mode:'countup', screen:'play', turn:'player', round:1, maxRound:8,
-            dartsThrown:0, total:0, roundDarts:[], bulls:0, hatTricks:0, ton80:0, phoenix:0, bed:0, highTon:0, lowTon:0, maxRoundScore:0 };
+            dartsThrown:0, total:0, roundDarts:[], bulls:0, hatTricks:0, ton80:0, phoenix:0, bed:0, highTon:0, lowTon:0, maxRoundScore:0,
+            ghost:null, ghostFlat:[], oppTotal:0 };
       el.title.hidden = true; el.result.hidden = true;
       el.modeName.textContent = 'カウントアップ';
       el.scoreLabel.textContent = 'SCORE';
       el.mapBtn.hidden = true; el.terrScore.style.display = 'none';
+      if(el.oppCardHud) el.oppCardHud.style.display = 'none';
+      if(el.netScore) el.netScore.style.display = 'none';
       el.howto.style.display = 'none';
       clearStuck(); setPips(0); el.marksRow.innerHTML = '';
       updateCountupHud();
@@ -4887,11 +5081,12 @@
     function updateCountupHud(){
       el.roundLabel.textContent = 'ROUND ' + G.round + ' / ' + G.maxRound;
       el.scoreVal.textContent = G.total;
-      if(G.net) updateNetScore();
+      if(G.net || G.ghost) updateNetScore();
     }
     function countupHit(res){
       G.dartsThrown++; setPips(G.dartsThrown);
       G.roundDarts.push(res);
+      if(!G.net && !G.ghost && G.ghostFlat) G.ghostFlat.push(dartToCode(res));
       G.total += res.points;
       if(res.kind === 'bull') G.bulls++;
       var sub = '';
@@ -4924,6 +5119,7 @@
         if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else personaShow(award.n, awardSub, 1); }
         setTimeout(function(){
           if(myRun !== runId) return;
+          if(G.ghost){ ghostRoundDone(); return; }
           if(G.net){ netLocalRoundDone(); return; }
           clearStuck();
           if(G.round >= G.maxRound){ showCountupResult(); return; }
@@ -4944,6 +5140,7 @@
     }
     function showCountupResult(){
       G.screen = 'result'; handDart.visible = false;
+      if(G.ghostFlat && G.ghostFlat.length === 24){ try{ localStorage.setItem('dartsLastGhostCode', encodeGhostCode()); }catch(e){} }
       recordMatch(null);
       addRankPoints(Math.floor(G.total / 20));
       missionScore('cu', G.total);
@@ -4964,9 +5161,11 @@
         '</div>' +
         resultCardsHtml() +
         '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
+        '<button class="ghostbtn" id="ghostCodeBtn">ゴーストコード</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
       el.result.hidden = false;
       $('againBtn').addEventListener('click', function(){ sfx('click'); startCountup(); });
+      $('ghostCodeBtn').addEventListener('click', function(){ sfx('click'); openGhostOverlay(); });
       $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
       if(G.ton80 > 0 || G.total >= 700) sfx('award');
     }
@@ -5891,6 +6090,7 @@
     $('startCountup').addEventListener('click', function(){ sfx('click'); startCountup(); });
     $('startCricket').addEventListener('click', function(){ sfx('click'); startCricket(); });
     $('startSurvival').addEventListener('click', function(){ sfx('click'); startSurvival(); });
+    $('startGhost').addEventListener('click', function(){ sfx('click'); openGhostOverlay(); });
     $('startKunitori').addEventListener('click', function(){ sfx('click'); startKunitori(); });
     /* ---- online lobby wiring ---- */
     (function(){
