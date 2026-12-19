@@ -718,19 +718,28 @@
       #cutin.tier1 .p-bg{ top:auto; bottom:-9%; height:47%; }
       #cutin.tier2 .p-bg{ top:30%; height:79%; }
       #cutin.tier3 .p-bg{ top:-14%; height:128%; transform:rotate(-7deg); background:linear-gradient(112deg, var(--theme) 0 58%, var(--theme-dark) 58.2% 100%); }
-      #cutin.show .p-bg{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
+      /* slide-in: panel, slash bars and character all enter from the
+         RIGHT edge on the same back-easing (overshoot) curve and leave
+         to the left — one through-slide for the whole cut-in. Entrance
+         starts at 0% of --cd (no hold, immediate reaction) and settles
+         inside the first fifth of the display duration; the hold and
+         exit beats (84% / 93%) are unchanged, so display time, skip and
+         the voice lifecycle are exactly as before. These keyframes are
+         used ONLY by #cutin children — nothing else shares them. */
+      #cutin.show .p-bg{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.34,1.45,.64,1) forwards; }
       @keyframes pBgIn{
         0%{ transform:rotate(-7deg) translateX(112%); }
-        9%{ transform:rotate(-7deg) translateX(0); }
-        13%{ transform:rotate(-7deg) translateX(1.6%); }
+        9%{ transform:rotate(-7deg) translateX(-1.4%); }
+        13%{ transform:rotate(-7deg) translateX(.8%); }
         17%,84%{ transform:rotate(-7deg) translateX(0); }
         93%,100%{ transform:rotate(-7deg) translateX(-118%); }
       }
       #cutin.tier1.show .p-bg{ animation-name:pBgIn1; }
       @keyframes pBgIn1{
         0%{ transform:rotate(-7deg) translateX(112%); }
-        14%{ transform:rotate(-7deg) translateX(0); }
-        20%,80%{ transform:rotate(-7deg) translateX(0); }
+        14%{ transform:rotate(-7deg) translateX(-1.4%); }
+        18%{ transform:rotate(-7deg) translateX(.8%); }
+        22%,80%{ transform:rotate(-7deg) translateX(0); }
         94%,100%{ transform:rotate(-7deg) translateX(-118%); }
       }
       /* white + black slash bars that lead the panel in */
@@ -740,8 +749,8 @@
       #cutin.tier1 .p-slashW{ bottom:39.5%; } #cutin.tier1 .p-slashK{ bottom:calc(39.5% + 15px); }
       #cutin.tier2 .p-slashW{ top:calc(30% - 20px); } #cutin.tier2 .p-slashK{ top:calc(30% - 34px); }
       #cutin.tier3 .p-slashW{ top:auto; bottom:38.5%; height:20px; } #cutin.tier3 .p-slashK{ top:auto; bottom:calc(38.5% + 23px); height:9px; }
-      #cutin.show .p-slashW{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; animation-delay:.03s; }
-      #cutin.show .p-slashK{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
+      #cutin.show .p-slashW{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.34,1.45,.64,1) forwards; animation-delay:.03s; }
+      #cutin.show .p-slashK{ animation:pBgIn var(--cd,2.4s) cubic-bezier(.34,1.45,.64,1) forwards; }
       /* halftone dots + concentration / speed lines */
       #cutin .p-halftone{
         position:absolute; inset:0; opacity:.5; mix-blend-mode:multiply;
@@ -796,12 +805,24 @@
       #cutin.tier1:not([data-img="on"]):not([data-cut="on"]):not([data-ded="on"]) .p-char{ width:min(46vw,200px); }
       #cutin.tier2:not([data-img="on"]):not([data-cut="on"]):not([data-ded="on"]) .p-char{ width:min(60vw,300px); }
       #cutin.tier3:not([data-img="on"]):not([data-cut="on"]):not([data-ded="on"]) .p-char{ width:min(66vw,330px); }
-      #cutin.show .p-char{ animation:pCharIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
+      /* character slide-in: the figure starts FULLY off the right edge
+         (112vw — beyond the screen for every art mode: dedicated wide
+         frames, transparent cutouts, framed illustrations and the SVG
+         busts alike, since .p-char wraps them all) and glides left into
+         its slot on a back-easing curve, overshooting a few px past the
+         slot (-10px, then +5px / -2px) before settling — the spring
+         stop. It moves from the very first frame (0%, no delay), is
+         fully settled by 20% of --cd (≈0.6–0.8s), and keeps the old
+         hold (to 84%) and leftward exit (93–100%), so nothing about
+         the display duration or skip timing changes. */
+      #cutin.show .p-char{ animation:pCharIn var(--cd,2.4s) cubic-bezier(.34,1.45,.64,1) forwards; }
       @keyframes pCharIn{
-        0%{ transform:translateX(56%) rotate(2deg) scale(1.03); opacity:0; }
-        9%{ transform:translateX(0) rotate(0deg) scale(1.01); opacity:1; }
-        13%{ transform:translateX(.6%) scale(1.0); }
-        17%,84%{ transform:translateX(0) scale(1.0); opacity:1; }
+        0%{ transform:translateX(112vw) rotate(1.6deg) scale(1.02); opacity:0; }
+        2%{ opacity:1; }
+        11%{ transform:translateX(-10px) rotate(-.3deg) scale(1.005); opacity:1; }
+        14.5%{ transform:translateX(5px) rotate(.12deg) scale(1.0); }
+        17.5%{ transform:translateX(-2px) scale(1.0); }
+        20%,84%{ transform:translateX(0) rotate(0deg) scale(1.0); opacity:1; }
         93%,100%{ transform:translateX(-30%) scale(1.02); opacity:0; }
       }
       #cutin .p-char .charSvg{ width:100%; }
@@ -960,18 +981,22 @@
         white-space:normal; overflow-wrap:anywhere; word-break:break-word;
       }
       #cutin .p-sub:empty{ display:none; }
-      #cutin.show .p-kicker{ animation:pKick var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
+      #cutin.show .p-kicker{ animation:pKick var(--cd,2.4s) cubic-bezier(.34,1.35,.64,1) forwards; }
       #cutin.show .p-title{ animation:pTitle var(--cd,2.4s) cubic-bezier(.2,1.6,.3,1) forwards; }
-      #cutin.show .p-sub{ animation:pSubIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; animation-delay:.05s; }
+      #cutin.show .p-sub{ animation:pSubIn var(--cd,2.4s) cubic-bezier(.34,1.35,.64,1) forwards; animation-delay:.05s; }
+      /* stack lettering now rides the same right-to-left slide as the
+         character and panel (it used to enter from the left, against
+         the slide): in from the right with a small overshoot past the
+         slot, out to the left as before */
       @keyframes pKick{
-        0%,6%{ transform:translateX(-46px) skewX(-14deg); opacity:0; }
-        12%{ transform:translateX(0) skewX(-14deg); opacity:1; }
-        84%{ transform:translateX(0) skewX(-14deg); opacity:1; } 93%,100%{ transform:translateX(-30px) skewX(-14deg); opacity:0; }
+        0%,6%{ transform:translateX(54px) skewX(-14deg); opacity:0; }
+        12%{ transform:translateX(-5px) skewX(-14deg); opacity:1; }
+        15%,84%{ transform:translateX(0) skewX(-14deg); opacity:1; } 93%,100%{ transform:translateX(-30px) skewX(-14deg); opacity:0; }
       }
       @keyframes pSubIn{
-        0%,6%{ transform:translateX(-46px) skewX(-8deg); opacity:0; }
-        12%{ transform:translateX(0) skewX(-8deg); opacity:1; }
-        84%{ transform:translateX(0) skewX(-8deg); opacity:1; } 93%,100%{ transform:translateX(-30px) skewX(-8deg); opacity:0; }
+        0%,6%{ transform:translateX(54px) skewX(-8deg); opacity:0; }
+        12%{ transform:translateX(-5px) skewX(-8deg); opacity:1; }
+        15%,84%{ transform:translateX(0) skewX(-8deg); opacity:1; } 93%,100%{ transform:translateX(-30px) skewX(-8deg); opacity:0; }
       }
       @keyframes pTitle{
         0%,5%{ transform:scale(.4) rotate(-5deg); opacity:0; }
@@ -1002,11 +1027,11 @@
         transform:skewX(-12deg) rotate(-2deg); box-shadow:4px 4px 0 var(--theme-dark);
         max-width:100%; overflow-wrap:anywhere;
       }
-      #cutin.show .cname{ animation:pNameIn var(--cd,2.4s) cubic-bezier(.16,1,.3,1) forwards; }
+      #cutin.show .cname{ animation:pNameIn var(--cd,2.4s) cubic-bezier(.34,1.35,.64,1) forwards; }
       @keyframes pNameIn{
-        0%,6%{ transform:translateX(-40px) skewX(-12deg) rotate(-2deg); opacity:0; }
-        12%{ transform:translateX(0) skewX(-12deg) rotate(-2deg); opacity:1; }
-        84%{ transform:translateX(0) skewX(-12deg) rotate(-2deg); opacity:1; } 93%,100%{ transform:translateX(-26px) skewX(-12deg) rotate(-2deg); opacity:0; }
+        0%,6%{ transform:translateX(48px) skewX(-12deg) rotate(-2deg); opacity:0; }
+        12%{ transform:translateX(-4px) skewX(-12deg) rotate(-2deg); opacity:1; }
+        15%,84%{ transform:translateX(0) skewX(-12deg) rotate(-2deg); opacity:1; } 93%,100%{ transform:translateX(-26px) skewX(-12deg) rotate(-2deg); opacity:0; }
       }
       #cutin.nochar .cname{ display:none; }
       #cutin .cskip{ align-self:flex-end; font-size:10px; font-weight:700; color:rgba(255,255,255,.9); text-shadow:0 1px 6px rgba(0,0,0,.9); }
@@ -1056,7 +1081,7 @@
       @media (prefers-reduced-motion: reduce){
         #hitDisplay.show, #awardBanner.show, #turnBanner.show{ animation-duration:.01s; }
         #fever.show, #fever .frays, body.feverShake #app{ animation:none; }
-        #cutin.show .p-bg, #cutin.show .p-char, #cutin.show .p-title, #cutin.show .p-kicker, #cutin.show .p-sub, #cutin.show .cbubble, #cutin.show .p-lines, #cutin.show::before{ animation:none; }
+        #cutin.show .p-bg, #cutin.show .p-char, #cutin.show .p-title, #cutin.show .p-kicker, #cutin.show .p-sub, #cutin.show .cbubble, #cutin.show .p-lines, #cutin.show .p-slashW, #cutin.show .p-slashK, #cutin.show .cname, #cutin.show::before{ animation:none; }
         #cutin .hearts path{ animation:none; }
         #swipeGuide .sg-arrow svg{ animation:none; }
         .ld-star, .lp-flameIcon{ animation:none; }
