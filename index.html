@@ -3270,29 +3270,29 @@
     /* ---- award -> cut-in cast, held PER RULE TYPE ----
        Phoenix keeps the Mio / Rei / Saki list above. Dartslive has its
        OWN dedicated cast — Yuna (ユナ, the big plays) and Noa (ノア,
-       the quiet ones) — in the independent list below. Four of their
-       entries now carry a real voice file and play exactly like the
-       phoenix cast (single shared Audio element, voice/<file>.mp3):
-       Yuna — THREE IN THE BLACK / HIGH TON, Noa — LOW TON / HAT TRICK.
-       Every other dartslive entry stays file:null + noVoice:true, so
-       playVoice() / speakEntry() stay completely silent for them (no
-       mp3 attempt, no SpeechSynthesis fallback) and only the award
-       fanfare / SE plays, while the subtitle line still shows.
+       the quiet ones) — in the independent list below. Every entry now
+       carries a real voice file and plays exactly like the phoenix
+       cast (single shared Audio element, voice/<file>.mp3): Yuna —
+       THREE IN THE BLACK / HIGH TON / TON 80 / THREE IN A BED /
+       WHITE HORSE / HIGH OUT, Noa — LOW TON / HAT TRICK / ONE BULL /
+       COUNT / capture (Noa's 制圧 and 奪取 share capture_noa.mp3, just
+       as Rei's two entries share capture_rei.mp3). No dartslive entry
+       stays file:null + noVoice:true any more.
        findCutinEntry() and the gallery both read through CUTIN_CAST,
        so the two rule types never share entries. */
     var DL_CUTIN_LINES = [
       { match:'THREE IN THE BLACK', char:'yuna', variant:'phoenix', name:'ユナ', file:'three_in_the_black_yuna.mp3', line:'スリーインザブラック！ インナーブル3本、すっごいすっごい！' },
       { match:'HIGH TON', char:'yuna', variant:'hight', name:'ユナ', file:'high_ton_yuna.mp3', line:'ハイトン！ 大きいの来たね、かっこいい！' },
-      { match:'TON 80', char:'yuna', variant:'ton80', name:'ユナ', file:null, noVoice:true, line:'トンエイティー！ 180点、最高のやつだ！' },
-      { match:'THREE IN A BED', char:'yuna', variant:'bed', name:'ユナ', file:null, noVoice:true, line:'スリーインアベッド！ 同じ所に3本、ぴったり揃った！' },
-      { match:'WHITE HORSE', char:'yuna', variant:'whitehorse', name:'ユナ', file:null, noVoice:true, line:'ホワイトホース！ トリプル3本、気持ちいい！' },
-      { match:'HIGH OUT', char:'yuna', variant:'hight', name:'ユナ', file:null, noVoice:true, line:'ハイアウト！ 大きい残りを決めきった、すごい！' },
+      { match:'TON 80', char:'yuna', variant:'ton80', name:'ユナ', file:'ton80_yuna.mp3', line:'トンエイティー！ 180点、最高のやつだ！' },
+      { match:'THREE IN A BED', char:'yuna', variant:'bed', name:'ユナ', file:'three_in_a_bed_yuna.mp3', line:'スリーインアベッド！ 同じ所に3本、ぴったり揃った！' },
+      { match:'WHITE HORSE', char:'yuna', variant:'whitehorse', name:'ユナ', file:'white_horse_yuna.mp3', line:'ホワイトホース！ トリプル3本、気持ちいい！' },
+      { match:'HIGH OUT', char:'yuna', variant:'hight', name:'ユナ', file:'high_out_yuna.mp3', line:'ハイアウト！ 大きい残りを決めきった、すごい！' },
       { match:'LOW TON', char:'noa', variant:'ton80', name:'ノア', file:'low_ton_noa.mp3', line:'ロートン…いい流れ。ふふ、やったね' },
       { match:'HAT TRICK', char:'noa', variant:'capture', name:'ノア', file:'hat_trick_noa.mp3', line:'ハットトリック…ブル3本。静かに、完璧' },
-      { match:'ONE BULL', char:'noa', variant:'ton80', name:'ノア', file:null, noVoice:true, line:'ワンブル…ぽとっと、いい所' },
-      { match:' COUNT', char:'noa', variant:'bed', name:'ノア', file:null, noVoice:true, line:'カウント…マークいっぱい。こつこつ、えらいね' },
-      { match:'制圧', char:'noa', variant:'capture', name:'ノア', file:null, noVoice:true, line:'制圧…ここ、もらったね' },
-      { match:'奪取', char:'noa', variant:'capture', name:'ノア', file:null, noVoice:true, line:'制圧…ここ、もらったね' }
+      { match:'ONE BULL', char:'noa', variant:'ton80', name:'ノア', file:'one_bull_noa.mp3', line:'ワンブル…ぽとっと、いい所' },
+      { match:' COUNT', char:'noa', variant:'bed', name:'ノア', file:'count_noa.mp3', line:'カウント…マークいっぱい。こつこつ、えらいね' },
+      { match:'制圧', char:'noa', variant:'capture', name:'ノア', file:'capture_noa.mp3', line:'制圧…ここ、もらったね' },
+      { match:'奪取', char:'noa', variant:'capture', name:'ノア', file:'capture_noa.mp3', line:'制圧…ここ、もらったね' }
     ];
     var CUTIN_CAST = { phoenix: CUTIN_LINES, dartslive: DL_CUTIN_LINES };
     function cutinLinesForRule(){ return CUTIN_CAST[awardRule] || CUTIN_LINES; }
@@ -3327,11 +3327,11 @@
     }
     function stopSpeech(){ try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){} }
     function speakEntry(entry){
-      /* noVoice entries (the still-voiceless Yuna / Noa awards) never
-         speak: no SpeechSynthesis fallback either — fanfare / SE only.
-         Voiced entries reach here only as the single fallback when
+      /* Voiced entries reach here only as the single fallback when
          their mp3 fails, guarded in playVoice() so the two never
-         sound together. */
+         sound together. (No noVoice entries remain — every Yuna / Noa
+         award now carries a real voice file — but the noVoice guard
+         above stays in place for safety.) */
       if(!entry || voiceMuted || entry.noVoice) return;
       try{
         if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
@@ -3350,12 +3350,12 @@
       try{ if(voiceAudio){ voiceAudio.pause(); voiceAudio.currentTime = 0; } }catch(e){}
     }
     function playVoice(entry){
-      /* noVoice entries (the still-voiceless Yuna / Noa awards) stay
-         silent: no mp3 load attempt and no SpeechSynthesis fallback —
-         the subtitle still shows. Voiced entries (incl. Yuna / Noa's
-         four) play through the one shared Audio element below; the
+      /* Voiced entries (incl. every Yuna / Noa award — all of them
+         now carry a real voice file, so no noVoice entries remain)
+         play through the one shared Audio element below; the
          fellBack guard + stopSpeech() keep the SpeechSynthesis
-         fallback from ever doubling the file. */
+         fallback from ever doubling the file. The noVoice guard above
+         stays in place for safety. */
       if(!entry || voiceMuted || entry.noVoice) return;
       if(entry.file){
         try{
@@ -3438,14 +3438,23 @@
     var charCutState = {};   // char -> 'ok' | 'fail' (absent: not settled yet)
     var charCutUrl = {};     // char -> the URL that actually loaded
     var charCutWaiters = {}; // char -> [callbacks] while a load is in flight
+    /* Cache-busting version query for Yuna / Noa (ver.D) cut-in art
+       ONLY — appended to both the dedicated-frame URLs (loadCharDed)
+       and the bustcut fallback URLs (loadCharCut) below, so the fetch
+       probe and the <img> src always share the exact same string.
+       Mio / Rei / Saki URLs are never versioned. */
+    var DL_IMG_V = '?v=dl4';
     function loadCharCut(char){
       if(charCutState[char] || charCutWaiters[char]) return;
       charCutWaiters[char] = [];
-      /* Yuna / Noa's transparent standing art ships as <char>_alpha.webp
-         (full-body cutout); Mio / Rei / Saki use <char>_cut.webp. Both
-         feed the same data-cut cut-in layer. */
+      /* Yuna / Noa fall back ONLY to their bust-up cutouts
+         (<char>_bustcut.webp). Their full-body standing art
+         (<char>_alpha.webp) is intentionally NOT in this chain, so a
+         fallback can never surface the full-body figure; if both
+         bustcut URLs fail, the cut-in simply keeps the SVG bust.
+         Mio / Rei / Saki use <char>_cut.webp, as before. */
       var urls = (char === 'yuna' || char === 'noa')
-        ? ['chars/' + char + '_bustcut.webp', 'assets/chars/' + char + '_bustcut.webp', 'chars/' + char + '_alpha.webp', 'assets/chars/' + char + '_alpha.webp']
+        ? ['chars/' + char + '_bustcut.webp' + DL_IMG_V, 'assets/chars/' + char + '_bustcut.webp' + DL_IMG_V]
         : ['chars/' + char + '_cut.webp', 'assets/chars/' + char + '_cut.webp'];
       var i = 0;
       var settle = function(ok, url){
@@ -3484,7 +3493,11 @@
       var key = char + '_' + variant;
       if(charDedState[key] || charDedWaiters[key]) return;
       charDedWaiters[key] = [];
-      var urls = ['chars/' + char + '_' + variant + '_cut.webp', 'assets/chars/' + char + '_' + variant + '_cut.webp'];
+      /* Yuna / Noa (ver.D) frames carry the DL_IMG_V version query;
+         Mio / Rei / Saki URLs stay exactly as they were. */
+      var urls = (char === 'yuna' || char === 'noa')
+        ? ['chars/' + char + '_' + variant + '_cut.webp' + DL_IMG_V, 'assets/chars/' + char + '_' + variant + '_cut.webp' + DL_IMG_V]
+        : ['chars/' + char + '_' + variant + '_cut.webp', 'assets/chars/' + char + '_' + variant + '_cut.webp'];
       var i = 0;
       var settle = function(ok, url){
         charDedState[key] = ok ? 'ok' : 'fail';
@@ -3579,6 +3592,12 @@
       c.removeAttribute('data-img');
       c.removeAttribute('data-cut');
       c.removeAttribute('data-ded');
+      /* clear the inline placement fitDlChar() may have set for
+         Yuna / Noa, so the next cut-in starts from the pure CSS rules */
+      var _pc = c.querySelector('.p-char');
+      if(_pc){ _pc.style.top = ''; _pc.style.bottom = ''; _pc.style.width = ''; }
+      var _ci = document.getElementById('cutinCutImg');
+      if(_ci) _ci.style.height = '';
       if(cutinTimer){ clearTimeout(cutinTimer); cutinTimer = 0; }
       cutinEntry = null; cutinHideAt = 0;
       personaTimers.forEach(function(t){ clearTimeout(t); }); personaTimers = [];
@@ -3645,9 +3664,70 @@
       }
       t.style.whiteSpace = (w <= avail + 1) ? 'nowrap' : 'normal';
     }
+    /* ---- Yuna / Noa (ver.D) ONLY: anchor the cut-in figure to the
+       subtitle bar's REAL position instead of the fixed-px CSS tops.
+       The figure's bottom edge is placed ~6px (on screen) above the
+       top of .p-stack (whose first row is the speech bubble), measured
+       live via .p-stack's offsetTop in #cutin layout coordinates, so
+       the bubble can never ride over the figure's face / chest when
+       the viewport height changes. On tier 2/3, body.personaZoom
+       scales #app by 1.055 about the screen centre, so the targets
+       are set in post-zoom (visual) terms first — a ~10px visual
+       margin at the very top, the ~6px visual gap above the stack —
+       and converted back to layout coordinates before the inline
+       styles are written. If the figure would not fit between the
+       top margin and the stack, it is shrunk to fit: the dedicated
+       frame by width (aspect 1000x684, height = width x 0.684), the
+       bustcut fallback by image height (capped at the same
+       min(45vh, 380px) the CSS uses). At 390x844 this reproduces the
+       previously approved framing. No-op for every other character
+       and whenever no Yuna / Noa art is on stage. ---- */
+    function fitDlChar(){
+      var c = document.getElementById('cutin'); if(!c) return;
+      var ch = c.getAttribute('data-char');
+      if(ch !== 'yuna' && ch !== 'noa') return;
+      var isDed = c.getAttribute('data-ded') === 'on';
+      var isCut = !isDed && c.getAttribute('data-cut') === 'on';
+      if(!isDed && !isCut) return;
+      if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+      var stack = c.querySelector('.p-stack');
+      var pchar = c.querySelector('.p-char');
+      if(!stack || !pchar) return;
+      var stackTop = stack.offsetTop; /* layout coord inside #cutin = subtitle bar top */
+      if(!stackTop) return;
+      var H = c.clientHeight || window.innerHeight;
+      var s = document.body.classList.contains('personaZoom') ? 1.055 : 1;
+      var cy = H / 2; /* #app scales about the screen centre */
+      /* visual bottom target = stack top (visual) - 6px; the centre
+         terms cancel, leaving the layout-space bottom below */
+      var bottomLayout = stackTop - 6 / s;
+      /* visual top limit = 10px from the screen top, in layout coords */
+      var topMinLayout = (10 - cy * (1 - s)) / s;
+      var avail = bottomLayout - topMinLayout;
+      if(avail <= 0) return;
+      if(isDed){
+        pchar.style.width = ''; /* measure the CSS width before any shrink */
+        var w0 = pchar.offsetWidth;
+        if(!w0) return;
+        var h = w0 * 0.684;
+        if(h > avail){
+          h = avail;
+          pchar.style.width = (h / 0.684) + 'px';
+        }
+        pchar.style.bottom = 'auto';
+        pchar.style.top = (bottomLayout - h) + 'px';
+      } else {
+        var cap = Math.min(window.innerHeight * 0.45, 380);
+        var hh = Math.min(cap, avail);
+        var cutImg = document.getElementById('cutinCutImg');
+        if(cutImg) cutImg.style.height = hh + 'px';
+        pchar.style.bottom = 'auto';
+        pchar.style.top = (bottomLayout - hh) + 'px';
+      }
+    }
     window.addEventListener('resize', function(){
       var c = document.getElementById('cutin');
-      if(c && (c.classList.contains('show') || c.classList.contains('static'))) fitCutinTitle();
+      if(c && (c.classList.contains('show') || c.classList.contains('static'))){ fitCutinTitle(); fitDlChar(); }
     });
     function personaShow(title, sub, tier, entry){
       tier = tier || personaTierFor(title);
@@ -3728,6 +3808,7 @@
               var dedEl = document.getElementById('cutinDedImg');
               if(dedEl){ dedEl.src = charDedUrl[shownChar + '_' + noaVariant]; dedEl.alt = shownEntry.name; }
               c.setAttribute('data-ded', 'on');
+              fitDlChar();
               return;
             }
             whenCharCut(shownChar, function(cutOk){
@@ -3737,6 +3818,7 @@
               var cutEl = document.getElementById('cutinCutImg');
               if(cutEl){ cutEl.src = charCutUrl[shownChar]; cutEl.alt = shownEntry.name; }
               c.setAttribute('data-cut', 'on');
+              fitDlChar();
             });
           });
         } else if(shownChar === 'yuna'){
@@ -3755,6 +3837,7 @@
               var dedEl = document.getElementById('cutinDedImg');
               if(dedEl){ dedEl.src = charDedUrl[shownChar + '_' + yunaVariant]; dedEl.alt = shownEntry.name; }
               c.setAttribute('data-ded', 'on');
+              fitDlChar();
               return;
             }
             whenCharCut(shownChar, function(cutOk){
@@ -3764,6 +3847,7 @@
               var cutEl = document.getElementById('cutinCutImg');
               if(cutEl){ cutEl.src = charCutUrl[shownChar]; cutEl.alt = shownEntry.name; }
               c.setAttribute('data-cut', 'on');
+              fitDlChar();
             });
           });
         } else
@@ -5320,11 +5404,10 @@
         var seen = {};
         cutinLinesForRule().forEach(function(entry){
           /* de-dupe only on a real voice file (phoenix 制圧/奪取 share
-             capture_rei.mp3 and show once). Voiceless entries (the
-             still-voiceless Yuna / Noa awards, file:null) must NOT
-             collapse into one button — every dartslive entry gets its
-             own gallery button. The four voiced Yuna / Noa files are
-             each unique, so they de-dupe to themselves and stay. */
+             capture_rei.mp3 and show once; Noa's 制圧/奪取 likewise
+             share capture_noa.mp3 and show once). Every other voice
+             file is unique, so each remaining entry de-dupes to itself
+             and gets its own gallery button. */
           if(entry.file){ if(seen[entry.file]) return; seen[entry.file] = 1; }
           var title = GAL_TITLES[entry.match] || entry.match;
           if(entry.match === 'インナーブル×3' && awardRule === 'dartslive') title = 'THREE IN THE BLACK';
