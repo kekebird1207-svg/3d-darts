@@ -935,8 +935,8 @@
       #cutin.tier1[data-ded="on"][data-char="mio"] .p-char{ width:min(126vw,491px); max-width:140vh; }
       #cutin.tier1[data-ded="on"][data-char="rei"] .p-char{ width:min(128vw,498px); max-width:140vh; }
       #cutin.tier1[data-ded="on"][data-char="saki"] .p-char{ width:min(124vw,484px); max-width:140vh; }
-      #cutin.tier1[data-ded="on"][data-char="yuna"] .p-char{ bottom:calc(38% - 62px); }
-      #cutin.tier1[data-ded="on"][data-char="noa"] .p-char{ bottom:calc(38% - 62px); }
+      #cutin.tier1[data-ded="on"][data-char="yuna"] .p-char{ width:min(146vw,580px); max-width:140vh; bottom:calc(38% - 62px); }
+      #cutin.tier1[data-ded="on"][data-char="noa"] .p-char{ width:min(146vw,580px); max-width:140vh; bottom:calc(38% - 62px); }
       #cutin.tier2[data-ded="on"] .p-char{ width:min(146vw,580px); max-width:140vh; right:14px; top:calc(env(safe-area-inset-top,0px) + 36px); }
       #cutin.tier2[data-ded="on"][data-char="mio"] .p-char{ width:min(148vw,576px); max-width:140vh; }
       #cutin.tier2[data-ded="on"][data-char="rei"] .p-char{ width:min(150vw,583px); max-width:140vh; top:calc(env(safe-area-inset-top,0px) + 70px); }
@@ -947,8 +947,16 @@
       #cutin.tier3[data-ded="on"][data-char="mio"] .p-char{ width:min(124vw,483px); max-width:140vh; right:25px; top:calc(env(safe-area-inset-top,0px) + 94px); }
       #cutin.tier3[data-ded="on"][data-char="saki"] .p-char{ width:min(122vw,475px); max-width:140vh; right:25px; top:calc(env(safe-area-inset-top,0px) + 94px); }
       #cutin.tier3[data-ded="on"][data-char="rei"] .p-char{ width:min(146vw,569px); max-width:140vh; right:-23px; top:calc(env(safe-area-inset-top,0px) + 88px); }
-      #cutin.tier3[data-ded="on"][data-char="yuna"] .p-char{ width:min(143vw,560px); max-width:140vh; right:25px; top:calc(env(safe-area-inset-top,0px) + 177px); }
-      #cutin.tier3[data-ded="on"][data-char="noa"] .p-char{ width:min(143vw,560px); max-width:140vh; right:25px; top:calc(env(safe-area-inset-top,0px) + 177px); }
+      #cutin.tier3[data-ded="on"][data-char="yuna"] .p-char{ width:min(146vw,580px); max-width:140vh; right:14px; top:calc(env(safe-area-inset-top,0px) + 173px); }
+      #cutin.tier3[data-ded="on"][data-char="noa"] .p-char{ width:min(146vw,580px); max-width:140vh; right:14px; top:calc(env(safe-area-inset-top,0px) + 173px); }
+      /* Yuna / Noa fallback (data-cut): bust-up cutout framed exactly like
+         the dedicated frames above — same anchor, same rendered height */
+      #cutin.tier1[data-cut="on"][data-char="yuna"] .p-char, #cutin.tier1[data-cut="on"][data-char="noa"] .p-char{ bottom:calc(38% - 62px); }
+      #cutin.tier1[data-cut="on"][data-char="yuna"] .charCut, #cutin.tier1[data-cut="on"][data-char="noa"] .charCut{ height:min(45vh,380px); }
+      #cutin.tier2[data-cut="on"][data-char="yuna"] .p-char, #cutin.tier2[data-cut="on"][data-char="noa"] .p-char{ top:calc(env(safe-area-inset-top,0px) + 173px); }
+      #cutin.tier2[data-cut="on"][data-char="yuna"] .charCut, #cutin.tier2[data-cut="on"][data-char="noa"] .charCut{ height:min(45vh,380px); }
+      #cutin.tier3[data-cut="on"][data-char="yuna"] .p-char, #cutin.tier3[data-cut="on"][data-char="noa"] .p-char{ top:calc(env(safe-area-inset-top,0px) + 173px); }
+      #cutin.tier3[data-cut="on"][data-char="yuna"] .charCut, #cutin.tier3[data-cut="on"][data-char="noa"] .charCut{ height:min(45vh,380px); }
       /* --- bottom info stack: EVERY text element of the cut-in lives in
          this one column, pinned inside safe margins at the bottom of the
          screen — speech bubble, name plate, AWARD kicker, big title and
@@ -3437,7 +3445,7 @@
          (full-body cutout); Mio / Rei / Saki use <char>_cut.webp. Both
          feed the same data-cut cut-in layer. */
       var urls = (char === 'yuna' || char === 'noa')
-        ? ['chars/' + char + '_alpha.webp', 'assets/chars/' + char + '_alpha.webp']
+        ? ['chars/' + char + '_bustcut.webp', 'assets/chars/' + char + '_bustcut.webp', 'chars/' + char + '_alpha.webp', 'assets/chars/' + char + '_alpha.webp']
         : ['chars/' + char + '_cut.webp', 'assets/chars/' + char + '_cut.webp'];
       var i = 0;
       var settle = function(ok, url){
@@ -5333,7 +5341,7 @@
             else if(entry.match === 'HIGH TON') sub = '1ラウンド ' + (awardRule === 'dartslive' ? '151点' : '152点');
             else if(entry.match === 'LOW TON') sub = '1ラウンド ' + (awardRule === 'dartslive' ? '100点' : '101点');
             else if(entry.match === 'THREE IN A BED') sub = (awardRule === 'dartslive') ? '同じ数字の同じエリアに3本（ダブル3本／トリプル3本）' : GAL_SUBS[entry.match];
-            personaShow(title, sub, 0, entry);
+            personaShow(title, sub, personaTierFor(title), entry);
           });
           grid.appendChild(b);
         });
