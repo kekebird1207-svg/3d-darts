@@ -628,6 +628,11 @@
 
       /* ---------- My Card (player card) ---------- */
       #mycardOverlay{ z-index:12; }
+      .rankbar{ height:8px; border-radius:99px; background:rgba(127,137,165,.28); overflow:hidden; margin-top:6px; }
+      .rankbar > div{ height:100%; border-radius:99px; background:linear-gradient(90deg,#e8b33c,#f2762e); }
+      .mrow{ display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--panel-line); font-size:13.5px; font-weight:700; }
+      .mrow .mprog{ margin-left:auto; font-variant-numeric:tabular-nums; color:var(--ink-dim); white-space:nowrap; }
+      .mrow .mdone{ margin-left:auto; color:#35c26e; font-weight:900; white-space:nowrap; }
       .playcard{ border-radius:14px; padding:12px 14px; color:#fff; border:1.5px solid rgba(255,255,255,.28); box-shadow:0 8px 22px rgba(0,0,0,.35); background:linear-gradient(135deg,#2a3242,#141a26); }
       .playcard.frame-phoenix{ background:linear-gradient(135deg,#5c0f14,#a31f18 48%,#171114); border-color:#ff8a7a; }
       .playcard.frame-dartslive{ background:linear-gradient(135deg,#0d2f66,#1450b4 55%,#7fb2e8); border-color:#a8ccff; }
@@ -1585,6 +1590,8 @@
           <h2 class="sheetTitle">マイカード</h2>
           <p class="lead" style="margin-bottom:12px">名前・アイコン・カードの枠を選べます。プロフィールと戦績はこの端末の中だけに保存され、通信対戦では接続時に相手へ送られます。</p>
           <div id="mycardPreview"></div>
+          <div id="rankSection"></div>
+          <div id="missionSection"></div>
           <div class="prow" style="margin-top:14px"><span class="plabel">名前</span>
             <input id="mycardName" maxlength="12" placeholder="ゲスト" autocomplete="off" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--panel-line);background:var(--btn);color:var(--btn-ink);font-size:15px;font-weight:700">
           </div>
@@ -1614,7 +1621,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.2';
+    var BUILD_ID = '20261220.3';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -3117,12 +3124,15 @@
     function recordAwards(awards){
       if(!awards || !awards.length) return;
       var changed = false;
+      var counted = 0;
       awards.forEach(function(a){
         if(!a || !a.key) return;
         var k = a.key.indexOf('mark') === 0 ? 'mark' : a.key;
-        if(AWARD_KEYS.indexOf(k) >= 0){ myStats.awards[k]++; changed = true; }
+        if(AWARD_KEYS.indexOf(k) >= 0){ myStats.awards[k]++; changed = true; counted++; }
       });
       if(changed) saveMyStats();
+      if(counted > 0) addRankPoints(5 * counted);
+      missionAwards(awards);
     }
     function recordMatch(result){
       if(typeof G !== 'undefined' && G){ if(G._cardRecorded) return; G._cardRecorded = true; }
@@ -3131,6 +3141,8 @@
       else if(result === 'loss') myStats.losses++;
       else if(result === 'draw') myStats.draws++;
       saveMyStats();
+      addRankPoints(result === 'win' ? 30 : result === 'draw' ? 10 : 5);
+      missionMatch(result);
     }
     function escHtml(v){
       return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){
@@ -3174,6 +3186,7 @@
       document.querySelectorAll('.iconchip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-icon') === myCard.icon); });
       document.querySelectorAll('.framechip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-frame') === myCard.frame); });
       var own = $('netMyCard'); if(own) own.innerHTML = playcardHtml(myCard, myStats, true);
+      renderRankMissions();
     }
     function refreshOppCardUI(){
       var oc = (typeof NET !== 'undefined' && NET.oppCard) ? NET.oppCard : null;
@@ -3182,6 +3195,136 @@
       var hud = $('oppCardHud'); if(hud) hud.innerHTML = html;
       var z = document.querySelector('#z1OppCard .z1name');
       if(z) z.textContent = oc ? oc.name : '相手';
+    }
+
+    /* ================= Rank & Missions ================= */
+    var RANKS = [ {name:'ビギナー', at:0}, {name:'ブロンズ', at:100}, {name:'シルバー', at:300}, {name:'ゴールド', at:600}, {name:'プラチナ', at:1000}, {name:'ダイヤモンド', at:1500}, {name:'マスター', at:2200} ];
+    var rankPoints = 0;
+    try{
+      var _rk = JSON.parse(localStorage.getItem('dartsRank') || 'null');
+      if(_rk && typeof _rk.points === 'number' && isFinite(_rk.points) && _rk.points > 0) rankPoints = Math.floor(_rk.points);
+    }catch(e){}
+    function saveRank(){ try{ localStorage.setItem('dartsRank', JSON.stringify({ points: rankPoints })); }catch(e){} }
+    function rankInfo(){
+      var cur = RANKS[0], next = null;
+      for(var i = 0; i < RANKS.length; i++){
+        if(rankPoints >= RANKS[i].at) cur = RANKS[i];
+        else { next = RANKS[i]; break; }
+      }
+      var remain = next ? (next.at - rankPoints) : 0;
+      var prog = 1;
+      if(next){
+        var span = next.at - cur.at;
+        prog = span > 0 ? (rankPoints - cur.at) / span : 0;
+        if(prog < 0) prog = 0; if(prog > 1) prog = 1;
+      }
+      return { current: cur, next: next, remain: remain, progress: prog };
+    }
+    function addRankPoints(n){ if(n > 0){ rankPoints += n; saveRank(); } }
+    var MISSION_POOL = [
+      { id:'bull3',   kind:'bull',   target:3, text:'ブルを3本当てる' },
+      { id:'triple3', kind:'triple', target:3, text:'トリプルを3本当てる' },
+      { id:'award2',  kind:'award',  target:2, text:'アワードを2回出す' },
+      { id:'play3',   kind:'play',   target:3, text:'ゲームを3回遊ぶ' },
+      { id:'win1',    kind:'win',    target:1, text:'対戦か国取りで1勝する' },
+      { id:'cu400',   kind:'cu',     target:1, text:'カウントアップで400点以上出す' },
+      { id:'sv300',   kind:'sv',     target:1, text:'サバイバルで300点以上出す' },
+      { id:'round100',kind:'round100',target:1, text:'1ラウンド100点以上を出す' }
+    ];
+    function missionDateStr(){
+      var d = new Date();
+      var m = '' + (d.getMonth() + 1); if(m.length < 2) m = '0' + m;
+      var day = '' + d.getDate(); if(day.length < 2) day = '0' + day;
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+    function pickDailyMissions(dateStr){
+      var seed = 0;
+      for(var i = 0; i < dateStr.length; i++) seed = ((seed * 31) + dateStr.charCodeAt(i)) >>> 0;
+      function rnd(){
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      var arr = MISSION_POOL.slice();
+      for(var j = arr.length - 1; j > 0; j--){
+        var k = Math.floor(rnd() * (j + 1));
+        var tmp = arr[j]; arr[j] = arr[k]; arr[k] = tmp;
+      }
+      return arr.slice(0, 3);
+    }
+    function saveMissions(data){ try{ localStorage.setItem('dartsMissions', JSON.stringify(data)); }catch(e){} }
+    function ensureMissions(){
+      var today = missionDateStr();
+      var data = null;
+      try{ data = JSON.parse(localStorage.getItem('dartsMissions') || 'null'); }catch(e){ data = null; }
+      var valid = data && data.date === today && Array.isArray(data.list) && data.list.length === 3 && data.list.every(function(it){
+        return it && typeof it.id === 'string' && typeof it.prog === 'number' && typeof it.done === 'boolean' && MISSION_POOL.some(function(p){ return p.id === it.id; });
+      });
+      if(!valid){
+        var picked = pickDailyMissions(today);
+        data = { date: today, list: picked.map(function(p){ return { id: p.id, prog: 0, done: false }; }) };
+        saveMissions(data);
+      }
+      return data;
+    }
+    function bumpMission(kind, n){
+      if(!n || n <= 0) return;
+      var data = ensureMissions();
+      var changed = false;
+      for(var i = 0; i < data.list.length; i++){
+        var it = data.list[i];
+        if(it.done) continue;
+        var def = null;
+        for(var j = 0; j < MISSION_POOL.length; j++) if(MISSION_POOL[j].id === it.id) def = MISSION_POOL[j];
+        if(!def || def.kind !== kind) continue;
+        var before = it.prog;
+        it.prog = Math.min(def.target, it.prog + n);
+        if(it.prog !== before) changed = true;
+        if(it.prog >= def.target && !it.done){ it.done = true; changed = true; addRankPoints(20); }
+        break;
+      }
+      if(changed) saveMissions(data);
+    }
+    function missionDart(res){
+      if(!res) return;
+      if(res.kind === 'bull') bumpMission('bull', 1);
+      if(res.kind === 'triple') bumpMission('triple', 1);
+    }
+    function missionAwards(awards){
+      if(!awards) return;
+      bumpMission('award', awards.length);
+      var hasRound100 = awards.some(function(a){ return a && (a.key === 'lowt' || a.key === 'hight' || a.key === 'ton80'); });
+      if(hasRound100) bumpMission('round100', 1);
+    }
+    function missionMatch(result){
+      bumpMission('play', 1);
+      if(result === 'win') bumpMission('win', 1);
+    }
+    function missionScore(kind, score){
+      if(kind === 'cu' && score >= 400) bumpMission('cu', 1);
+      if(kind === 'sv' && score >= 300) bumpMission('sv', 1);
+    }
+    function renderRankMissions(){
+      var rs = $('rankSection'); if(!rs) return;
+      var info = rankInfo();
+      var pct = Math.round(info.progress * 100);
+      var rankHtml = '<div class="partsSec" style="margin-top:14px"><div class="ptitle">ランク</div>' +
+        '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:20px;font-weight:900">' + escHtml(info.current.name) + '</span><span style="font-size:13px;font-weight:800;color:var(--ink-dim)">' + rankPoints + ' RP</span></div>' +
+        '<div class="rankbar"><div style="width:' + pct + '%"></div></div>' +
+        (info.next
+          ? '<div style="margin-top:6px;font-size:12.5px;color:var(--ink-dim);font-weight:700">次の' + escHtml(info.next.name) + 'まで あと' + info.remain + 'RP</div>'
+          : '<div style="margin-top:6px;font-size:12.5px;color:var(--ink-dim);font-weight:700">最高ランク到達！</div>') +
+        '</div>';
+      rs.innerHTML = rankHtml;
+      var ms = $('missionSection'); if(!ms) return;
+      var data = ensureMissions();
+      var rows = data.list.map(function(it){
+        var def = null;
+        for(var i = 0; i < MISSION_POOL.length; i++) if(MISSION_POOL[i].id === it.id) def = MISSION_POOL[i];
+        if(!def) return '';
+        if(it.done) return '<div class="mrow"><span style="color:var(--ink-dim)">' + escHtml(def.text) + '</span><span class="mdone">達成！ +20RP</span></div>';
+        return '<div class="mrow"><span>' + escHtml(def.text) + '</span><span class="mprog">' + it.prog + ' / ' + def.target + '</span></div>';
+      }).join('');
+      ms.innerHTML = '<div class="partsSec"><div class="ptitle">今日のミッション</div>' + rows + '</div>';
     }
 
 
@@ -4802,6 +4945,8 @@
     function showCountupResult(){
       G.screen = 'result'; handDart.visible = false;
       recordMatch(null);
+      addRankPoints(Math.floor(G.total / 20));
+      missionScore('cu', G.total);
       var avg = (G.total / (G.maxRound*3)).toFixed(1);
       el.resultCard.innerHTML =
         '<div class="rank">' + countupRank(G.total) + '</div>' +
@@ -4952,6 +5097,8 @@
     function showSurvivalGameOver(){
       G.screen = 'result'; handDart.visible = false;
       recordMatch(null);
+      addRankPoints(Math.floor(G.total / 20));
+      missionScore('sv', G.total);
       var prevBest = loadSurvivalBest();
       var isNew = !prevBest || G.total > prevBest.score;
       var best = prevBest;
@@ -5486,6 +5633,7 @@
     /* route player hits */
     function routeHit(res){
       if(!G) return;
+      missionDart(res);
       if(G.mode === 'countup') countupHit(res);
       else if(G.mode === 'cricket') cricketHit(res);
       else if(G.mode === 'survival') survivalHit(res);
