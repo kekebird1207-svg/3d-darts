@@ -1666,7 +1666,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.4';
+    var BUILD_ID = '20261220.5';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -1952,19 +1952,25 @@
       });
       pianoNote(T + CH[0][2] + 24, 2.02, 1.0, 0.085);
     }
-    /* --- guitar SE engine: pre-recorded stingers per tier plus a short
-       looping award BGM, decoded once into buffers. Any load failure
-       leaves gtrReady false forever and every caller falls back to the
-       piano fanfare above — the game never depends on these files. --- */
+    /* --- award SE engine: pre-recorded electronic-fanfare stingers
+       per tier plus a short looping award BGM, decoded once into
+       buffers. Any load failure leaves gtrReady false forever and
+       every caller falls back to the piano fanfare above — the game
+       never depends on these files. While an award voice plays, the
+       mix ducks in two stages so the voice stays on top: the stinger
+       tail drops -13 dB and the BGM drops -16 dB. --- */
     var gtrBufs = {}, gtrReady = false, gtrLoading = false;
     var bgmSrc = null, bgmGain = null;
+    var stingGain = null, stingBase = 0.95, duckOn = false;
+    var DUCK_STING = 0.2239; /* -13 dB */
+    var DUCK_BGM = 0.1585;   /* -16 dB */
     function loadGuitarSe(){
       if(gtrLoading || gtrReady) return;
       gtrLoading = true;
       var ac = AC; if(!ac) return;
       var jobs = [
-        ['1', 'se/gtr_t1.mp3'], ['2', 'se/gtr_t2.mp3'],
-        ['3', 'se/gtr_t3.mp3'], ['bgm', 'se/award_bgm.mp3']
+        ['1', 'se/gtr_t1.mp3?v=se4'], ['2', 'se/gtr_t2.mp3?v=se4'],
+        ['3', 'se/gtr_t3.mp3?v=se4'], ['bgm', 'se/award_bgm.mp3?v=se4']
       ].map(function(pair){
         return fetch(pair[1]).then(function(r){
           if(!r.ok) throw new Error('guitar se load failed');
@@ -1982,8 +1988,11 @@
       var ac = audio(); if(!ac) return;
       var buf = gtrBufs[tier]; if(!buf) return;
       var src = ac.createBufferSource(); src.buffer = buf;
-      var g = ac.createGain(); g.gain.value = 0.95;
+      var g = ac.createGain();
+      g.gain.value = duckOn ? stingBase * DUCK_STING : stingBase;
       src.connect(g); g.connect(outBus()); src.start();
+      stingGain = g;
+      src.onended = function(){ if(stingGain === g) stingGain = null; };
     }
     function startAwardBgm(){
       if(!gtrReady) return;
@@ -1995,7 +2004,7 @@
       bgmGain.connect(outBus());
       bgmSrc = ac.createBufferSource(); bgmSrc.buffer = buf; bgmSrc.loop = true;
       bgmSrc.connect(bgmGain); bgmSrc.start();
-      bgmGain.gain.linearRampToValueAtTime(1.0, ac.currentTime + 0.15);
+      bgmGain.gain.linearRampToValueAtTime(duckOn ? DUCK_BGM : 1.0, ac.currentTime + 0.15);
     }
     function stopAwardBgm(){
       var src = bgmSrc, g = bgmGain, ac = AC;
@@ -2014,8 +2023,33 @@
       }, 250);
     }
     function duckAwardBgm(on){
-      if(!bgmGain || !AC) return;
-      try{ bgmGain.gain.setTargetAtTime(on ? 0.30 : 1.0, AC.currentTime, 0.12); }catch(e){}
+      duckOn = on;
+      if(!AC) return;
+      var now = AC.currentTime;
+      if(bgmGain){
+        try{
+          var bg = bgmGain.gain, curB = bg.value;
+          bg.cancelScheduledValues(now);
+          bg.setValueAtTime(curB, now);
+          if(on) bg.linearRampToValueAtTime(DUCK_BGM, now + 0.06);
+          else {
+            bg.linearRampToValueAtTime(curB, now + 0.10);
+            bg.linearRampToValueAtTime(1.0, now + 0.50);
+          }
+        }catch(e){}
+      }
+      if(stingGain){
+        try{
+          var sg = stingGain.gain, curS = sg.value;
+          sg.cancelScheduledValues(now);
+          sg.setValueAtTime(curS, now);
+          if(on) sg.linearRampToValueAtTime(stingBase * DUCK_STING, now + 0.17);
+          else {
+            sg.linearRampToValueAtTime(curS, now + 0.20);
+            sg.linearRampToValueAtTime(stingBase, now + 0.60);
+          }
+        }catch(e){}
+      }
     }
     function playFanfare(tier, charKey){
       if(gtrReady){ playGtrStinger(tier); startAwardBgm(); }
