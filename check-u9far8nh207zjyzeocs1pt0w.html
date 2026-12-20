@@ -1666,7 +1666,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.7';
+    var BUILD_ID = '20261220.8';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -3791,6 +3791,45 @@
         window.speechSynthesis.speak(u);
       }catch(e){}
     }
+    /* ---- Round call: a low "dun" impact SE, then the caller
+       (British male, light room reverb) announces the round. Timing
+       mirrors the approved demo mix: the call lands just after the
+       boom drops (~0.62 s). Fixed-round modes use the Final Round
+       call on their last round; rounds without a numbered file
+       (survival past 8, 01 rounds 9-19) play the SE alone. The
+       voice half obeys the voice mute; the SE does not. ---- */
+    var roundSeAudio = null, roundCallAudio = null, roundCallTimer = 0;
+    function roundCallFile(){
+      if(!G) return null;
+      var n = G.round;
+      if(G.mode !== 'survival' && G.maxRound && n >= G.maxRound) return 'voice/final_round.mp3?v=rc1';
+      if(n >= 1 && n <= 8) return 'voice/round' + n + '.mp3?v=rc1';
+      return null;
+    }
+    function playRoundCall(){
+      if(!G) return;
+      try{ if(roundCallAudio){ roundCallAudio.pause(); } }catch(e){}
+      if(roundCallTimer){ clearTimeout(roundCallTimer); roundCallTimer = 0; }
+      try{
+        if(!roundSeAudio) roundSeAudio = new Audio();
+        roundSeAudio.src = 'se/round_start.mp3?v=rc1';
+        roundSeAudio.currentTime = 0;
+        var p = roundSeAudio.play(); if(p && p.catch) p.catch(function(){});
+      }catch(e){}
+      var file = roundCallFile();
+      if(!file || voiceMuted) return;
+      var g = G, n = G.round;
+      roundCallTimer = setTimeout(function(){
+        roundCallTimer = 0;
+        if(G !== g || G.round !== n) return;
+        try{
+          if(!roundCallAudio) roundCallAudio = new Audio();
+          roundCallAudio.src = file;
+          roundCallAudio.currentTime = 0;
+          var pr = roundCallAudio.play(); if(pr && pr.catch) pr.catch(function(){});
+        }catch(e){}
+      }, 620);
+    }
     /* ---- Cut-in art: dedicated wide frames first, transparent cutout
        next, framed illustration next, SVG fallback ----
        The award cut-in prefers the dedicated cut-in frames (tier 1/2:
@@ -4497,6 +4536,7 @@
         return;
       }
       G.round++; G.dartsThrown = 0; G.roundDarts = []; G.oppRoundDarts = []; G.oppRoundCricket = [];
+      playRoundCall();
       if(G.mode === 'zero1'){ G.zero1Bust = false; G.zero1OppBust = false; updateZero1Hud(); }
       if(G.mode === 'cricket'){
         G.roundCricketDarts = [];
@@ -4892,6 +4932,7 @@
       clearStuck(); setPips(0); el.marksRow.innerHTML = '';
       updateZero1Hud();
       showTurn('ROUND 1');
+      playRoundCall();
     }
     function zero1LiveRemain(){
       if(G.zero1Bust) return G.total;
@@ -5066,6 +5107,7 @@
         setPips(0); handDart.visible = true;
         updateCountupHud();
         showTurn('ROUND ' + G.round);
+        playRoundCall();
       }, 1500);
     }
     function showGhostResult(){
@@ -5138,6 +5180,7 @@
       clearStuck(); setPips(0); el.marksRow.innerHTML = '';
       updateCountupHud();
       showTurn('ROUND 1');
+      playRoundCall();
     }
     function updateCountupHud(){
       el.roundLabel.textContent = 'ROUND ' + G.round + ' / ' + G.maxRound;
@@ -5188,6 +5231,7 @@
           setPips(0); handDart.visible = true;
           updateCountupHud();
           showTurn('ROUND ' + G.round);
+          playRoundCall();
         }, award ? (award.fever >= 3 ? 2900 : award.fever ? 2300 : 1900) : 800);
       }, 650);
     }
@@ -5251,6 +5295,7 @@
       clearStuck(); setPips(0);
       nextSurvivalTarget(); updateSurvivalHud();
       showTurn('サバイバル開始！');
+      playRoundCall();
     }
     function survivalLevel(){
       return Math.min(4, 1 + Math.floor(G.faced / 12));
@@ -5351,6 +5396,7 @@
           nextSurvivalTarget(); updateSurvivalHud();
           handDart.visible = true;
           showTurn('ROUND ' + G.round);
+          playRoundCall();
         }, award ? (award.fever >= 3 ? 2900 : award.fever ? 2300 : 1900) : 800);
       }, 650);
     }
@@ -5403,6 +5449,7 @@
       clearStuck(); setPips(0);
       updateCricketHud(); cricketMarksChips();
       showTurn('ROUND 1');
+      playRoundCall();
     }
     function updateCricketHud(){
       el.roundLabel.textContent = 'ROUND ' + G.round + ' / ' + G.maxRound;
@@ -5473,6 +5520,7 @@
           setPips(0); handDart.visible = true;
           updateCricketHud(); cricketMarksChips();
           showTurn('ROUND ' + G.round);
+          playRoundCall();
         }, award ? (award.fever >= 3 ? 2900 : award.fever ? 2300 : 1900) : 800);
       }, 650);
     }
@@ -5660,6 +5708,7 @@
       clearStuck(); setPips(0); el.marksRow.innerHTML = '';
       updateKunitoriHud();
       showTurn('あなたのターン');
+      playRoundCall();
     }
     function terrCount(who){ return territories.filter(function(t){ return t.owner===who; }).length; }
     function updateKunitoriHud(){
@@ -5800,6 +5849,7 @@
       handDart.visible = true;
       updateKunitoriHud();
       showTurn('ROUND ' + G.round + ' ― あなたのターン');
+      playRoundCall();
     }
     /* ---- CPU ---- */
     function segmentPoint(num, ring){
