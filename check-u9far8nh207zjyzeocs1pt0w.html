@@ -739,6 +739,8 @@
       .pc-choices{ display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
       .pc-choice{ display:inline-flex; align-items:center; gap:7px; padding:6px 12px 6px 6px; border-radius:999px; cursor:pointer; border:1.5px solid var(--panel-line); background:var(--btn); color:var(--btn-ink); font-size:12.5px; font-weight:800; }
       .pc-choice.sel{ background:#c1272d; border-color:#c1272d; color:#fff; }
+      .pc-title{ font-size:11.5px; font-weight:800; color:#c9930a; letter-spacing:.03em; }
+      .iconchip.locked,.titlechip.locked{ opacity:.42; pointer-events:none; }
       .pc-choice.framechip{ color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.65); padding:9px 14px; border-color:rgba(255,255,255,.35); }
       .pc-choice.framechip.frame-standard{ background:linear-gradient(135deg,#2a3242,#141a26); }
       .pc-choice.framechip.frame-phoenix{ background:linear-gradient(135deg,#5c0f14,#a31f18); }
@@ -1598,6 +1600,12 @@
                 <span class="d">ツリーのオーナメントを狙う特別ルール。小さい飾りほど高得点、天辺の星は100点。3本 × 8ラウンドの合計点を競います。</span>
                 <span class="go">タップでスタート ▸</span>
               </button>
+              <button class="modebtn mpanel" id="startNewyear" style="--pa:#c1272d">
+                <span class="t">お正月</span>
+                <span class="tag" style="background:#c1272d">期間限定</span>
+                <span class="d">お寺の鐘楼が的の特別ルール。羽子板は50点、鐘は20点、鐘の中心は100点。3本 × 8ラウンドの合計点を競います。</span>
+                <span class="go">タップでスタート ▸</span>
+              </button>
               <button class="modebtn mpanel" id="startGhost" style="--pa:#8a5cf6">
                 <span class="t">ゴースト対戦</span>
                 <span class="tag" style="background:#8a5cf6">非同期</span>
@@ -1620,8 +1628,9 @@
             <button class="cdot" data-ci="2" aria-label="クリケットカウントアップ"></button>
             <button class="cdot" data-ci="3" aria-label="サバイバル"></button>
             <button class="cdot" data-ci="4" aria-label="クリスマスツリー"></button>
-            <button class="cdot" data-ci="5" aria-label="ゴースト対戦"></button>
-            <button class="cdot" data-ci="6" aria-label="通信対戦"></button>
+            <button class="cdot" data-ci="5" aria-label="お正月"></button>
+            <button class="cdot" data-ci="6" aria-label="ゴースト対戦"></button>
+            <button class="cdot" data-ci="7" aria-label="通信対戦"></button>
           </div>
           <div class="carHint">スワイプでモード切替</div>
           <div class="titleFoot">
@@ -1662,12 +1671,13 @@
             <b>クリケットカウントアップ</b>（ver.P の「CRICKET COUNT-UP」）：対象ナンバーは20・19・18・17・16・15・ブルのみ（他は0点・0マーク）。シングル1マーク／ダブル2マーク／トリプル3マーク、ブルはアウター1マーク・インナー2マーク。得点はナンバー×倍率、ブルはアウター25点・インナー50点。3マークでそのナンバーはクローズ表示になります。<b>WHITE HORSE</b>＝<span id="ruleWhiteHorseDesc">15〜20の異なるクリケットナンバー3つへトリプルを1本ずつ（ブルは対象外、マーク済みかどうかは不問）</span>。<span id="ruleMarkDesc"><b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。</span><br>
             <b>サバイバル</b>：呼ばれる的を外すとライフ減。当て続けてスコアを伸ばすエンドレス。<br>
             <span id="xmasRuleLine"><b>クリスマスツリー</b>：期間限定の特別ルール。ツリーのオーナメントに当てると点灯して得点（大10点／中30点／小50点／天辺の星100点）、ツリー本体は5点。点灯したオーナメントは二度得点できません。3本 × 8ラウンドの合計点を競います。<br></span>
+            <span id="nyRulesLine"><b>お正月</b>：期間限定の特別ルール。お寺の鐘楼が的で、羽子板50点（各1回）、鐘の中心100点（1回）、鐘本体20点、鐘楼と境内は5点。3本 × 8ラウンドの合計点を競います。季節モードの累計得点で称号と衣装アイコンが解放されます。</span><br>
             <b>ゴースト対戦</b>：カウントアップの記録をコード化。友だちのコードで非同期対戦。<br>
             <b>国取り</b>：日本地図の陣取り戦。CPUと交互に投げ、数字を揃えて領地を奪い合う10ラウンド制。<br>
             <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.27</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.28</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1810,6 +1820,7 @@
           </div>
           <div class="partsSec" style="margin-top:10px"><div class="ptitle">アイコン</div><div class="pc-choices" id="mycardIcons"></div></div>
           <div class="partsSec"><div class="ptitle">カードの枠</div><div class="pc-choices" id="mycardFrames"></div></div>
+          <div class="partsSec"><div class="ptitle">称号</div><div class="pc-choices" id="mycardTitles"></div><p class="lead" id="seasonProg" style="margin-top:8px"></p></div>
           <button class="bigbtn" id="mycardClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1834,7 +1845,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.27';
+    var BUILD_ID = '20261220.28';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -2397,7 +2408,7 @@
     function refreshBoardTexture(){
       if(typeof boardFace === 'undefined' || !boardFace) return;
       var old = boardFace.material.map;
-      boardFace.material.map = (typeof xmasActive !== 'undefined' && xmasActive) ? xmasTreeTexture() : boardTexture();
+      boardFace.material.map = (typeof nyActive !== 'undefined' && nyActive) ? nyTempleTexture() : ((typeof xmasActive !== 'undefined' && xmasActive) ? xmasTreeTexture() : boardTexture());
       boardFace.material.needsUpdate = true;
       if(old && old.dispose) old.dispose();
       var P = BOARD_PALETTES[awardRule] || BOARD_PALETTES.phoenix;
@@ -3597,12 +3608,26 @@
        received opponent card lives in NET.oppCard. A peer that sends
        no card (old version) simply leaves the default guest card up. */
     var CARD_ICONS = ['guest','mio','rei','saki','yuna','noa','haruto','kaito','crimson','blue','gold','green','violet'];
+    /* seasonal costume icons: whitelisted for card intake (a peer may
+       legitimately own them); the picker only offers them once the
+       local season unlock is reached (see refreshSeasonChoices) */
+    var CARD_ICON_EXTRA = ['mio_xmas','rei_xmas','saki_xmas','yuna_xmas','noa_xmas','haruto_xmas','kaito_xmas',
+      'mio_newyear','rei_newyear','saki_newyear','yuna_newyear','noa_newyear','haruto_newyear','kaito_newyear'];
+    var CARD_TITLE_DEFS = [ { id:'merry', label:'戦場のメリークリスマス', season:'xmas' },
+      { id:'otoshidama', label:'お年玉の無いお正月', season:'newyear' } ];
+    function cardTitleLabel(id){ for(var i = 0; i < CARD_TITLE_DEFS.length; i++) if(CARD_TITLE_DEFS[i].id === id) return CARD_TITLE_DEFS[i].label; return null; }
     var CARD_FRAMES = ['standard','phoenix','dartslive','gold','galaxy'];
     var CARD_ICON_LABEL = { guest:'ゲスト', mio:'ミオ', rei:'レイ', saki:'サキ', yuna:'ユナ', noa:'ノア', haruto:'ハルト', kaito:'カイト', crimson:'レッド', blue:'ブルー', gold:'ゴールド', green:'グリーン', violet:'バイオレット' };
+    CARD_ICON_LABEL.mio_xmas = 'ミオ・サンタ'; CARD_ICON_LABEL.rei_xmas = 'レイ・サンタ'; CARD_ICON_LABEL.saki_xmas = 'サキ・サンタ';
+    CARD_ICON_LABEL.yuna_xmas = 'ユナ・サンタ'; CARD_ICON_LABEL.noa_xmas = 'ノア・サンタ';
+    CARD_ICON_LABEL.haruto_xmas = 'ハルト・サンタ'; CARD_ICON_LABEL.kaito_xmas = 'カイト・サンタ';
+    CARD_ICON_LABEL.mio_newyear = 'ミオ・晴れ着'; CARD_ICON_LABEL.rei_newyear = 'レイ・晴れ着'; CARD_ICON_LABEL.saki_newyear = 'サキ・晴れ着';
+    CARD_ICON_LABEL.yuna_newyear = 'ユナ・晴れ着'; CARD_ICON_LABEL.noa_newyear = 'ノア・晴れ着';
+    CARD_ICON_LABEL.haruto_newyear = 'ハルト・羽織袴'; CARD_ICON_LABEL.kaito_newyear = 'カイト・羽織袴';
     var CARD_ICON_COLOR = { crimson:'#e0483e', blue:'#4a86e8', gold:'#e8b33c', green:'#35c26e', violet:'#8a5cf6' };
     var CARD_FRAME_LABEL = { standard:'スタンダード', phoenix:'ver.P', dartslive:'ver.D', gold:'ゴールド', galaxy:'ギャラクシー' };
     var AWARD_KEYS = ['phoenix','ton80','hat','bed','hight','lowt','onebull','whitehorse','mark','highout'];
-    function defaultCard(){ return { name:'ゲスト', icon:'guest', frame:'standard' }; }
+    function defaultCard(){ return { name:'ゲスト', icon:'guest', frame:'standard', title:'' }; }
     function blankStats(){ var a = {}; AWARD_KEYS.forEach(function(k){ a[k] = 0; }); return { matches:0, wins:0, losses:0, draws:0, awards:a }; }
     function sanitizeStats(v){
       var o = blankStats(); if(!v || typeof v !== 'object') return o;
@@ -3620,20 +3645,21 @@
          string can reach the card HTML unescaped. */
       var nm = (typeof c.name === 'string') ? c.name.trim().slice(0, 16).replace(/[<>&"']/g, '') : '';
       return { name: nm || d.name,
-               icon: CARD_ICONS.indexOf(c.icon) >= 0 ? c.icon : d.icon,
+               icon: (CARD_ICONS.indexOf(c.icon) >= 0 || CARD_ICON_EXTRA.indexOf(c.icon) >= 0) ? c.icon : d.icon,
                frame: CARD_FRAMES.indexOf(c.frame) >= 0 ? c.frame : d.frame,
+               title: (typeof c.title === 'string' && cardTitleLabel(c.title)) ? c.title : '',
                stats: sanitizeStats(c.stats) };
     }
     var myCard = defaultCard();
     try{
       var _mc = JSON.parse(localStorage.getItem('dartsMyCard') || 'null');
-      if(_mc){ var _sc = sanitizeCard(_mc); myCard = { name:_sc.name, icon:_sc.icon, frame:_sc.frame }; }
+      if(_mc){ var _sc = sanitizeCard(_mc); myCard = { name:_sc.name, icon:_sc.icon, frame:_sc.frame, title:_sc.title || '' }; }
     }catch(e){}
     var myStats = blankStats();
     try{ myStats = sanitizeStats(JSON.parse(localStorage.getItem('dartsMyStats') || 'null')); }catch(e){}
-    function saveMyCard(){ try{ localStorage.setItem('dartsMyCard', JSON.stringify({ name:myCard.name, icon:myCard.icon, frame:myCard.frame })); }catch(e){} }
+    function saveMyCard(){ try{ localStorage.setItem('dartsMyCard', JSON.stringify({ name:myCard.name, icon:myCard.icon, frame:myCard.frame, title:myCard.title || '' })); }catch(e){} }
     function saveMyStats(){ try{ localStorage.setItem('dartsMyStats', JSON.stringify(myStats)); }catch(e){} }
-    function myCardPayload(){ return { name:myCard.name, icon:myCard.icon, frame:myCard.frame, stats: sanitizeStats(myStats) }; }
+    function myCardPayload(){ return { name:myCard.name, icon:myCard.icon, frame:myCard.frame, title:myCard.title || '', stats: sanitizeStats(myStats) }; }
     function recordAwards(awards){
       if(!awards || !awards.length) return;
       var changed = false;
@@ -3663,6 +3689,8 @@
       });
     }
     function cardIconHtml(icon, cls){
+      if(CARD_ICON_EXTRA.indexOf(icon) >= 0)
+        return '<img class="pcicon ' + (cls || '') + '" src="assets/chars/' + icon + '_alpha.webp?v=sn1" alt="" draggable="false">';
       if(icon === 'yuna' || icon === 'noa' || icon === 'mio' || icon === 'rei' || icon === 'saki' || icon === 'haruto' || icon === 'kaito')
         return '<img class="pcicon ' + (cls || '') + '" src="assets/chars/' + icon + '_alpha.webp' + ((icon === 'yuna' || icon === 'noa') ? '?v=ic2' : '') + '" alt="" draggable="false">';
       if(CARD_ICON_COLOR[icon])
@@ -3675,6 +3703,7 @@
       var a = st.awards;
       var head = '<div class="pc-head">' + cardIconHtml(p.icon) +
         '<div class="pc-id"><div class="pc-name">' + escHtml(p.name) + '</div>' +
+        (p.title ? '<div class="pc-title">『' + escHtml(cardTitleLabel(p.title) || '') + '』</div>' : '') +
         '<div class="pc-sub">' + (st.matches
           ? ('対戦 ' + st.matches + ' ・ ' + st.wins + '勝 ' + st.losses + '敗' + (st.draws ? ' ' + st.draws + '分' : ''))
           : 'まだ対戦記録がありません') + '</div></div></div>';
@@ -3705,6 +3734,7 @@
       document.querySelectorAll('.iconchip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-icon') === myCard.icon); });
       document.querySelectorAll('.framechip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-frame') === myCard.frame); });
       var own = $('netMyCard'); if(own) own.innerHTML = playcardHtml(myCard, myStats, true);
+      if(typeof refreshSeasonChoices === 'function') refreshSeasonChoices();
       renderRankMissions();
     }
     function refreshOppCardUI(){
@@ -3750,7 +3780,7 @@
     var fxMissions = [];
     var fxRankFrom = null;
     function beginFxTrack(){
-      fxMissions = [];
+      fxMissions = []; fxUnlocks = [];
       fxRankFrom = rankInfo().current.name;
     }
     function resultFxHtml(){
@@ -3766,6 +3796,8 @@
       var rows = '';
       for(var i = 0; i < fxMissions.length; i++)
         rows += '<div class="mrow"><span>' + escHtml(fxMissions[i]) + '</span><span class="mdone">達成！ +20RP</span></div>';
+      for(var u = 0; u < fxUnlocks.length; u++)
+        rows += '<div class="mrow"><span>' + escHtml(fxUnlocks[u]) + '</span><span class="mdone">解放！</span></div>';
       if(!rankRow && !rows) return '';
       return '<div class="partsSec" style="margin:0 0 14px"><div class="ptitle">このゲームの達成</div>' + rankRow + rows + '</div>';
     }
@@ -7021,6 +7053,7 @@
       recordMatch(null);
       addRankPoints(Math.floor(G.total / 20));
       missionScore('cu', G.total);
+      seasonAddScore('xmas', G.total);
       var prevBest = loadXmasBest();
       var isNew = !prevBest || G.total > prevBest.score;
       var best = prevBest;
@@ -7044,6 +7077,549 @@
       $('againBtn').addEventListener('click', function(){ sfx('click'); startXmas(); });
       $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
       if(isNew || G.starLit || G.total >= 360) sfx('award');
+    }
+
+    /* ================= SEASON UNLOCKS (titles & costume icons) =================
+       Seasonal modes feed a per-season cumulative score kept in
+       localStorage 'dartsSeason'. Crossing SEASON_TITLE_AT unlocks the
+       season's My Card title; crossing the higher SEASON_ICONS_AT
+       unlocks the season's costume icons for all seven characters.
+       Unlocks are announced on the result screen through resultFxHtml()
+       (fxUnlocks, reset by beginFxTrack like the mission rows) and can
+       be picked on the My Card screen. Titles ride along in the card
+       payload, so versus mini cards show them too. */
+    var SEASON_TITLE_AT = 300;
+    var SEASON_ICONS_AT = 1000;
+    var SEASON_NAMES = { xmas:'クリスマスツリー', newyear:'お正月' };
+    var seasonProg = { xmas:0, newyear:0 };
+    try{
+      var _sp = JSON.parse(localStorage.getItem('dartsSeason') || 'null');
+      if(_sp){
+        if(typeof _sp.xmas === 'number' && isFinite(_sp.xmas) && _sp.xmas > 0) seasonProg.xmas = Math.floor(_sp.xmas);
+        if(typeof _sp.newyear === 'number' && isFinite(_sp.newyear) && _sp.newyear > 0) seasonProg.newyear = Math.floor(_sp.newyear);
+      }
+    }catch(e){}
+    function saveSeasonProg(){ try{ localStorage.setItem('dartsSeason', JSON.stringify(seasonProg)); }catch(e){} }
+    function seasonUnlocked(kind, season){
+      var v = seasonProg[season] || 0;
+      return kind === 'title' ? v >= SEASON_TITLE_AT : v >= SEASON_ICONS_AT;
+    }
+    function seasonTitleDef(season){
+      for(var i = 0; i < CARD_TITLE_DEFS.length; i++) if(CARD_TITLE_DEFS[i].season === season) return CARD_TITLE_DEFS[i];
+      return null;
+    }
+    function seasonIconSeason(icon){
+      if(/_xmas$/.test(icon)) return 'xmas';
+      if(/_newyear$/.test(icon)) return 'newyear';
+      return null;
+    }
+    var fxUnlocks = [];
+    /* ---- surprise date windows (JST): the seasonal mode and its unlock
+       challenges are only available inside the window; content appears
+       automatically on the first day. Titles and costume icons, once
+       unlocked, stay usable forever after the window closes.
+       Check-build bypass: append ?gate=open to the URL. ---- */
+    var SEASON_WINDOW_YMD = { xmas:[[2026, 12, 24], [2026, 12, 30]], newyear:[[2027, 1, 1], [2027, 1, 10]] };
+    function seasonPhase(season){
+      try{ if(new URLSearchParams(location.search).get('gate') === 'open') return 'live'; }catch(e){}
+      var w = SEASON_WINDOW_YMD[season];
+      if(!w) return 'live';
+      var y = 0, m = 0, d = 0;
+      try{
+        var parts = new Intl.DateTimeFormat('en-US', { timeZone:'Asia/Tokyo', year:'numeric', month:'numeric', day:'numeric' }).formatToParts(new Date());
+        for(var i = 0; i < parts.length; i++){
+          if(parts[i].type === 'year') y = parseInt(parts[i].value, 10);
+          else if(parts[i].type === 'month') m = parseInt(parts[i].value, 10);
+          else if(parts[i].type === 'day') d = parseInt(parts[i].value, 10);
+        }
+      }catch(e){ return 'live'; }
+      var cur = y * 10000 + m * 100 + d;
+      var st = w[0][0] * 10000 + w[0][1] * 100 + w[0][2];
+      var en = w[1][0] * 10000 + w[1][1] * 100 + w[1][2];
+      if(cur < st) return 'before';
+      if(cur > en) return 'after';
+      return 'live';
+    }
+    function seasonGateOpen(season){ return seasonPhase(season) === 'live'; }
+    function seasonGateLabel(season){
+      var w = SEASON_WINDOW_YMD[season];
+      return w ? (w[0][1] + '月' + w[0][2] + '日解禁') : '';
+    }
+    function seasonAddScore(season, score){
+      if(!(score > 0)) return;
+      if(!seasonGateOpen(season)) return; /* challenges only inside the window */
+      var hadTitle = seasonUnlocked('title', season);
+      var hadIcons = seasonUnlocked('icons', season);
+      seasonProg[season] = (seasonProg[season] || 0) + Math.floor(score);
+      saveSeasonProg();
+      if(!hadTitle && seasonUnlocked('title', season)){
+        var def = seasonTitleDef(season);
+        if(def) fxUnlocks.push('称号『' + def.label + '』を解放！ マイカードで選べます');
+      }
+      if(!hadIcons && seasonUnlocked('icons', season))
+        fxUnlocks.push(SEASON_NAMES[season] + 'の衣装アイコンを解放！ マイカードで選べます');
+    }
+    function refreshSeasonChoices(){
+      var tc = $('mycardTitles');
+      if(tc){
+        var html = '<button class="pc-choice titlechip" data-title=""><span>なし</span></button>';
+        for(var i = 0; i < CARD_TITLE_DEFS.length; i++){
+          var d = CARD_TITLE_DEFS[i];
+          if(seasonPhase(d.season) === 'before'){
+            html += '<button class="pc-choice titlechip locked" data-title="' + d.id + '" title="' + seasonGateLabel(d.season) + '"><span>？？？（' + seasonGateLabel(d.season) + '）</span></button>';
+            continue;
+          }
+          var un = seasonUnlocked('title', d.season);
+          var ended = seasonPhase(d.season) === 'after' && !un;
+          html += '<button class="pc-choice titlechip' + (un ? '' : ' locked') + '" data-title="' + d.id + '"' +
+            (un ? '' : ' title="' + (ended ? '実施期間は終了しました' : SEASON_NAMES[d.season] + 'の累計' + SEASON_TITLE_AT + '点で解放') + '"') +
+            '><span>' + escHtml(d.label) + (un ? '' : (ended ? '（期間終了）' : '（🔒）')) + '</span></button>';
+        }
+        tc.innerHTML = html;
+        tc.querySelectorAll('.titlechip').forEach(function(ch){
+          ch.addEventListener('click', function(){
+            if(ch.classList.contains('locked')) return;
+            myCard.title = ch.getAttribute('data-title') || '';
+            saveMyCard(); refreshMyCardUI(); sfx('click');
+          });
+        });
+      }
+      document.querySelectorAll('.titlechip').forEach(function(c){ c.classList.toggle('sel', (c.getAttribute('data-title') || '') === (myCard.title || '')); });
+      document.querySelectorAll('.iconchip').forEach(function(c){
+        var ic = c.getAttribute('data-icon');
+        var ss = seasonIconSeason(ic || '');
+        if(!ss) return;
+        if(seasonPhase(ss) === 'before'){
+          c.classList.add('locked');
+          c.title = seasonGateLabel(ss);
+          c.style.pointerEvents = 'none';
+          c.innerHTML = '<span class="pcicon pcguest">？</span><span>？？？</span>';
+          return;
+        }
+        c.innerHTML = cardIconHtml(ic, 'sm') + '<span>' + CARD_ICON_LABEL[ic] + '</span>';
+        var un = seasonUnlocked('icons', ss);
+        c.classList.toggle('locked', !un);
+        c.style.pointerEvents = un ? '' : 'none';
+        c.title = un ? '' : (seasonPhase(ss) === 'after' ? '実施期間は終了しました' : SEASON_NAMES[ss] + 'の累計' + SEASON_ICONS_AT + '点で解放');
+      });
+      var sp = $('seasonProg');
+      if(sp){
+        function line(season){
+          if(seasonPhase(season) === 'before') return '？？？（' + seasonGateLabel(season) + '）';
+          var v = seasonProg[season] || 0;
+          if(seasonPhase(season) === 'after') return SEASON_NAMES[season] + '：累計 ' + v + '点（実施期間は終了しました）';
+          var t = seasonUnlocked('title', season) ? '称号 解放済み' : '称号まで あと ' + Math.max(0, SEASON_TITLE_AT - v) + '点';
+          var i2 = seasonUnlocked('icons', season) ? '衣装アイコン 解放済み' : '衣装アイコンまで あと ' + Math.max(0, SEASON_ICONS_AT - v) + '点';
+          return SEASON_NAMES[season] + '：累計 ' + v + '点（' + t + ' ／ ' + i2 + '）';
+        }
+        sp.textContent = line('xmas') + '　' + line('newyear');
+      }
+    }
+
+    /* ---- New Year surprise gate: remove the mode card and its dot before
+       the carousel initialises (this block runs earlier in the script), so
+       panel indices and dots stay consistent. The options rules line for
+       the mode is hidden too. startNewyear() itself stays defined, and
+       the check build can open the gate with ?gate=open. ---- */
+    (function(){
+      if(seasonGateOpen('newyear')) return;
+      var card = document.getElementById('startNewyear');
+      if(card && card.parentNode){
+        var track = card.parentNode;
+        var idx = Array.prototype.indexOf.call(track.children, card);
+        track.removeChild(card);
+        var dots = document.querySelectorAll('#carouselDots .cdot');
+        for(var i = 0; i < dots.length; i++){
+          var ci = parseInt(dots[i].getAttribute('data-ci'), 10);
+          if(ci === idx){ if(dots[i].parentNode) dots[i].parentNode.removeChild(dots[i]); }
+          else if(ci > idx) dots[i].setAttribute('data-ci', ci - 1);
+        }
+      }
+      var rl = document.getElementById('nyRulesLine');
+      if(rl) rl.style.display = 'none';
+    })();
+
+    /* ================= NEW YEAR: TEMPLE TARGETS (limited special) =================
+       The New Year counterpart of the Christmas mode, on the same
+       pipeline: the board face is re-skinned with a temple bell tower,
+       hagoita paddles are the small high-value targets (50, once each),
+       the bell body rings for 20 every hit and its striking spot
+       (tsukiza) pays 100 once; the tower and grounds pay 5. 3 darts x
+       8 rounds, best score kept in 'dartsNewyearBest'. Solo only. */
+    var nyActive = false;
+    var NY_HAGOITA = [
+      { x:-0.63, y:0.02,  r:0.115, pts:50, color:'#d43d2a' },
+      { x:0.63,  y:-0.02, r:0.115, pts:50, color:'#2a6ad4' },
+      { x:-0.05, y:-0.45, r:0.115, pts:50, color:'#e86a9c' }
+    ];
+    var NY_BELL = { cx:0, top:0.54, rim:0.02, tsukiX:0, tsukiY:0.20, tsukiR:0.075 };
+    var nyState = null; /* { hit:{index:true}, tsukiLit:bool } */
+    function nyBellHalf(y){
+      if(y < NY_BELL.rim || y > NY_BELL.top) return -1;
+      if(y <= 0.20) return 0.30 - (y - NY_BELL.rim) * 0.10;
+      if(y <= 0.42) return 0.282 - (y - 0.20) * 0.30;
+      return 0.216 - (y - 0.42) * 0.85;
+    }
+    function nyInScene(x, y){
+      /* roof trapezoid */
+      if(y >= 0.64 && y <= 0.94){
+        var hw = 0.66 - (y - 0.64) * 0.85;
+        if(Math.abs(x) <= hw) return true;
+      }
+      /* pillars */
+      if(y >= -0.55 && y <= 0.64 && ((x >= -0.47 && x <= -0.35) || (x >= 0.35 && x <= 0.47))) return true;
+      /* cross beam */
+      if(y >= 0.56 && y <= 0.64 && Math.abs(x) <= 0.50) return true;
+      /* stone base + grounds */
+      if(y >= -0.72 && y <= -0.55 && Math.abs(x) <= 0.58) return true;
+      if(y < -0.55 && Math.abs(x) <= 0.95 && (x * x + y * y) <= 1.05) return true;
+      return false;
+    }
+    function nyScoreAt(x, y){
+      if(nyState){
+        for(var i = 0; i < NY_HAGOITA.length; i++){
+          var h = NY_HAGOITA[i];
+          if(nyState.hit[i]) continue;
+          var dx = x - h.x, dy = y - h.y;
+          if(dx * dx + dy * dy <= h.r * h.r) return { pts:h.pts, kind:'hagoita', idx:i };
+        }
+        var tdx = x - NY_BELL.tsukiX, tdy = y - NY_BELL.tsukiY;
+        if(!nyState.tsukiLit && tdx * tdx + tdy * tdy <= NY_BELL.tsukiR * NY_BELL.tsukiR)
+          return { pts:100, kind:'tsukiza' };
+      }
+      var hw = nyBellHalf(y);
+      if(hw > 0 && Math.abs(x - NY_BELL.cx) <= hw) return { pts:20, kind:'bell' };
+      if(nyInScene(x, y)) return { pts:5, kind:'scene' };
+      return { pts:0, kind:'none' };
+    }
+    function nyTempleTexture(){
+      var S = 1024, C = S / 2, c = document.createElement('canvas'); c.width = c.height = S;
+      var g = c.getContext('2d');
+      function PX(x){ return C + x * 440; }
+      function PY(y){ return C - y * 440; }
+      var seed = 20270101;
+      function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      /* dawn sky disc */
+      var bg = g.createRadialGradient(C, C - 260, 80, C, C, 512);
+      bg.addColorStop(0, '#ffe9c4'); bg.addColorStop(0.45, '#cfe4f7'); bg.addColorStop(1, '#8fb6dd');
+      g.fillStyle = bg; g.fillRect(0, 0, S, S);
+      /* rising sun glow behind the tower */
+      var sg = g.createRadialGradient(PX(0), PY(0.30), 10, PX(0), PY(0.30), 300);
+      sg.addColorStop(0, 'rgba(255,196,110,.50)'); sg.addColorStop(1, 'rgba(255,196,110,0)');
+      g.fillStyle = sg; g.fillRect(0, 0, S, S);
+      g.beginPath(); g.arc(PX(0), PY(0.30), 118, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(255,214,140,.35)'; g.fill();
+      /* distant pine silhouettes at the sides */
+      g.fillStyle = 'rgba(46,94,62,.35)';
+      [-0.86, 0.86].forEach(function(px){
+        for(var lv = 0; lv < 4; lv++){
+          var wdt = 0.20 - lv * 0.038, yy = -0.30 + lv * 0.13;
+          g.beginPath();
+          g.moveTo(PX(px - wdt), PY(yy)); g.lineTo(PX(px + wdt), PY(yy)); g.lineTo(PX(px), PY(yy + 0.10)); g.closePath(); g.fill();
+        }
+        g.fillRect(PX(px) - 3, PY(-0.30), 6, 0.34 * 440);
+      });
+      /* grounds */
+      var gr = g.createLinearGradient(0, PY(-0.52), 0, PY(-1.05));
+      gr.addColorStop(0, '#d9c9a3'); gr.addColorStop(1, '#b3a077');
+      g.save();
+      g.beginPath(); g.arc(C, C, 452, 0, Math.PI * 2); g.clip();
+      g.fillStyle = gr; g.fillRect(0, PY(-0.52), S, S - PY(-0.52));
+      for(var sp = 0; sp < 700; sp++){
+        var gx = rnd() * S, gy = PY(-0.52) + rnd() * (S - PY(-0.52));
+        g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.10)' : 'rgba(90,70,40,.10)';
+        g.fillRect(gx, gy, 2, 2);
+      }
+      /* stone path */
+      g.fillStyle = 'rgba(140,132,118,.55)';
+      g.beginPath();
+      g.moveTo(PX(-0.13), PY(-0.55)); g.lineTo(PX(0.13), PY(-0.55)); g.lineTo(PX(0.30), PY(-1.02)); g.lineTo(PX(-0.30), PY(-1.02)); g.closePath(); g.fill();
+      g.restore();
+      /* stone base */
+      var bs = g.createLinearGradient(0, PY(-0.55), 0, PY(-0.72));
+      bs.addColorStop(0, '#9aa0a8'); bs.addColorStop(1, '#6d7278');
+      g.fillStyle = bs; g.fillRect(PX(-0.58), PY(-0.55), 1.16 * 440, 0.17 * 440);
+      g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.strokeRect(PX(-0.58), PY(-0.55), 1.16 * 440, 0.17 * 440);
+      /* pillars */
+      [-0.41, 0.41].forEach(function(px){
+        var pg = g.createLinearGradient(PX(px - 0.06), 0, PX(px + 0.06), 0);
+        pg.addColorStop(0, '#7c4b26'); pg.addColorStop(0.5, '#a06a38'); pg.addColorStop(1, '#6b3d1e');
+        g.fillStyle = pg; g.fillRect(PX(px - 0.06), PY(0.60), 0.12 * 440, 1.15 * 440);
+      });
+      /* cross beam */
+      var bm = g.createLinearGradient(0, PY(0.64), 0, PY(0.56));
+      bm.addColorStop(0, '#8a5a2e'); bm.addColorStop(1, '#5f3a1a');
+      g.fillStyle = bm; g.fillRect(PX(-0.50), PY(0.64), 1.00 * 440, 0.08 * 440);
+      /* shimenawa rope + paper streamers under the beam */
+      g.strokeStyle = '#c9a86a'; g.lineWidth = 9; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(PX(-0.34), PY(0.555));
+      g.quadraticCurveTo(PX(0), PY(0.47), PX(0.34), PY(0.555)); g.stroke();
+      g.fillStyle = '#ffffff';
+      [-0.20, 0, 0.20].forEach(function(px){
+        var top = 0.515 - Math.abs(px) * 0.18;
+        g.beginPath();
+        g.moveTo(PX(px - 0.022), PY(top)); g.lineTo(PX(px + 0.022), PY(top)); g.lineTo(PX(px - 0.006), PY(top - 0.055));
+        g.lineTo(PX(px + 0.020), PY(top - 0.10)); g.lineTo(PX(px - 0.024), PY(top - 0.10)); g.lineTo(PX(px + 0.004), PY(top - 0.05));
+        g.closePath(); g.fill();
+      });
+      /* roof */
+      var rf = g.createLinearGradient(0, PY(0.94), 0, PY(0.64));
+      rf.addColorStop(0, '#3d4b5c'); rf.addColorStop(1, '#232f3d');
+      g.beginPath();
+      g.moveTo(PX(-0.27), PY(0.94)); g.lineTo(PX(0.27), PY(0.94));
+      g.lineTo(PX(0.66), PY(0.64)); g.lineTo(PX(0.56), PY(0.615));
+      g.lineTo(PX(-0.56), PY(0.615)); g.lineTo(PX(-0.66), PY(0.64)); g.closePath();
+      g.fillStyle = rf; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.20)'; g.lineWidth = 2;
+      for(var rl = 1; rl <= 3; rl++){
+        var ry = 0.64 + rl * 0.075;
+        g.beginPath(); g.moveTo(PX(-(0.66 - (ry - 0.64) * 1.3)), PY(ry)); g.lineTo(PX(0.66 - (ry - 0.64) * 1.3), PY(ry)); g.stroke();
+      }
+      g.fillStyle = '#54687e'; g.fillRect(PX(-0.30), PY(0.965), 0.60 * 440, 0.028 * 440);
+      /* ---- the bell ---- */
+      var bx = PX(NY_BELL.cx);
+      /* hanger */
+      g.fillStyle = '#5a4632'; g.fillRect(bx - 7, PY(0.60), 14, 0.06 * 440);
+      g.beginPath(); g.arc(bx, PY(0.565), 11, 0, Math.PI * 2); g.fillStyle = '#8a6b3a'; g.fill();
+      /* body: stacked silhouette bands */
+      var bellGrad = g.createLinearGradient(bx - 130, 0, bx + 130, 0);
+      bellGrad.addColorStop(0, '#6e5427'); bellGrad.addColorStop(0.30, '#c9a45c');
+      bellGrad.addColorStop(0.52, '#e8cd8a'); bellGrad.addColorStop(0.78, '#a37f3d'); bellGrad.addColorStop(1, '#5d451f');
+      g.beginPath();
+      var steps = 26;
+      for(var bi = 0; bi <= steps; bi++){
+        var by = NY_BELL.top - (NY_BELL.top - NY_BELL.rim) * (bi / steps);
+        var bhw = nyBellHalf(by);
+        if(bi === 0) g.moveTo(PX(NY_BELL.cx - bhw), PY(by)); else g.lineTo(PX(NY_BELL.cx - bhw), PY(by));
+      }
+      for(var bj = steps; bj >= 0; bj--){
+        var by2 = NY_BELL.top - (NY_BELL.top - NY_BELL.rim) * (bj / steps);
+        g.lineTo(PX(NY_BELL.cx + nyBellHalf(by2)), PY(by2));
+      }
+      g.closePath(); g.fillStyle = bellGrad; g.fill();
+      g.strokeStyle = 'rgba(60,42,10,.55)'; g.lineWidth = 2; g.stroke();
+      /* rim band */
+      g.fillStyle = 'rgba(70,50,16,.45)'; g.fillRect(PX(NY_BELL.cx - 0.30), PY(0.075), 0.60 * 440, 0.055 * 440);
+      /* studs (nyu) rows */
+      g.fillStyle = 'rgba(84,62,20,.75)';
+      [0.44, 0.335].forEach(function(sy){
+        var shw = nyBellHalf(sy) - 0.035;
+        for(var sx = -3; sx <= 3; sx++){
+          g.beginPath(); g.arc(PX(NY_BELL.cx + sx * shw / 3.4), PY(sy), 4.6, 0, Math.PI * 2); g.fill();
+        }
+      });
+      /* tsukiza (striking spot) */
+      var tx = PX(NY_BELL.tsukiX), ty = PY(NY_BELL.tsukiY), tr = NY_BELL.tsukiR * 440;
+      var tsukiLit = !!(nyState && nyState.tsukiLit);
+      g.save();
+      if(tsukiLit){ g.shadowColor = '#ffd76a'; g.shadowBlur = 34; }
+      var tg = g.createRadialGradient(tx - tr * 0.3, ty - tr * 0.3, tr * 0.1, tx, ty, tr);
+      tg.addColorStop(0, tsukiLit ? '#fff3c4' : '#e8cd8a'); tg.addColorStop(1, '#8a6b2a');
+      g.beginPath(); g.arc(tx, ty, tr, 0, Math.PI * 2); g.fillStyle = tg; g.fill();
+      g.restore();
+      g.beginPath(); g.arc(tx, ty, tr, 0, Math.PI * 2); g.strokeStyle = 'rgba(70,50,16,.7)'; g.lineWidth = 2.4; g.stroke();
+      g.beginPath(); g.arc(tx, ty, tr * 0.45, 0, Math.PI * 2); g.fillStyle = 'rgba(70,50,16,.55)'; g.fill();
+      /* ---- hagoita paddles ---- */
+      NY_HAGOITA.forEach(function(h, idx){
+        var cx = PX(h.x), cy = PY(h.y), hit = !!(nyState && nyState.hit[idx]);
+        var pw = 0.115 * 440, ph = 0.19 * 440, hh = 0.085 * 440;
+        g.save();
+        g.translate(cx, cy); g.rotate(idx === 0 ? -0.10 : idx === 1 ? 0.10 : 0.03);
+        if(hit){ g.shadowColor = '#ffd76a'; g.shadowBlur = 30; }
+        /* face */
+        var hg = g.createLinearGradient(0, -ph, 0, ph);
+        hg.addColorStop(0, hit ? '#f2e3c8' : h.color); hg.addColorStop(1, hit ? '#d9c49a' : h.color);
+        g.beginPath();
+        g.moveTo(-pw, -ph * 0.55);
+        g.quadraticCurveTo(-pw, -ph, 0, -ph);
+        g.quadraticCurveTo(pw, -ph, pw, -ph * 0.55);
+        g.lineTo(pw, ph); g.lineTo(-pw, ph); g.closePath();
+        g.fillStyle = hg; g.fill();
+        g.shadowBlur = 0;
+        g.strokeStyle = 'rgba(90,50,20,.6)'; g.lineWidth = 2.4; g.stroke();
+        /* painted motif: plum blossom */
+        g.fillStyle = hit ? 'rgba(190,60,60,.85)' : 'rgba(255,255,255,.9)';
+        for(var pt = 0; pt < 5; pt++){
+          var ang = -Math.PI / 2 + pt * (Math.PI * 2 / 5);
+          g.beginPath(); g.arc(Math.cos(ang) * pw * 0.30, -ph * 0.25 + Math.sin(ang) * pw * 0.30, pw * 0.20, 0, Math.PI * 2); g.fill();
+        }
+        g.beginPath(); g.arc(0, -ph * 0.25, pw * 0.13, 0, Math.PI * 2); g.fillStyle = '#e8b33c'; g.fill();
+        /* decorative dots */
+        g.fillStyle = 'rgba(255,255,255,.75)';
+        [-0.45, 0.45].forEach(function(dx){ g.beginPath(); g.arc(dx * pw, ph * 0.45, pw * 0.11, 0, Math.PI * 2); g.fill(); });
+        /* handle */
+        g.fillStyle = '#8a5a2e';
+        g.fillRect(-pw * 0.30, ph, pw * 0.60, hh);
+        g.strokeStyle = 'rgba(90,50,20,.6)'; g.lineWidth = 2; g.strokeRect(-pw * 0.30, ph, pw * 0.60, hh);
+        g.restore();
+        if(hit){
+          /* shuttlecock resting on a hit paddle */
+          var sx2 = cx + pw * 0.9, sy2 = cy - ph * 1.15;
+          g.fillStyle = '#ffffff';
+          for(var ft = 0; ft < 5; ft++){
+            var fa = -0.7 + ft * 0.35;
+            g.beginPath();
+            g.moveTo(sx2, sy2);
+            g.lineTo(sx2 + Math.sin(fa) * 26, sy2 - Math.cos(fa) * 34);
+            g.lineTo(sx2 + Math.sin(fa + 0.22) * 26, sy2 - Math.cos(fa + 0.22) * 34);
+            g.closePath(); g.fill();
+          }
+          g.beginPath(); g.arc(sx2, sy2, 7, 0, Math.PI * 2); g.fillStyle = '#26221e'; g.fill();
+        }
+      });
+      /* board rim rings */
+      g.beginPath(); g.arc(C, C, 452, 0, Math.PI * 2); g.strokeStyle = 'rgba(193,39,45,.40)'; g.lineWidth = 5; g.stroke();
+      g.beginPath(); g.arc(C, C, 440, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; g.stroke();
+      var t = new THREE.CanvasTexture(c);
+      if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    }
+    function applyNyBoard(){
+      if(typeof boardFace === 'undefined' || !boardFace) return;
+      var old = boardFace.material.map;
+      boardFace.material.map = nyTempleTexture();
+      boardFace.material.needsUpdate = true;
+      if(old && old.dispose) old.dispose();
+    }
+    function loadNyBest(){
+      try{
+        var b = JSON.parse(localStorage.getItem('dartsNewyearBest') || 'null');
+        if(b && typeof b.score === 'number') return b;
+        return null;
+      }catch(e){ return null; }
+    }
+    function saveNyBest(b){
+      try{ localStorage.setItem('dartsNewyearBest', JSON.stringify(b)); }catch(e){}
+    }
+    function startNewyear(){
+      runId++; beginFxTrack();
+      nyState = { hit:{}, tsukiLit:false };
+      G = { mode:'newyear', screen:'play', turn:'player', round:1, maxRound:8,
+            dartsThrown:0, total:0, roundDarts:[], maxRoundScore:0, hagCount:0, tsukiLit:false };
+      el.title.hidden = true; el.result.hidden = true;
+      el.modeName.textContent = 'お正月';
+      el.scoreLabel.textContent = 'SCORE';
+      el.mapBtn.hidden = true; el.terrScore.style.display = 'none';
+      if(el.oppCardHud) el.oppCardHud.style.display = 'none';
+      if(el.netScore) el.netScore.style.display = 'none';
+      el.howto.style.display = 'none';
+      nyActive = true;
+      applyNyBoard();
+      clearStuck(); setPips(0);
+      updateNyHud();
+      showTurn('ROUND 1');
+      playRoundCall();
+    }
+    function updateNyHud(){
+      el.roundLabel.textContent = 'ROUND ' + G.round + ' / ' + G.maxRound;
+      el.scoreVal.textContent = G.total;
+      el.marksRow.innerHTML = '<span class="svchip">羽子板 ' + G.hagCount + ' / ' + NY_HAGOITA.length + '</span>' +
+        (G.tsukiLit ? '<span class="svchip" style="background:#e8b33c;color:#231a04">鐘の中心 ヒット！</span>' : '<span class="svchip">鐘の中心は100点</span>');
+    }
+    function nyHit(res){
+      G.dartsThrown++; setPips(G.dartsThrown);
+      G.roundDarts.push(res);
+      var hx = (typeof res.x === 'number') ? res.x : 0;
+      var hy = (typeof res.y === 'number') ? res.y : 0;
+      var hit = nyScoreAt(hx, hy);
+      res.npts = hit.pts;
+      G.total += hit.pts;
+      var name, sub = '', gold = false;
+      if(hit.kind === 'hagoita'){
+        nyState.hit[hit.idx] = true;
+        G.hagCount++;
+        applyNyBoard();
+        spawnFlash(hx, hy, 0xffd76a);
+        spawnParticles(hx, hy, 0xffd76a);
+        name = '羽子板！'; sub = '羽子板 ' + G.hagCount + ' / ' + NY_HAGOITA.length;
+        gold = true; sfx('bull');
+      } else if(hit.kind === 'tsukiza'){
+        nyState.tsukiLit = true;
+        G.tsukiLit = true;
+        applyNyBoard();
+        spawnFlash(hx, hy, 0xffd76a);
+        spawnParticles(hx, hy, 0xffd76a);
+        name = '鐘の中心！'; sub = '撞座にヒット';
+        gold = true; sfx('bull');
+      } else if(hit.kind === 'bell'){
+        spawnFlash(hx, hy, 0xffd76a);
+        name = '鐘！'; sub = 'いい音が鳴りました';
+        sfx('ring');
+      } else if(hit.kind === 'scene'){
+        name = '境内'; sub = 'お寺にヒット';
+      } else {
+        name = (res.kind === 'miss' || res.kind === 'out') ? 'ミス' : 'はずれ';
+      }
+      showHit(name, hit.pts > 0 ? hit.pts + '点' : '', sub, gold);
+      updateNyHud();
+      if(G.dartsThrown >= 3) finishNyRound();
+      else handDart.visible = true;
+    }
+    function finishNyRound(){
+      var myRun = runId;
+      var darts = G.roundDarts;
+      var rs = darts.reduce(function(a, d){ return a + (d.npts || 0); }, 0);
+      G.maxRoundScore = Math.max(G.maxRoundScore, rs);
+      var awards = judgeAwards(darts);
+      recordAwards(awards);
+      var award = awards.length ? awards[0] : null;
+      var awardSub = award ? awardSubWithOthers(award, awards) : '';
+      setTimeout(function(){
+        if(myRun !== runId) return;
+        if(award){ if(award.fever) feverShow(award.n, awardSub, award.fever); else personaShow(award.n, awardSub, 1); }
+        setTimeout(function(){
+          if(myRun !== runId) return;
+          clearStuck();
+          if(G.round >= G.maxRound){ showNyResult(); return; }
+          G.round++; G.dartsThrown = 0; G.roundDarts = [];
+          setPips(0); handDart.visible = true;
+          updateNyHud();
+          showTurn('ROUND ' + G.round);
+          playRoundCall();
+        }, award ? (award.fever >= 3 ? 2900 : award.fever ? 2300 : 1900) : 800);
+      }, 650);
+    }
+    function nyRank(score){
+      if(score >= 560) return 'SSS';
+      if(score >= 470) return 'S';
+      if(score >= 380) return 'A';
+      if(score >= 280) return 'B';
+      if(score >= 180) return 'C';
+      return 'D';
+    }
+    function showNyResult(){
+      G.screen = 'result'; handDart.visible = false;
+      recordMatch(null);
+      addRankPoints(Math.floor(G.total / 20));
+      missionScore('cu', G.total);
+      seasonAddScore('newyear', G.total);
+      var prevBest = loadNyBest();
+      var isNew = !prevBest || G.total > prevBest.score;
+      var best = prevBest;
+      if(isNew){
+        best = { score:G.total, hagoita:G.hagCount, date:new Date().toISOString().slice(0, 10) };
+        saveNyBest(best);
+      }
+      el.resultCard.innerHTML =
+        '<div class="rank">' + nyRank(G.total) + '</div>' +
+        '<div class="finalscore">最終スコア<b>' + G.total + '</b>点' + (isNew ? ' NEW RECORD!' : '') + '</div>' +
+        '<div class="statgrid">' +
+        '<div class="stat"><div class="k">羽子板</div><div class="v">' + G.hagCount + ' / ' + NY_HAGOITA.length + '</div></div>' +
+        '<div class="stat"><div class="k">鐘の中心</div><div class="v">' + (G.tsukiLit ? 'ヒット！' : '―') + '</div></div>' +
+        '<div class="stat"><div class="k">最高ラウンド</div><div class="v">' + G.maxRoundScore + '点</div></div>' +
+        '<div class="stat"><div class="k">自己ベスト</div><div class="v">' + (best ? best.score : G.total) + ' 点</div></div>' +
+        '<div class="stat"><div class="k">お正月 累計</div><div class="v">' + (seasonProg.newyear || 0) + ' 点</div></div>' +
+        '<div class="stat"><div class="k">称号・衣装</div><div class="v" style="font-size:15px">' +
+          (seasonUnlocked('icons', 'newyear') ? '衣装アイコン解放済み' : seasonUnlocked('title', 'newyear') ? '称号 解放済み' : '累計' + SEASON_TITLE_AT + '点で称号') + '</div></div>' +
+        '</div>' +
+        resultCardsHtml() + resultFxHtml() +
+        '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
+        '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
+      el.result.hidden = false;
+      $('againBtn').addEventListener('click', function(){ sfx('click'); startNewyear(); });
+      $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
+      if(isNew || G.tsukiLit || G.total >= 470) sfx('award');
     }
 
     /* ================= CRICKET COUNT-UP (PHOENIX) ================= */
@@ -7609,6 +8185,7 @@
       else if(G.mode === 'cricket') cricketHit(res);
       else if(G.mode === 'survival') survivalHit(res);
       else if(G.mode === 'xmas') xmasHit(res);
+      else if(G.mode === 'newyear') nyHit(res);
       else if(G.mode === 'zero1') zero1Hit(res);
       else if(G.onPlayerHit) G.onPlayerHit(res);
     }
@@ -7629,6 +8206,7 @@
       el.result.hidden = true; closeMap();
       el.title.hidden = false;
       if(typeof xmasActive !== 'undefined' && xmasActive){ xmasActive = false; stopXmasSnow(); refreshBoardTexture(); }
+      if(typeof nyActive !== 'undefined' && nyActive){ nyActive = false; refreshBoardTexture(); }
       $('zero1Score').hidden = true;
       applyTheme();
       el.modeName.textContent = 'DARTS ARENA';
@@ -7945,6 +8523,7 @@
     $('startCricket').addEventListener('click', function(){ sfx('click'); startCricket(); });
     $('startSurvival').addEventListener('click', function(){ sfx('click'); startSurvival(); });
     $('startXmas').addEventListener('click', function(){ sfx('click'); startXmas(); });
+    (function(){ var b = $('startNewyear'); if(b) b.addEventListener('click', function(){ sfx('click'); startNewyear(); }); })();
     $('startGhost').addEventListener('click', function(){ sfx('click'); openGhostOverlay(); });
     $('startKunitori').addEventListener('click', function(){ sfx('click'); startKunitori(); });
     /* ---- online lobby wiring ---- */
@@ -8003,7 +8582,7 @@
     (function buildCardChoices(){
       var ic = $('mycardIcons');
       if(ic){
-        ic.innerHTML = CARD_ICONS.map(function(k){ return '<button class="pc-choice iconchip" data-icon="' + k + '">' + cardIconHtml(k, 'sm') + '<span>' + CARD_ICON_LABEL[k] + '</span></button>'; }).join('');
+        ic.innerHTML = CARD_ICONS.concat(CARD_ICON_EXTRA).map(function(k){ return '<button class="pc-choice iconchip" data-icon="' + k + '">' + cardIconHtml(k, 'sm') + '<span>' + CARD_ICON_LABEL[k] + '</span></button>'; }).join('');
         ic.querySelectorAll('.iconchip').forEach(function(ch){ ch.addEventListener('click', function(){ myCard.icon = ch.getAttribute('data-icon'); saveMyCard(); refreshMyCardUI(); sfx('click'); }); });
       }
       var fc = $('mycardFrames');
