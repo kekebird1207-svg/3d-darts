@@ -1666,7 +1666,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.6';
+    var BUILD_ID = '20261220.7';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -3302,6 +3302,33 @@
       return { current: cur, next: next, remain: remain, progress: prog };
     }
     function addRankPoints(n){ if(n > 0){ rankPoints += n; saveRank(); } }
+    /* per-game achievement tracking for the result screen: missions
+       completed during the current game (filled by bumpMission) and the
+       rank held when the game began (snapshot by beginFxTrack, called
+       from every game-start function). resultFxHtml() renders both,
+       quietly, and returns '' when nothing was achieved. */
+    var fxMissions = [];
+    var fxRankFrom = null;
+    function beginFxTrack(){
+      fxMissions = [];
+      fxRankFrom = rankInfo().current.name;
+    }
+    function resultFxHtml(){
+      var rankRow = '';
+      if(fxRankFrom){
+        var nowName = rankInfo().current.name;
+        if(nowName !== fxRankFrom){
+          var fi = -1, ni = -1;
+          for(var j = 0; j < RANKS.length; j++){ if(RANKS[j].name === fxRankFrom) fi = j; if(RANKS[j].name === nowName) ni = j; }
+          if(ni > fi) rankRow = '<div class="mrow"><span>ランクアップ：' + escHtml(nowName) + '</span></div>';
+        }
+      }
+      var rows = '';
+      for(var i = 0; i < fxMissions.length; i++)
+        rows += '<div class="mrow"><span>' + escHtml(fxMissions[i]) + '</span><span class="mdone">達成！ +20RP</span></div>';
+      if(!rankRow && !rows) return '';
+      return '<div class="partsSec" style="margin:0 0 14px"><div class="ptitle">このゲームの達成</div>' + rankRow + rows + '</div>';
+    }
     var MISSION_POOL = [
       { id:'bull3',   kind:'bull',   target:3, text:'ブルを3本当てる' },
       { id:'triple3', kind:'triple', target:3, text:'トリプルを3本当てる' },
@@ -3360,7 +3387,7 @@
         var before = it.prog;
         it.prog = Math.min(def.target, it.prog + n);
         if(it.prog !== before) changed = true;
-        if(it.prog >= def.target && !it.done){ it.done = true; changed = true; addRankPoints(20); }
+        if(it.prog >= def.target && !it.done){ it.done = true; changed = true; addRankPoints(20); fxMissions.push(def.text); }
         break;
       }
       if(changed) saveMissions(data);
@@ -4453,7 +4480,7 @@
         '<div class="stat"><div class="k">あなたの最高ラウンド</div><div class="v">' + G.maxRoundScore + '</div></div>' +
         '<div class="stat"><div class="k">ラウンド</div><div class="v">' + G.maxRound + '</div></div>' +
         '</div>' +
-        resultCardsHtml() +
+        resultCardsHtml() + resultFxHtml() +
         '<button class="bigbtn" id="againBtn">再戦する</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ（ソロに戻る）</button>';
       el.result.hidden = false;
@@ -4853,7 +4880,7 @@
        remaining during a round is committed minus that round's darts, so
        both sides recompute identical state from the same dart stream. */
     function startZero1(points){
-      runId++;
+      runId++; beginFxTrack();
       G = { mode:'zero1', screen:'play', turn:'player', round:1, maxRound:20,
             dartsThrown:0, total:points, startPoints:points, roundDarts:[],
             zero1Bust:false, zero1OppBust:false, maxRoundScore:0, highOut:0, oppHighOut:0 };
@@ -4942,7 +4969,7 @@
           '<div class="stat"><div class="k">HIGH OUT</div><div class="v">' + (G.highOut || 0) + ' 回</div></div>' +
           '<div class="stat"><div class="k">相手のHIGH OUT</div><div class="v">' + (G.oppHighOut || 0) + ' 回</div></div>' : '') +
         '</div>' +
-        resultCardsHtml() +
+        resultCardsHtml() + resultFxHtml() +
         '<button class="bigbtn" id="againBtn">再戦する</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ（ソロに戻る）</button>';
       el.result.hidden = false;
@@ -5060,7 +5087,7 @@
         '<div class="stat"><div class="k">勝敗</div><div class="v">' + (draw ? '引き分け' : win ? '勝ち！' : '負け…') + '</div></div>' +
         '<div class="stat"><div class="k">あなたのランク</div><div class="v">' + countupRank(G.total) + '</div></div>' +
         '</div>' +
-        resultCardsHtml() +
+        resultCardsHtml() + resultFxHtml() +
         '<button class="ghostbtn" id="ghostAgainBtn">もう一度同じゴーストと</button>' +
         '<button class="bigbtn" id="backBtn" style="margin-top:9px">タイトルへ</button>';
       el.result.hidden = false;
@@ -5097,7 +5124,7 @@
 
     /* ================= COUNT-UP ================= */
     function startCountup(){
-      runId++;
+      runId++; beginFxTrack();
       G = { mode:'countup', screen:'play', turn:'player', round:1, maxRound:8,
             dartsThrown:0, total:0, roundDarts:[], bulls:0, hatTricks:0, ton80:0, phoenix:0, bed:0, highTon:0, lowTon:0, maxRoundScore:0,
             ghost:null, ghostFlat:[], oppTotal:0 };
@@ -5193,7 +5220,7 @@
         '<div class="stat"><div class="k">HIGH TON（' + (awardRule === 'dartslive' ? 151 : 152) + '点〜）</div><div class="v">' + G.highTon + ' 回</div></div>' +
         '<div class="stat"><div class="k">LOW TON（' + (awardRule === 'dartslive' ? 100 : 101) + '点〜）</div><div class="v">' + G.lowTon + ' 回</div></div>' +
         '</div>' +
-        resultCardsHtml() +
+        resultCardsHtml() + resultFxHtml() +
         '<button class="bigbtn" id="againBtn">もう一度投げる</button>' +
         '<button class="ghostbtn" id="ghostCodeBtn">ゴーストコード</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
@@ -5216,7 +5243,7 @@
       try{ localStorage.setItem('dartsSurvivalBest', JSON.stringify(b)); }catch(e){}
     }
     function startSurvival(){
-      runId++;
+      runId++; beginFxTrack();
       G = { mode:'survival', screen:'play', turn:'player', round:1, dartsThrown:0, total:0, roundDarts:[], lives:3, streak:0, bestStreak:0, hits:0, faced:0, target:null };
       el.title.hidden = true; el.result.hidden = true;
       el.modeName.textContent = 'サバイバル'; el.scoreLabel.textContent = 'SCORE';
@@ -5350,7 +5377,7 @@
         '<div class="stat"><div class="k">最大連続</div><div class="v">' + G.bestStreak + ' 本</div></div>' +
         '<div class="stat"><div class="k">自己ベスト</div><div class="v">' + bestScore + ' 点</div></div>' +
         '</div>' +
-        resultCardsHtml() +
+        resultCardsHtml() + resultFxHtml() +
         '<button class="bigbtn" id="againBtn">もう一度挑戦</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
       el.result.hidden = false;
@@ -5361,7 +5388,7 @@
 
     /* ================= CRICKET COUNT-UP (PHOENIX) ================= */
     function startCricket(){
-      runId++;
+      runId++; beginFxTrack();
       var marks = {}; CRICKET_KEYS.forEach(function(k){ marks[k]=0; });
       G = { mode:'cricket', screen:'play', turn:'player', round:1, maxRound:8,
             dartsThrown:0, total:0, roundDarts:[], roundCricketDarts:[], roundMarksBefore:null,
@@ -5475,7 +5502,7 @@
         '<div class="stat"><div class="k">9 MARK</div><div class="v">' + G.mark9 + ' 回</div></div>' +
         '<div class="stat"><div class="k">' + (awardRule === 'dartslive' ? 'COUNT' : 'MARK') + 'アワード（5〜）</div><div class="v">' + G.markAwards + ' 回</div></div>' +
         '</div>' +
-        resultCardsHtml() +
+        resultCardsHtml() + resultFxHtml() +
         '<div class="rules" style="margin:0 0 14px">' + (awardRule === 'dartslive'
           ? 'WHITE HORSEは、まだクローズしていない15〜20の異なるクリケットナンバー3つへのトリプルでのみ成立します（ブルは対象外、ラウンド開始時点で3ナンバーとも未クローズが条件）。'
           : 'WHITE HORSEは、15〜20の異なるクリケットナンバー3つへのトリプルでのみ成立します（ブルは対象外・マーク済みかどうかは不問）。') + '</div>' +
@@ -5618,7 +5645,7 @@
     function closeMap(){ el.mapOverlay.hidden = true; mapAuto = false; }
 
     function startKunitori(){
-      runId++;
+      runId++; beginFxTrack();
       territories.forEach(function(t){ t.owner = null; });
       mapPulse = {};
       G = { mode:'kunitori', screen:'play', turn:'player', round:1, maxRound:10,
@@ -5852,7 +5879,7 @@
         '<div class="stat"><div class="k">ラウンド</div><div class="v">' + G.maxRound + '</div></div>' +
         '</div>' +
         '<div class="rules" style="margin:0 0 14px">あなたの<b>アワード</b>：' + (awardRule === 'dartslive' ? 'THREE IN THE BLACK' : 'インナーブル×3') + ' ' + aw('phoenix') + '回 ／ TON 80 ' + aw('ton80') + '回 ／ THREE IN A BED ' + aw('bed') + '回 ／ HAT TRICK ' + aw('hat') + '回 ／ HIGH TON ' + aw('hight') + '回 ／ LOW TON ' + aw('lowt') + '回</div>' +
-        resultCardsHtml() +
+        resultCardsHtml() + resultFxHtml() +
         '<button class="bigbtn" id="againBtn">もう一度戦う</button>' +
         '<button class="ghostbtn" id="mapBtn2">最終マップを見る</button>' +
         '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
