@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>3Dダーツ</title>
+    <title>DARTS ARENA</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -418,7 +418,7 @@
       .lp-speed i{ display:block; height:3px; border-radius:2px; background:linear-gradient(90deg, rgba(255,117,24,0), #ff7518); }
       .lp-speed i:nth-child(1){ width:26px; } .lp-speed i:nth-child(2){ width:18px; } .lp-speed i:nth-child(3){ width:11px; }
       .lp-main{
-        margin:2px 0 0; font-size:clamp(44px, min(15vw, 11.5dvh), 74px); font-weight:900; font-style:italic; line-height:1.02; letter-spacing:.01em;
+        margin:2px 0 0; font-size:clamp(34px, min(12vw, 10.5dvh), 66px); font-weight:900; font-style:italic; line-height:1.02; letter-spacing:.01em;
         transform:skewX(-5deg); white-space:nowrap;
         background:linear-gradient(180deg, #fff3b0 0%, #ffc21f 22%, #ff7518 48%, #ff2d20 76%, #c1000f 100%);
         -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
@@ -449,7 +449,7 @@
         text-shadow:0 0 8px rgba(87,200,255,.75), 0 0 20px rgba(46,123,255,.6), 0 1px 6px rgba(0,0,0,.8);
       }
       .ld-main{
-        margin:2px 0 0; font-size:clamp(42px, min(14vw, 11dvh), 70px); font-weight:800; line-height:1.06; letter-spacing:.05em; white-space:nowrap;
+        margin:2px 0 0; font-size:clamp(32px, min(11.5vw, 10dvh), 62px); font-weight:800; line-height:1.06; letter-spacing:.05em; white-space:nowrap;
         position:relative; z-index:1;
         background:linear-gradient(180deg, #ffffff 0%, #d9f3ff 34%, #7cc4ff 66%, #2e7bff 100%);
         -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
@@ -1163,7 +1163,7 @@
 
       <div class="hudbar">
         <div class="plate" id="modePlate">
-          <div class="mname" id="modeName">3Dダーツ</div>
+          <div class="mname" id="modeName">DARTS ARENA</div>
           <div class="mround" id="roundLabel">モードを選んでね</div>
         </div>
         <div class="plate" id="scorePlate">
@@ -1394,7 +1394,7 @@
                 <span class="lp-club">DARTS CLUB</span>
                 <span class="lp-speed" aria-hidden="true"><i></i><i></i><i></i></span>
               </div>
-              <h1 class="lp-main"><span class="lp-num">3D</span>ダーツ</h1>
+              <h1 class="lp-main"><span class="lp-num">DARTS</span> ARENA</h1>
               <div class="lp-bottom">
                 <span class="lp-slashes" aria-hidden="true"><i></i><i></i><i></i></span>
                 <span class="lp-chip">ver.P</span>
@@ -1405,7 +1405,7 @@
               <svg class="ld-orbit" viewBox="0 0 340 130" aria-hidden="true"><ellipse cx="170" cy="65" rx="158" ry="46" fill="none" stroke="rgba(125,182,255,.55)" stroke-width="1.5" transform="rotate(-8 170 65)"/><ellipse cx="170" cy="65" rx="118" ry="29" fill="none" stroke="rgba(174,230,255,.32)" stroke-width="1" transform="rotate(6 170 65)"/><circle cx="36" cy="36" r="3" fill="#aee6ff"/><circle cx="305" cy="28" r="2.4" fill="#ffffff"/><circle cx="290" cy="98" r="2" fill="#7db6ff"/><circle cx="52" cy="100" r="1.8" fill="#7db6ff"/></svg>
               <span class="ld-star s1" aria-hidden="true"></span><span class="ld-star s2" aria-hidden="true"></span><span class="ld-star s3" aria-hidden="true"></span><span class="ld-star s4" aria-hidden="true"></span>
               <div class="ld-top"><span class="ld-club">DARTS CLUB</span></div>
-              <h1 class="ld-main"><span class="ld-num">3D</span>ダーツ</h1>
+              <h1 class="ld-main"><span class="ld-num">DARTS</span> ARENA</h1>
               <div class="ld-bottom">
                 <span class="ld-chip">ver.D</span>
                 <span class="ld-tag">青白ボード／銀河</span>
@@ -1522,7 +1522,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.15</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.16</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1535,7 +1535,7 @@
         <div class="card">
           <div class="partsSec" id="partsSec">
             <div class="ptitle">ダーツカスタム ― パーツの「癖」</div>
-            <div class="psub">チップをタップして選ぶだけ。選ばなくても標準のまま遊べます。組み合わせは手ブレ・落下・横流れ・速さと、3Dダーツの見た目にそのまま効きます。プレイ中に変えた場合は、次のダーツから反映されます。</div>
+            <div class="psub">チップをタップして選ぶだけ。選ばなくても標準のまま遊べます。組み合わせは手ブレ・落下・横流れ・速さと、DARTS ARENAの見た目にそのまま効きます。プレイ中に変えた場合は、次のダーツから反映されます。</div>
             <div class="prow"><span class="plabel">バレル</span>
               <button class="pchip" data-part="barrel" data-val="heavy">重め<small>ブレ減・落下早い</small></button>
               <button class="pchip sel" data-part="barrel" data-val="standard">標準<small>バランス</small></button>
@@ -1687,7 +1687,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.15';
+    var BUILD_ID = '20261220.16';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -6290,7 +6290,7 @@
       el.title.hidden = false;
       $('zero1Score').hidden = true;
       applyTheme();
-      el.modeName.textContent = '3Dダーツ';
+      el.modeName.textContent = 'DARTS ARENA';
       el.roundLabel.textContent = 'モードを選んでね';
       el.scoreLabel.textContent = 'SCORE'; el.scoreVal.textContent = '0';
       el.mapBtn.hidden = true; el.terrScore.style.display = 'none';
