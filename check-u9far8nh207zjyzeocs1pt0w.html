@@ -1506,7 +1506,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.1</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.9</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1666,7 +1666,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.8';
+    var BUILD_ID = '20261220.9';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -3806,7 +3806,48 @@
       if(n >= 1 && n <= 8) return 'voice/round' + n + '.mp3?v=rc1';
       return null;
     }
+    /* ---- Audio priority: the award presentation (cut-in + voice +
+       fanfare) always wins over the round call. A round call that
+       comes due while an award is still sounding waits until the
+       award audio ends, then plays; if the award drags past the
+       wait cap, or the game has moved to another round meanwhile,
+       the call is dropped instead of landing late. An award that
+       starts while a round call is sounding stops the call at
+       once (see personaShow). ---- */
+    var roundCallWaitTimer = 0, roundCallWaitSince = 0;
+    var ROUND_CALL_WAIT_CAP = 8000;
+    function awardAudioBusy(){
+      var c = document.getElementById('cutin');
+      if(c && c.classList.contains('show')) return true;
+      if(voiceAudio && !voiceAudio.paused && !voiceAudio.ended) return true;
+      try{ if(window.speechSynthesis && window.speechSynthesis.speaking) return true; }catch(e){}
+      return false;
+    }
+    function stopRoundCall(){
+      if(roundCallTimer){ clearTimeout(roundCallTimer); roundCallTimer = 0; }
+      if(roundCallWaitTimer){ clearTimeout(roundCallWaitTimer); roundCallWaitTimer = 0; }
+      try{ if(roundSeAudio){ roundSeAudio.pause(); roundSeAudio.currentTime = 0; } }catch(e){}
+      try{ if(roundCallAudio){ roundCallAudio.pause(); roundCallAudio.currentTime = 0; } }catch(e){}
+    }
     function playRoundCall(){
+      if(!G) return;
+      if(roundCallWaitTimer){ clearTimeout(roundCallWaitTimer); roundCallWaitTimer = 0; }
+      if(!awardAudioBusy()){ playRoundCallNow(); return; }
+      var g = G, n = G.round;
+      roundCallWaitSince = Date.now();
+      var tick = function(){
+        roundCallWaitTimer = 0;
+        if(G !== g || G.round !== n) return;
+        if(awardAudioBusy()){
+          if(Date.now() - roundCallWaitSince > ROUND_CALL_WAIT_CAP) return;
+          roundCallWaitTimer = setTimeout(tick, 250);
+          return;
+        }
+        playRoundCallNow();
+      };
+      roundCallWaitTimer = setTimeout(tick, 250);
+    }
+    function playRoundCallNow(){
       if(!G) return;
       try{ if(roundCallAudio){ roundCallAudio.pause(); } }catch(e){}
       if(roundCallTimer){ clearTimeout(roundCallTimer); roundCallTimer = 0; }
@@ -4173,6 +4214,7 @@
       tier = tier || personaTierFor(title);
       entry = entry || findCutinEntry(title);
       var c = document.getElementById('cutin'); if(!c) return;
+      stopRoundCall(); /* the award wins: silence any round call */
       if(REDUCED){
         showAward(title, sub);
         document.body.classList.add('cutin-on');
