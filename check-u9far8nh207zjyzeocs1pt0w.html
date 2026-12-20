@@ -628,6 +628,15 @@
       .sbar .strack{ flex:1; height:9px; border-radius:5px; background:rgba(120,135,155,.35); overflow:hidden; }
       .sbar .sfill{ height:100%; border-radius:5px; background:linear-gradient(90deg,#4a86e8,#35c26e 55%,#e8b33c); transition:width .25s ease; }
       .sbar .sv{ flex:0 0 30px; text-align:right; font-variant-numeric:tabular-nums; }
+      .dartPrev{ margin-top:12px; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.14);
+        background:radial-gradient(120% 130% at 50% 0%, #2b3242 0%, #161a23 55%, #0b0e14 100%); }
+      .dartPrevHead{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:9px 12px 0; }
+      .dartPrevBrand{ font-size:13px; font-weight:900; letter-spacing:.22em; color:#f2f5f9; }
+      .dartPrevBrand small{ display:block; font-size:8.5px; font-weight:700; letter-spacing:.34em; color:rgba(230,238,246,.55); margin-top:1px; }
+      .dartPrevModel{ font-size:11px; font-weight:800; letter-spacing:.08em; color:#e8b33c; white-space:nowrap; }
+      #dartPrevCanvas{ display:block; width:100%; height:132px; }
+      .dartPrevSpec{ padding:0 12px 10px; font-size:11px; line-height:1.6; color:#c3cedb; }
+      .dartPrevSpec b{ color:#fff; }
       .rules{ margin:14px 0 0; padding:12px 14px; border-radius:12px; background:rgba(127,145,170,.12); font-size:12.5px; line-height:1.75; color:var(--ink); }
       .rules b{ color:var(--accent); }
       .bigbtn{
@@ -1511,7 +1520,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.11</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.12</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1539,6 +1548,11 @@
               <button class="pchip sel" data-part="flight" data-val="standard">スタンダード<small>安定・失速しやすい</small></button>
               <button class="pchip" data-part="flight" data-val="slim">スリム<small>速い・横流れしやすい</small></button>
               <button class="pchip" data-part="flight" data-val="kite">カイト<small>中間</small></button>
+            </div>
+            <div class="dartPrev" id="dartPrev">
+              <div class="dartPrevHead"><span class="dartPrevBrand">STRIX<small>PRECISION DARTS</small></span><span class="dartPrevModel" id="dartPrevModel"></span></div>
+              <canvas id="dartPrevCanvas" width="680" height="264"></canvas>
+              <div class="dartPrevSpec" id="dartPrevSpec"></div>
             </div>
             <div class="statbars">
               <div class="sbar"><span class="sk">安定</span><div class="strack"><div class="sfill" id="sbStab"></div></div><span class="sv" id="svStab"></span></div>
@@ -1671,7 +1685,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.11';
+    var BUILD_ID = '20261220.12';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -2904,14 +2918,14 @@
     /* ---- dart parts customisation (in-memory only; defaults are all-standard) ---- */
     var PART_DEFS = {
       barrel: {
-        heavy:    { label:'重め', sway:0.62, drop:1.50, radius:0.020, color:0x7d6435 },
-        standard: { label:'標準', sway:1.00, drop:1.00, radius:0.0145, color:0xb08d3e },
-        light:    { label:'軽め', sway:1.42, drop:0.62, radius:0.011, color:0xc9ccd2 }
+        heavy:    { label:'重め', sway:0.62, drop:1.50, radius:0.020, color:0x7d6435, shape:'torpedo', shapeLabel:'トルペード', model:'GOLIATH', weight:'24g', cutLabel:'リングカット' },
+        standard: { label:'標準', sway:1.00, drop:1.00, radius:0.0145, color:0xb08d3e, shape:'straight', shapeLabel:'ストレート', model:'APEX', weight:'21g', cutLabel:'リングカット' },
+        light:    { label:'軽め', sway:1.42, drop:0.62, radius:0.011, color:0xc9ccd2, shape:'slim', shapeLabel:'スリムストレート', model:'AERO', weight:'18g', cutLabel:'シャークカット' }
       },
       shaft: {
-        long:   { label:'ロング', len:0.20, scatter:0.62, speed:1.28 },
-        medium: { label:'ミディアム', len:0.13, scatter:1.00, speed:1.00 },
-        short:  { label:'ショート', len:0.075, scatter:1.38, speed:0.78 }
+        long:   { label:'ロング', len:0.20, scatter:0.62, speed:1.28, color:0xe9eaee, colorLabel:'ホワイト' },
+        medium: { label:'ミディアム', len:0.13, scatter:1.00, speed:1.00, color:0x22242a, colorLabel:'ブラック' },
+        short:  { label:'ショート', len:0.075, scatter:1.38, speed:0.78, color:0x2f5fd0, colorLabel:'ブルー' }
       },
       flight: {
         standard: { label:'スタンダード', drift:0.70, speed:1.16, color:0xe0483e, w:0.105, h:0.062, shape:'std' },
@@ -2940,27 +2954,93 @@
         var s = new THREE.Shape();
         var w = cfg.flight.w, h = cfg.flight.h;
         s.moveTo(-w/2, 0); s.lineTo(0, h/2); s.lineTo(w/2, 0); s.lineTo(0, -h/2); s.closePath();
-        return new THREE.ShapeGeometry(s);
+        var geo = new THREE.ShapeGeometry(s);
+        /* normalise UVs to 0..1 so the printed flight texture fits the
+           kite outline the same way it fits the rectangular flights */
+        geo.computeBoundingBox();
+        var bb = geo.boundingBox, sxu = (bb.max.x - bb.min.x) || 1, syu = (bb.max.y - bb.min.y) || 1;
+        var gpos = geo.attributes.position, guv = geo.attributes.uv;
+        for(var gi = 0; gi < gpos.count; gi++) guv.setXY(gi, (gpos.getX(gi) - bb.min.x) / sxu, (gpos.getY(gi) - bb.min.y) / syu);
+        return geo;
       }
       var fw = cfg ? cfg.flight.w : 0.105, fh = cfg ? cfg.flight.h : 0.06;
       return new THREE.PlaneGeometry(fw, fh);
+    }
+    /* fictional in-house flight print: base colour, diagonal pinstripes
+       and the STRIX wordmark, drawn once per flight type and cached on
+       the def so rebuilds stay cheap. Invented brand; no real maker. */
+    function flightTexture(fdef){
+      if(fdef._tex) return fdef._tex;
+      var c = document.createElement('canvas'); c.width = 256; c.height = 176;
+      var g = c.getContext('2d');
+      var base = '#' + ('000000' + fdef.color.toString(16)).slice(-6);
+      g.fillStyle = base; g.fillRect(0, 0, 256, 176);
+      var grad = g.createLinearGradient(0, 0, 256, 176);
+      grad.addColorStop(0, 'rgba(255,255,255,0.20)'); grad.addColorStop(0.5, 'rgba(255,255,255,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.22)');
+      g.fillStyle = grad; g.fillRect(0, 0, 256, 176);
+      g.save(); g.translate(128, 88); g.rotate(-0.32); g.fillStyle = 'rgba(255,255,255,0.16)';
+      for(var px = -260; px < 260; px += 34) g.fillRect(px, -190, 13, 380);
+      g.restore();
+      g.fillStyle = 'rgba(0,0,0,0.30)'; g.fillRect(0, 116, 256, 60);
+      g.font = 'italic 900 43px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,0.35)';
+      g.strokeText('STRIX', 128, 147); g.fillStyle = '#ffffff'; g.fillText('STRIX', 128, 147);
+      g.font = '800 16px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,0.92)';
+      g.fillText('P R E C I S I O N   D A R T S', 128, 50);
+      var t = new THREE.CanvasTexture(c);
+      if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      fdef._tex = t;
+      return t;
+    }
+    /* barrel silhouette (radius multiplier along the barrel; t: 0 = rear
+       / shaft side, 1 = front / tip side) per shape family */
+    function barrelProfile(shape, t){
+      if(shape === 'torpedo'){
+        var d = (t - 0.62) / 0.30;
+        return 0.70 + 0.34 * Math.exp(-d * d);
+      }
+      if(shape === 'slim'){
+        return 0.94 - 0.16 * Math.pow(Math.max(0, 0.35 - t) / 0.35, 2) - 0.10 * Math.pow(Math.max(0, t - 0.85) / 0.15, 2);
+      }
+      return 1 - 0.14 * Math.pow(Math.max(0, 0.18 - t) / 0.18, 2) - 0.14 * Math.pow(Math.max(0, t - 0.86) / 0.14, 2);
     }
     function makeDart(flightColor, cfg){
       var grp = new THREE.Group();
       var steel = new THREE.MeshStandardMaterial({ color:0xd7dbe0, roughness:0.25, metalness:1 });
       var bCol = cfg ? cfg.barrel.color : 0xb08d3e;
       var bRad = cfg ? cfg.barrel.radius : 0.0145;
+      var bShape = cfg ? (cfg.barrel.shape || 'straight') : 'straight';
       var brass = new THREE.MeshStandardMaterial({ color:bCol, roughness:0.35, metalness:0.9 });
       var tip = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.055, 10), steel);
       tip.rotation.x = Math.PI/2; tip.position.z = 0.447; grp.add(tip);
-      var barrel = new THREE.Mesh(new THREE.CylinderGeometry(bRad, bRad, 0.16, 14), brass);
+      /* lathed barrel: the silhouette and the machined grip rings follow
+         the selected shape family, so the three barrels read as three
+         different products, not just three thicknesses */
+      var pts = [], NPT = 18, BLEN = 0.16;
+      for(var pi = 0; pi <= NPT; pi++){
+        var tt = pi / NPT;
+        pts.push(new THREE.Vector2(Math.max(0.0025, bRad * barrelProfile(bShape, tt)), -BLEN/2 + BLEN * tt));
+      }
+      var barrel = new THREE.Mesh(new THREE.LatheGeometry(pts, 22), brass);
       barrel.rotation.x = Math.PI/2; barrel.position.z = 0.34; barrel.castShadow = true; grp.add(barrel);
+      var grooveMat = new THREE.MeshStandardMaterial({ color:new THREE.Color(bCol).multiplyScalar(0.45), roughness:0.45, metalness:0.95 });
+      var shark = bShape === 'slim';
+      var nRing = shark ? 9 : 5;
+      for(var ri = 0; ri < nRing; ri++){
+        var rt = shark ? 0.16 + 0.68 * (ri / (nRing - 1)) : 0.22 + 0.56 * (ri / (nRing - 1));
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(bRad * barrelProfile(bShape, rt) + 0.0004, shark ? 0.0008 : 0.0013, 6, 28), grooveMat);
+        ring.position.z = 0.34 - BLEN/2 + BLEN * rt;
+        grp.add(ring);
+      }
       var sLen = cfg ? cfg.shaft.len : 0.13;
+      var sCol = cfg ? (cfg.shaft.color != null ? cfg.shaft.color : 0x22242a) : 0x22242a;
       var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, sLen, 8),
-        new THREE.MeshStandardMaterial({ color:0x22242a, roughness:0.5 }));
+        new THREE.MeshStandardMaterial({ color:sCol, roughness:0.5, metalness:0.15 }));
       shaft.rotation.x = Math.PI/2; shaft.position.z = 0.26 - sLen/2; grp.add(shaft);
       var fCol = cfg ? cfg.flight.color : flightColor;
-      var fmat = new THREE.MeshStandardMaterial({ color:fCol, roughness:0.55, side:THREE.DoubleSide });
+      var fmat = cfg ? new THREE.MeshStandardMaterial({ map:flightTexture(cfg.flight), roughness:0.55, side:THREE.DoubleSide })
+                     : new THREE.MeshStandardMaterial({ color:fCol, roughness:0.55, side:THREE.DoubleSide });
       var fz = 0.26 - sLen + 0.035;
       var f1 = new THREE.Mesh(flightGeometry(cfg), fmat);
       f1.rotation.y = Math.PI/2; f1.position.set(0, 0.012, fz); grp.add(f1);
@@ -6179,6 +6259,7 @@
       $('sbStab').style.width = stab + '%'; $('svStab').textContent = stab;
       $('sbSpeed').style.width = speed + '%'; $('svSpeed').textContent = speed;
       $('sbDrop').style.width = drop + '%'; $('svDrop').textContent = drop;
+      refreshDartPreview();
     }
     document.querySelectorAll('.pchip').forEach(function(ch){
       ch.addEventListener('click', function(){
@@ -6189,6 +6270,61 @@
       });
     });
     updatePartsUI();
+    /* ---- dart preview in the parts sheet: a small dedicated THREE
+       scene that rebuilds the same makeDart() model, so a chip tap
+       re-dresses the preview dart at once (shape / colour / length).
+       Renders only while the parts sheet is open. ---- */
+    var dartPrev = null;
+    function refreshDartPreview(){
+      var mEl = $('dartPrevModel'), sEl = $('dartPrevSpec');
+      if(mEl && sEl){
+        var c = partsCfg();
+        mEl.textContent = 'STRIX ' + c.barrel.model + ' ' + c.barrel.weight;
+        sEl.innerHTML = '<b>バレル</b> ' + c.barrel.shapeLabel + ' ' + c.barrel.weight + '（' + c.barrel.cutLabel + '）／<b>シャフト</b> ' + c.shaft.label + '（' + c.shaft.colorLabel + '）／<b>フライト</b> ' + c.flight.label;
+      }
+      if(!dartPrev) return;
+      if(dartPrev.dart) dartPrev.holder.remove(dartPrev.dart);
+      dartPrev.dart = makeDart(0xe0483e, partsCfg());
+      dartPrev.dart.position.z = -0.26;
+      dartPrev.holder.add(dartPrev.dart);
+    }
+    function initDartPreview(){
+      if(dartPrev) { refreshDartPreview(); return; }
+      var cv = $('dartPrevCanvas'); if(!cv) return;
+      try{
+        var rd = new THREE.WebGLRenderer({ canvas:cv, alpha:true, antialias:true });
+        rd.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        if(THREE.SRGBColorSpace) rd.outputColorSpace = THREE.SRGBColorSpace;
+        rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.15;
+        var sc = new THREE.Scene();
+        sc.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1410, 1.15));
+        var key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(0.35, 0.55, 0.8); sc.add(key);
+        var rim = new THREE.DirectionalLight(0x9db8ff, 1.1); rim.position.set(-0.6, -0.25, -0.5); sc.add(rim);
+        var cam = new THREE.PerspectiveCamera(28, 2.58, 0.05, 10);
+        cam.position.set(0, 0.05, 0.66); cam.lookAt(0, 0, 0);
+        var holder = new THREE.Group(); sc.add(holder);
+        dartPrev = { rd:rd, sc:sc, cam:cam, holder:holder, dart:null, w:0, t0:performance.now() };
+        refreshDartPreview();
+        var loop = function(){
+          requestAnimationFrame(loop);
+          if(!dartPrev) return;
+          var ov = $('partsOverlay');
+          if(!ov || ov.hidden) return;
+          var w = cv.clientWidth || 0;
+          if(w > 0 && w !== dartPrev.w){
+            dartPrev.w = w;
+            dartPrev.rd.setSize(w, 132, false);
+            dartPrev.cam.aspect = w / 132; dartPrev.cam.updateProjectionMatrix();
+          }
+          var t = (performance.now() - dartPrev.t0) / 1000;
+          dartPrev.holder.rotation.y = Math.PI/2 + Math.sin(t * 0.6) * 0.22;
+          dartPrev.holder.rotation.x = 0.10 + Math.sin(t * 0.43) * 0.05;
+          if(dartPrev.dart) dartPrev.dart.rotation.z = t * 0.9;
+          dartPrev.rd.render(dartPrev.sc, dartPrev.cam);
+        };
+        requestAnimationFrame(loop);
+      }catch(e){ dartPrev = null; var wEl = $('dartPrev'); if(wEl) wEl.style.display = 'none'; }
+    }
     $('cutin').addEventListener('click', function(){ hideCutin(); });
     $('cutin').addEventListener('pointerdown', function(e){ e.stopPropagation(); hideCutin(); });
     /* ---- cut-in preview gallery: replays any award's cut-in (with voice)
@@ -6327,8 +6463,8 @@
       }
       refreshMyCardUI(); refreshOppCardUI();
     })();
-    $('optionsPartsBtn').addEventListener('click', function(){ sfx('click'); $('partsOverlay').hidden = false; });
-    $('partsBtn').addEventListener('click', function(){ sfx('click'); $('partsOverlay').hidden = false; });
+    $('optionsPartsBtn').addEventListener('click', function(){ sfx('click'); $('partsOverlay').hidden = false; initDartPreview(); });
+    $('partsBtn').addEventListener('click', function(){ sfx('click'); $('partsOverlay').hidden = false; initDartPreview(); });
     $('partsClose').addEventListener('click', function(){ sfx('click'); $('partsOverlay').hidden = true; });
     $('partsOverlay').addEventListener('click', function(e){ if(e.target === this) this.hidden = true; });
     /* ---- background theme chips (club stays the default) ---- */
