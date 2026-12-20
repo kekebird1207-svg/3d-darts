@@ -480,7 +480,7 @@
       .lp-speed i{ display:block; height:3px; border-radius:2px; background:linear-gradient(90deg, rgba(255,117,24,0), #ff7518); }
       .lp-speed i:nth-child(1){ width:26px; } .lp-speed i:nth-child(2){ width:18px; } .lp-speed i:nth-child(3){ width:11px; }
       .lp-main{
-        margin:2px 0 0; font-size:clamp(34px, min(12vw, 10.5dvh), 66px); font-weight:900; font-style:italic; line-height:1.02; letter-spacing:.01em;
+        margin:2px 0 0; font-size:clamp(30px, min(10.6vw, 10.5dvh), 60px); font-weight:900; font-style:italic; line-height:1.02; letter-spacing:.01em;
         transform:skewX(-5deg); white-space:nowrap;
         background:linear-gradient(180deg, #fff3b0 0%, #ffc21f 22%, #ff7518 48%, #ff2d20 76%, #c1000f 100%);
         -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
@@ -511,7 +511,7 @@
         text-shadow:0 0 8px rgba(87,200,255,.75), 0 0 20px rgba(46,123,255,.6), 0 1px 6px rgba(0,0,0,.8);
       }
       .ld-main{
-        margin:2px 0 0; font-size:clamp(32px, min(11.5vw, 10dvh), 62px); font-weight:800; line-height:1.06; letter-spacing:.05em; white-space:nowrap;
+        margin:2px 0 0; font-size:clamp(28px, min(10.1vw, 10dvh), 56px); font-weight:800; line-height:1.06; letter-spacing:.05em; white-space:nowrap;
         position:relative; z-index:1;
         background:linear-gradient(180deg, #ffffff 0%, #d9f3ff 34%, #7cc4ff 66%, #2e7bff 100%);
         -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
@@ -1547,7 +1547,6 @@
             <div class="logoVariant logoP">
               <div class="lp-top">
                 <svg class="lp-flameIcon" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lpFlameGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c1000f"/><stop offset=".55" stop-color="#ff3d00"/><stop offset="1" stop-color="#ffc21f"/></linearGradient></defs><path d="M12.7 1.8c.5 3.9-1.1 5.9-2.7 7.7-1.4 1.6-2.4 3.1-2.4 5.1a4.9 4.9 0 0 0 9.8 0c0-1.7-.7-3-1.5-4.3-.5 1-1.2 1.8-2.1 2.4.3-3.4-.1-7.4-1.1-10.9z" fill="url(#lpFlameGrad)"/><path d="M12.4 12.2c.9 1.3 2.1 2.4 2.1 4a2.3 2.3 0 0 1-4.6 0c0-1.6 1.4-2.6 2.5-4z" fill="#ffe259"/></svg>
-                <span class="lp-club">DARTS CLUB</span>
                 <span class="lp-speed" aria-hidden="true"><i></i><i></i><i></i></span>
               </div>
               <h1 class="lp-main"><span class="lp-num">DARTS</span> ARENA</h1>
@@ -1560,7 +1559,7 @@
             <div class="logoVariant logoD">
               <svg class="ld-orbit" viewBox="0 0 340 130" aria-hidden="true"><ellipse cx="170" cy="65" rx="158" ry="46" fill="none" stroke="rgba(125,182,255,.55)" stroke-width="1.5" transform="rotate(-8 170 65)"/><ellipse cx="170" cy="65" rx="118" ry="29" fill="none" stroke="rgba(174,230,255,.32)" stroke-width="1" transform="rotate(6 170 65)"/><circle cx="36" cy="36" r="3" fill="#aee6ff"/><circle cx="305" cy="28" r="2.4" fill="#ffffff"/><circle cx="290" cy="98" r="2" fill="#7db6ff"/><circle cx="52" cy="100" r="1.8" fill="#7db6ff"/></svg>
               <span class="ld-star s1" aria-hidden="true"></span><span class="ld-star s2" aria-hidden="true"></span><span class="ld-star s3" aria-hidden="true"></span><span class="ld-star s4" aria-hidden="true"></span>
-              <div class="ld-top"><span class="ld-club">DARTS CLUB</span></div>
+              <div class="ld-top" aria-hidden="true"></div>
               <h1 class="ld-main"><span class="ld-num">DARTS</span> ARENA</h1>
               <div class="ld-bottom">
                 <span class="ld-chip">ver.D</span>
@@ -1697,7 +1696,7 @@
             <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.32</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.33</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1865,7 +1864,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.32';
+    var BUILD_ID = '20261220.33';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
