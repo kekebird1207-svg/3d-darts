@@ -1605,7 +1605,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.17</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.18</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1770,7 +1770,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.17';
+    var BUILD_ID = '20261220.18';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -4758,8 +4758,8 @@
       { id:'noa',    label:'ノア' },
       { id:'haruto', label:'ハルト' },
       { id:'kaito',  label:'カイト' },
-      { id:'all',    label:'みんな' },
-      { id:'dart',   label:'ダーツ' }
+      { id:'mio2',   label:'びっくり' },
+      { id:'yuna2',  label:'くやしい' }
     ];
     var STAMP_WORD = [
       { id:'nice',    label:'ナイス！' },
@@ -4785,7 +4785,7 @@
           s.textContent = d ? d.label : '？';
           if(img.parentNode) img.parentNode.replaceChild(s, img);
         };
-        var fb = (id === 'all') ? 'mio' : id;
+        var fb = (id === 'mio2') ? 'mio' : (id === 'yuna2') ? 'yuna' : id;
         img.src = 'assets/chars/' + fb + '_alpha.webp' + ((fb === 'yuna' || fb === 'noa') ? '?v=ic2' : '');
       };
     }
