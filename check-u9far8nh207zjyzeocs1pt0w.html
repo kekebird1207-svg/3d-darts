@@ -1155,6 +1155,80 @@
         #cineTop,#cineBottom{ transition:none; }
         #app{ transition:none; }
       }
+
+      /* ---------- Stamps (online versus) ---------- */
+      #stampBtn{
+        position:absolute; right:10px; z-index:8;
+        bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 128px);
+        display:none; align-items:center; gap:6px;
+        padding:9px 13px; border-radius:999px; border:2px solid rgba(255,255,255,.85);
+        background:linear-gradient(180deg,#ff7a59,#e0483e); color:#fff;
+        font-size:13px; font-weight:900; letter-spacing:.03em;
+        box-shadow:0 6px 18px rgba(0,0,0,.45); cursor:pointer;
+      }
+      #stampBtn:active{ transform:scale(.95); }
+      #stampBtn.cool{ opacity:.45; }
+      #stampPop{
+        position:absolute; left:50%; top:calc(env(safe-area-inset-top,0px) + 148px); z-index:13;
+        transform:translateX(-50%); text-align:center; pointer-events:none;
+      }
+      #stampPop[hidden]{ display:none; }
+      #stampPop.show{ animation:stampIn 2.3s ease forwards; }
+      @keyframes stampIn{
+        0%{ opacity:0; transform:translateX(-50%) scale(.5) rotate(-6deg); }
+        10%{ opacity:1; transform:translateX(-50%) scale(1.1) rotate(2deg); }
+        16%{ transform:translateX(-50%) scale(1) rotate(0deg); }
+        82%{ opacity:1; } 100%{ opacity:0; transform:translateX(-50%) scale(.96); }
+      }
+      #stampPop .stampPopImg{ width:118px; height:118px; object-fit:contain; filter:drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
+      #stampPop .stampDisc{ width:118px; height:118px; font-size:17px; }
+      .stampDisc{
+        display:inline-flex; align-items:center; justify-content:center; border-radius:50%;
+        background:radial-gradient(circle at 35% 32%, rgba(255,255,255,.8), rgba(255,255,255,0) 46%), #4a86e8;
+        color:#fff; font-weight:900; padding:6px; text-align:center; line-height:1.25;
+      }
+      #stampPop .stampPopWord{
+        display:inline-block; font-size:26px; font-weight:900; color:#10240f; background:#ffe45e;
+        border:2.5px solid rgba(0,0,0,.8); border-radius:16px; padding:10px 18px;
+        box-shadow:0 8px 22px rgba(0,0,0,.5);
+      }
+      #stampPop .stampPopName{
+        margin-top:6px; display:inline-block; font-size:12px; font-weight:800; color:#fff;
+        background:rgba(10,14,20,.78); border:1px solid rgba(255,255,255,.35);
+        padding:3px 10px; border-radius:999px;
+      }
+      #stampPanelBg{ position:absolute; inset:0; z-index:29; background:rgba(4,6,10,.35); }
+      #stampPanelBg[hidden]{ display:none; }
+      #stampPanel{
+        position:absolute; left:0; right:0; bottom:0; z-index:30;
+        background:var(--panel); border-top:1px solid var(--panel-line);
+        border-radius:18px 18px 0 0;
+        padding:12px 14px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);
+        box-shadow:0 -12px 34px rgba(0,0,0,.5);
+      }
+      #stampPanel[hidden]{ display:none; }
+      .stampPanelHead{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:900; margin-bottom:10px; }
+      .stampPanelHead #stampNote{ font-size:11.5px; font-weight:700; color:var(--accent); }
+      .stampPanelHead #stampClose{ margin-left:auto; width:34px; height:34px; border-radius:50%; border:1px solid var(--panel-line); background:rgba(255,255,255,.08); color:#fff; font-size:17px; font-weight:900; cursor:pointer; }
+      #stampGrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+      .stampCell{
+        display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 4px 6px;
+        border-radius:14px; border:1px solid var(--panel-line); background:rgba(255,255,255,.05); cursor:pointer;
+      }
+      .stampCell:active{ transform:scale(.95); }
+      .stampCell .stampImgWrap img{ width:64px; height:64px; object-fit:contain; }
+      .stampCell .stampImgWrap .stampDisc{ width:64px; height:64px; font-size:12px; }
+      .stampCellLabel{ font-size:12px; font-weight:800; color:var(--ink); }
+      .stampWordsTitle{ font-size:11px; font-weight:800; color:var(--ink-dim); margin:12px 0 6px; }
+      #stampWords{ display:flex; flex-wrap:wrap; gap:7px; }
+      .stampWord{
+        padding:8px 13px; border-radius:999px; border:1px solid var(--panel-line);
+        background:rgba(255,255,255,.07); color:var(--ink); font-size:13.5px; font-weight:800; cursor:pointer;
+      }
+      .stampWord:active{ transform:scale(.95); }
+      @media (prefers-reduced-motion: reduce){
+        #stampPop.show{ animation-duration:.01s; }
+      }
     </style>
   </head>
   <body>
@@ -1183,6 +1257,15 @@
       <div id="terrScore"><span class="tchip me" id="terrMe">あなた 0</span><span class="tchip cpu" id="terrCpu">CPU 0</span></div>
       <div id="netScore"><span class="tchip me" id="netMe">あなた 0</span><span class="tchip cpu" id="netOpp">相手 0</span></div>
       <div id="oppCardHud" style="display:none"></div>
+      <button id="stampBtn" style="display:none" aria-label="スタンプを送る"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="3" fill="#fff"/><path d="M8 16 L6.5 21 L13 16 Z" fill="#fff"/></svg><span>スタンプ</span></button>
+      <div id="stampPop" hidden></div>
+      <div id="stampPanelBg" hidden></div>
+      <div id="stampPanel" hidden>
+        <div class="stampPanelHead"><span>スタンプ</span><span id="stampNote"></span><button id="stampClose" aria-label="閉じる">×</button></div>
+        <div id="stampGrid"></div>
+        <div class="stampWordsTitle">ひとこと</div>
+        <div id="stampWords"></div>
+      </div>
       <div id="zero1Score" hidden>
         <div class="z1card" id="z1MeCard"><div class="z1name">あなた</div><div class="z1num" id="z1Me">501</div></div>
         <div class="z1mid">ROUND<br><span id="z1Round">1</span></div>
@@ -1522,7 +1605,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.16</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.17</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1687,7 +1770,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.16';
+    var BUILD_ID = '20261220.17';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -4657,6 +4740,164 @@
     function feverShow(title, sub, tier){
       personaShow(title, sub, tier || 2, findCutinEntry(title));
     }
+    /* ================= STAMPS (online versus) =================
+       In-match stamps over the same PeerJS pipe: { t:'stamp', kind, id }.
+       Main set = 9 SD (chibi) character stamps, art served from
+       stamps/sd_<id>.png (produced separately). Until a file exists,
+       the picker and the popup fall back to the character's card art,
+       then to a labelled disc, so the feature works end to end before
+       the SD art lands. Word stamps are a secondary row.
+       This module sits OUTSIDE the net block on purpose: the 2-4
+       player patch splices the whole net block, and its onNetData
+       relays 'stamp' messages to the same receiveStamp() here. */
+    var STAMP_SD = [
+      { id:'mio',    label:'ミオ' },
+      { id:'rei',    label:'レイ' },
+      { id:'saki',   label:'サキ' },
+      { id:'yuna',   label:'ユナ' },
+      { id:'noa',    label:'ノア' },
+      { id:'haruto', label:'ハルト' },
+      { id:'kaito',  label:'カイト' },
+      { id:'all',    label:'みんな' },
+      { id:'dart',   label:'ダーツ' }
+    ];
+    var STAMP_WORD = [
+      { id:'nice',    label:'ナイス！' },
+      { id:'sugoi',   label:'すごい！' },
+      { id:'atoos',   label:'あと少し' },
+      { id:'maitta',  label:'まいった' },
+      { id:'ganbare', label:'がんばれ' },
+      { id:'otsu',    label:'おつかれさま' }
+    ];
+    var STAMP_CD_MS = 3000;
+    var stampLastSent = 0;
+    var stampQueue = [];
+    var stampShowing = false;
+    function stampSdDef(id){ for(var i = 0; i < STAMP_SD.length; i++) if(STAMP_SD[i].id === id) return STAMP_SD[i]; return null; }
+    function stampWordDef(id){ for(var i = 0; i < STAMP_WORD.length; i++) if(STAMP_WORD[i].id === id) return STAMP_WORD[i]; return null; }
+    function stampImgSrc(id){ return 'stamps/sd_' + id + '.png'; }
+    function stampFallbackImg(img, id){
+      img.onerror = function(){
+        img.onerror = function(){
+          var s = document.createElement('span');
+          s.className = 'stampDisc';
+          var d = stampSdDef(id);
+          s.textContent = d ? d.label : '？';
+          if(img.parentNode) img.parentNode.replaceChild(s, img);
+        };
+        var fb = (id === 'all') ? 'mio' : id;
+        img.src = 'assets/chars/' + fb + '_alpha.webp' + ((fb === 'yuna' || fb === 'noa') ? '?v=ic2' : '');
+      };
+    }
+    function stampBuildPanel(){
+      var grid = $('stampGrid');
+      if(grid && !grid.children.length){
+        grid.innerHTML = STAMP_SD.map(function(s){
+          return '<button class="stampCell" data-sd="' + s.id + '"><span class="stampImgWrap"><img alt="" draggable="false"></span><span class="stampCellLabel">' + s.label + '</span></button>';
+        }).join('');
+        Array.prototype.forEach.call(grid.querySelectorAll('.stampCell'), function(btn){
+          var id = btn.getAttribute('data-sd');
+          var img = btn.querySelector('img');
+          stampFallbackImg(img, id);
+          img.src = stampImgSrc(id);
+          btn.addEventListener('click', function(){ sfx('click'); sendStamp('sd', id); });
+        });
+      }
+      var wr = $('stampWords');
+      if(wr && !wr.children.length){
+        wr.innerHTML = STAMP_WORD.map(function(w){ return '<button class="stampWord" data-word="' + w.id + '">' + w.label + '</button>'; }).join('');
+        Array.prototype.forEach.call(wr.querySelectorAll('.stampWord'), function(btn){
+          btn.addEventListener('click', function(){ sfx('click'); sendStamp('word', btn.getAttribute('data-word')); });
+        });
+      }
+    }
+    function stampSenderName(msg){
+      if(msg && typeof msg.seat === 'number' && typeof netSeatName === 'function') return netSeatName(msg.seat);
+      return (typeof NET !== 'undefined' && NET.oppCard && NET.oppCard.name) || '相手';
+    }
+    function showStampPop(item){
+      var pop = $('stampPop'); if(!pop) return;
+      stampShowing = true;
+      if(item.kind === 'sd'){
+        pop.innerHTML = '<img class="stampPopImg" alt="" draggable="false"><br><div class="stampPopName">' + escHtml(item.name || '相手') + '</div>';
+        var img = pop.querySelector('.stampPopImg');
+        stampFallbackImg(img, item.id);
+        img.src = stampImgSrc(item.id);
+      } else {
+        var w = stampWordDef(item.id);
+        pop.innerHTML = '<div class="stampPopWord">' + escHtml(w ? w.label : '') + '</div><br><div class="stampPopName">' + escHtml(item.name || '相手') + '</div>';
+      }
+      pop.hidden = false;
+      pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show');
+      setTimeout(function(){
+        pop.classList.remove('show'); pop.hidden = true; stampShowing = false;
+        if(stampQueue.length) showStampPop(stampQueue.shift());
+      }, 2300);
+    }
+    function receiveStamp(msg){
+      if(!msg) return;
+      var kind = msg.kind, id = msg.id;
+      if(kind === 'sd'){ if(!stampSdDef(id)) return; }
+      else if(kind === 'word'){ if(!stampWordDef(id)) return; }
+      else return;
+      if(stampQueue.length >= 3) stampQueue.shift();
+      stampQueue.push({ kind: kind, id: id, name: stampSenderName(msg) });
+      if(!stampShowing) showStampPop(stampQueue.shift());
+    }
+    function sendStamp(kind, id){
+      if(kind === 'sd'){ if(!stampSdDef(id)) return; }
+      else if(kind === 'word'){ if(!stampWordDef(id)) return; }
+      else return;
+      var now = Date.now();
+      if(now - stampLastSent < STAMP_CD_MS){
+        var note = $('stampNote');
+        if(note){ note.textContent = '少し待ってね'; setTimeout(function(){ note.textContent = ''; }, 1200); }
+        return;
+      }
+      stampLastSent = now;
+      stampSyncCd();
+      var msg = { t:'stamp', kind: kind, id: id };
+      if(typeof NET !== 'undefined' && typeof NET.mySeat === 'number') msg.seat = NET.mySeat;
+      netSend(msg);
+      if(stampQueue.length >= 3) stampQueue.shift();
+      stampQueue.push({ kind: kind, id: id, name: 'あなた' });
+      if(!stampShowing) showStampPop(stampQueue.shift());
+      stampClosePanel();
+    }
+    function stampSyncCd(){
+      var b = $('stampBtn'); if(!b) return;
+      b.classList.toggle('cool', (Date.now() - stampLastSent) < STAMP_CD_MS);
+    }
+    function stampOpenPanel(){
+      stampBuildPanel();
+      var p = $('stampPanel'); if(p) p.hidden = false;
+      var bg = $('stampPanelBg'); if(bg) bg.hidden = false;
+    }
+    function stampClosePanel(){
+      var p = $('stampPanel'); if(p) p.hidden = true;
+      var bg = $('stampPanelBg'); if(bg) bg.hidden = true;
+    }
+    (function(){
+      var b = $('stampBtn');
+      if(b) b.addEventListener('click', function(){
+        sfx('click');
+        var p = $('stampPanel');
+        if(p && !p.hidden) stampClosePanel(); else stampOpenPanel();
+      });
+      var bg = $('stampPanelBg'); if(bg) bg.addEventListener('click', stampClosePanel);
+      var cl = $('stampClose'); if(cl) cl.addEventListener('click', function(){ sfx('click'); stampClosePanel(); });
+      setInterval(function(){
+        var on = false;
+        try{
+          on = (typeof NET !== 'undefined') && !!NET.active && (typeof G !== 'undefined') && !!G && !!G.net
+            && $('titleOverlay').hidden && $('resultOverlay').hidden && $('netOverlay').hidden && $('dcOverlay').hidden;
+        }catch(e){}
+        var btn = $('stampBtn'); if(btn) btn.style.display = on ? 'flex' : 'none';
+        if(!on) stampClosePanel();
+        stampSyncCd();
+      }, 400);
+    })();
+
     /* ================= ONLINE VERSUS (PeerJS / WebRTC, no game server) ====
        Turn-based: the thrower sends each dart's landing point as it lands;
        the other side replays the same throw (animation, cine, awards) and
@@ -4730,6 +4971,9 @@
       else if(msg.t === 'card'){
         NET.oppCard = msg.card ? sanitizeCard(msg.card) : defaultCard();
         refreshOppCardUI();
+      }
+      else if(msg.t === 'stamp'){
+        receiveStamp(msg);
       }
       else if(msg.t === 'dart'){
         NET.remoteQueue.push(msg);
