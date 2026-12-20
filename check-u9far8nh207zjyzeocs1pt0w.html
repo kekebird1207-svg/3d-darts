@@ -1506,7 +1506,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.9</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.10</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1666,7 +1666,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.9';
+    var BUILD_ID = '20261220.10';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -1963,6 +1963,12 @@
     var bgmSrc = null, bgmGain = null;
     var stingGain = null, stingBase = 0.95, duckOn = false;
     var DUCK_STING = 0.2239; /* -13 dB */
+    /* Per-tier stinger base gains: the masters put the impact at
+       t=0 with a head 6-8 dB hotter than the file average (tier 3
+       head RMS -12.9 dBFS, peak -2.5 dBFS), so a flat gain blasted
+       the award's opening. These level the heads to about
+       -20 dBFS effective, just under the award voices. */
+    var STING_GAIN = { '1': 0.90, '2': 0.78, '3': 0.52 };
     var DUCK_BGM = 0.1585;   /* -16 dB */
     function loadGuitarSe(){
       if(gtrLoading || gtrReady) return;
@@ -1987,6 +1993,7 @@
     function playGtrStinger(tier){
       var ac = audio(); if(!ac) return;
       var buf = gtrBufs[tier]; if(!buf) return;
+      stingBase = STING_GAIN[tier] || 0.75;
       var src = ac.createBufferSource(); src.buffer = buf;
       var g = ac.createGain();
       g.gain.value = duckOn ? stingBase * DUCK_STING : stingBase;
