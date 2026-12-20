@@ -1685,7 +1685,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.13';
+    var BUILD_ID = '20261220.14';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -3753,7 +3753,11 @@
       { match:'THREE IN A BED', char:'mio', variant:'bed', name:'ミオ', file:'three_in_a_bed_mio.mp3', line:'スリーインアベッド！ 同じ数字に3本、すごい！' },
       { match:'HAT TRICK', char:'rei', variant:'capture', name:'レイ', file:'hat_trick_rei.mp3', line:'ハットトリック。ブル3本、完璧' },
       { match:'制圧', char:'rei', variant:'capture', name:'レイ', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' },
-      { match:'奪取', char:'rei', variant:'capture', name:'レイ', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' }
+      { match:'奪取', char:'rei', variant:'capture', name:'レイ', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' },
+      { match:'制圧', char:'mio', variant:'capture', name:'ミオ', file:'capture_mio.mp3', line:'せいあつ！ ここ、取っちゃった！' },
+      { match:'奪取', char:'mio', variant:'capture', name:'ミオ', file:'capture_mio.mp3', line:'せいあつ！ ここ、取っちゃった！' },
+      { match:'制圧', char:'saki', variant:'capture', name:'サキ', file:'capture_saki.mp3', line:'制圧！ すっごい、ここ取れたね！' },
+      { match:'奪取', char:'saki', variant:'capture', name:'サキ', file:'capture_saki.mp3', line:'制圧！ すっごい、ここ取れたね！' }
     ];
     /* ---- award -> cut-in cast, held PER RULE TYPE ----
        Phoenix keeps the Mio / Rei / Saki list above. Dartslive has its
@@ -3763,8 +3767,10 @@
        cast (single shared Audio element, voice/<file>.mp3): Yuna —
        THREE IN THE BLACK / HIGH TON / TON 80 / THREE IN A BED /
        WHITE HORSE / HIGH OUT, Noa — LOW TON / HAT TRICK / ONE BULL /
-       COUNT / capture (Noa's 制圧 and 奪取 share capture_noa.mp3, just
-       as Rei's two entries share capture_rei.mp3). No dartslive entry
+       COUNT / capture (each character's 制圧 and 奪取 entries share
+       that character's capture voice file). Kunitori captures rotate
+       across the whole cast of the active rule type — see the capture
+       branch in findCutinEntry(). No dartslive entry
        stays file:null + noVoice:true any more.
        findCutinEntry() and the gallery both read through CUTIN_CAST,
        so the two rule types never share entries. */
@@ -3780,7 +3786,9 @@
       { match:'ONE BULL', char:'noa', variant:'ton80', name:'ノア', file:'one_bull_noa.mp3', line:'ワンブル…ぽとっと、いい所' },
       { match:' COUNT', char:'noa', variant:'bed', name:'ノア', file:'count_noa.mp3', line:'カウント…マークいっぱい。こつこつ、えらいね' },
       { match:'制圧', char:'noa', variant:'capture', name:'ノア', file:'capture_noa.mp3', line:'制圧…ここ、もらったね' },
-      { match:'奪取', char:'noa', variant:'capture', name:'ノア', file:'capture_noa.mp3', line:'制圧…ここ、もらったね' }
+      { match:'奪取', char:'noa', variant:'capture', name:'ノア', file:'capture_noa.mp3', line:'制圧…ここ、もらったね' },
+      { match:'制圧', char:'yuna', variant:'capture', name:'ユナ', file:'capture_yuna.mp3', line:'せいあつ！ ここ、もらっちゃった！' },
+      { match:'奪取', char:'yuna', variant:'capture', name:'ユナ', file:'capture_yuna.mp3', line:'せいあつ！ ここ、もらっちゃった！' }
     ];
     var CUTIN_CAST = { phoenix: CUTIN_LINES, dartslive: DL_CUTIN_LINES };
     function cutinLinesForRule(){ return CUTIN_CAST[awardRule] || CUTIN_LINES; }
@@ -4145,6 +4153,18 @@
     function findCutinEntry(title){
       if(!title) return null;
       var lines = cutinLinesForRule();
+      /* Kunitori captures rotate across the whole cast of the active
+         rule type: any title containing 制圧 / 奪取 picks one of that
+         cast's capture entries at random, so Rei / Noa no longer
+         celebrate every capture alone. (The preview gallery passes
+         its entry explicitly and never comes through here.) */
+      if(title.indexOf('制圧') >= 0 || title.indexOf('奪取') >= 0){
+        var caps = [];
+        for(var ci=0; ci<lines.length; ci++){
+          if(lines[ci].match === '制圧' || lines[ci].match === '奪取') caps.push(lines[ci]);
+        }
+        if(caps.length) return caps[Math.floor(Math.random() * caps.length)];
+      }
       for(var i=0;i<lines.length;i++){ if(title.indexOf(lines[i].match) >= 0) return lines[i]; }
       return null;
     }
@@ -6356,9 +6376,10 @@
         grid.innerHTML = '';
         var seen = {};
         cutinLinesForRule().forEach(function(entry){
-          /* de-dupe only on a real voice file (phoenix 制圧/奪取 share
-             capture_rei.mp3 and show once; Noa's 制圧/奪取 likewise
-             share capture_noa.mp3 and show once). Every other voice
+          /* de-dupe only on a real voice file (each character's
+             制圧/奪取 pair shares one capture voice file and shows
+             once, so every cast member gets one capture button).
+             Every other voice
              file is unique, so each remaining entry de-dupes to itself
              and gets its own gallery button. */
           if(entry.file){ if(seen[entry.file]) return; seen[entry.file] = 1; }
