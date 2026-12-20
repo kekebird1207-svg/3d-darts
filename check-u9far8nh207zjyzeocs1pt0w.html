@@ -1511,7 +1511,7 @@
           <div class="rules">
             <b>投げ方</b>：画面をドラッグして狙い、そのまま指を上に弾く（フリック）と投げます。<b>緑の丸が今離した時に当たる場所</b>で、スワイプ中も指の軌跡と一緒に動くので、丸の色が緑の時に離せば狙い通り当たります。パワーの緑ゾーンは広めで、多少弱くても強くても大きくは外れません。キーボードは矢印キーで照準、スペースで投げられます。<br>
             <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。<br>
-            <b>アワード</b><span id="ruleAwardDesc">（ver.P の定義・複数同時成立）：インナーブル3本＝インナーブル×3、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152〜179点＝HIGH TON（180点はTON 80のみ）、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。</span><br>
+            <b>アワード</b><span id="ruleAwardDesc">（ver.P の定義・複数同時成立）：インナーブル3本＝インナーブル×3、ブル3本＝HAT TRICK、トリプル20×3本＝TON 80、同じ数字のトリプル/ダブル3本（混合可・シングルは不可）＝THREE IN A BED、3本合計152〜179点＝HIGH TON（180点はTON 80のみ）、101点以上＝LOW TON。成立したアワードは全部カウントされ、一番大きい物がメイン演出になります。</span><br><span style="font-size:11.5px;color:var(--ink-dim)">※アワードの定義はバージョンによって異なります。ここには、選択中のバージョン（アワード判定）の定義を表示しています。</span><br>
             <b>カウントアップ</b>：3本 × 8ラウンドの合計点勝負。<span id="ruleCountupDesc">アワードはver.P の定義で複数同時成立します。</span><br>
             <b>クリケットカウントアップ</b>（ver.P の「CRICKET COUNT-UP」）：対象ナンバーは20・19・18・17・16・15・ブルのみ（他は0点・0マーク）。シングル1マーク／ダブル2マーク／トリプル3マーク、ブルはアウター1マーク・インナー2マーク。得点はナンバー×倍率、ブルはアウター25点・インナー50点。3マークでそのナンバーはクローズ表示になります。<b>WHITE HORSE</b>＝<span id="ruleWhiteHorseDesc">15〜20の異なるクリケットナンバー3つへトリプルを1本ずつ（ブルは対象外、マーク済みかどうかは不問）</span>。<span id="ruleMarkDesc"><b>MARKアワード</b>＝1ラウンドの合計が5マーク以上で「5 MARK〜9 MARK」、9マークが最高で、WHITE HORSEと同時成立もあります。</span><br>
             <b>サバイバル</b>：呼ばれる的を外すとライフ減。当て続けてスコアを伸ばすエンドレス。<br>
@@ -1520,7 +1520,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.12</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.13</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1685,7 +1685,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.12';
+    var BUILD_ID = '20261220.13';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -6438,7 +6438,7 @@
     })();
     $('menuBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
     /* ---- options sheet + dart-parts sheet (title & in-game) ---- */
-    $('optionsBtn').addEventListener('click', function(){ sfx('click'); $('optionsOverlay').hidden = false; });
+    $('optionsBtn').addEventListener('click', function(){ sfx('click'); if(typeof renderRuleTexts === 'function') renderRuleTexts(); $('optionsOverlay').hidden = false; });
     $('optionsClose').addEventListener('click', function(){ sfx('click'); $('optionsOverlay').hidden = true; });
     $('optionsOverlay').addEventListener('click', function(e){ if(e.target === this) this.hidden = true; });
     $('optionsCardBtn').addEventListener('click', function(){ sfx('click'); refreshMyCardUI(); $('mycardOverlay').hidden = false; });
