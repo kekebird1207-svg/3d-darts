@@ -1624,7 +1624,7 @@
             <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.22</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.23</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1791,7 +1791,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.22';
+    var BUILD_ID = '20261220.23';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -4511,6 +4511,25 @@
       if(maleDedWaiters[key]) maleDedWaiters[key].push(cb);
       else cb(maleDedState[key] === 'ok');
     }
+    /* ---- Rejected male poses (owner review 2026-12-20): the awards
+       listed in MALE_ART_RANDOM no longer show their dedicated frame.
+       maleArtVariant() swaps ONLY the picture for a random pick from
+       the same performer's approved frames (MALE_ART_POOL); the entry
+       itself — voice file, subtitle line, name — is untouched, so the
+       award still speaks and reads as itself. ---- */
+    var MALE_ART_POOL = {
+      haruto: ['ton80', 'high_ton', 'low_ton', 'white_horse'],
+      kaito: ['high_ton', 'ton80', 'three_in_a_bed', 'white_horse', 'hat_trick', 'one_bull']
+    };
+    var MALE_ART_RANDOM = {
+      haruto: { three_in_a_bed: 1, hat_trick: 1, inner_bull: 1, capture: 1 },
+      kaito: { three_in_the_black: 1, high_out: 1, low_ton: 1, count: 1, capture: 1 }
+    };
+    function maleArtVariant(char, variant){
+      var pool = MALE_ART_POOL[char], rej = MALE_ART_RANDOM[char];
+      if(pool && rej && rej[variant]) return pool[Math.floor(Math.random() * pool.length)];
+      return variant;
+    }
     /* Yuna's dedicated cut-in frames cycle round-robin (a -> b -> c ->
        a ...): this counter advances by one each time her cut-in is
        shown, so all three adopted frames appear in turn. Noa's two
@@ -4531,8 +4550,10 @@
       ['yuna','noa'].forEach(function(ch){ loadCharCut(ch); });
       /* male cast: warm every dedicated award frame plus the cutout /
          framed fallbacks, so a gender switch never waits on the net */
-      ['inner_bull','white_horse','ton80','high_ton','low_ton','three_in_a_bed','hat_trick','capture'].forEach(function(v){ loadMaleDed('haruto', v); });
-      ['three_in_the_black','high_ton','ton80','three_in_a_bed','white_horse','high_out','low_ton','hat_trick','one_bull','count','capture'].forEach(function(v){ loadMaleDed('kaito', v); });
+      /* only the approved frames are warmed: the rejected dedicated
+         poses (MALE_ART_RANDOM) are never displayed nor preloaded */
+      ['ton80','high_ton','low_ton','white_horse'].forEach(function(v){ loadMaleDed('haruto', v); });
+      ['high_ton','ton80','three_in_a_bed','white_horse','hat_trick','one_bull'].forEach(function(v){ loadMaleDed('kaito', v); });
       ['haruto','kaito'].forEach(function(ch){ loadCharCut(ch); loadCharImg(ch); });
     }, 1500);
     /* ================= PERSONA-STYLE CUT-IN (tiered) =================
@@ -4796,13 +4817,17 @@
              shown through the cutout <img> path (data-cut). Only when
              that frame fails does he fall back to the standing cutout,
              then the framed base illustration — the same chain shape
-             as the female cast. */
-          whenMaleDed(shownChar, shownEntry.variant, function(dedOk){
+             as the female cast. Awards whose dedicated pose was
+             rejected in the owner's review borrow a random approved
+             frame of the same performer instead (maleArtVariant);
+             voice, subtitle and name stay the award's own. */
+          var artVariant = maleArtVariant(shownChar, shownEntry.variant);
+          whenMaleDed(shownChar, artVariant, function(dedOk){
             if(dedOk){
               if(c.getAttribute('data-char') !== shownChar) return;
               if(!c.classList.contains('show') && !c.classList.contains('static')) return;
               var mEl = document.getElementById('cutinCutImg');
-              if(mEl){ mEl.src = maleDedUrl[shownChar + '_' + shownEntry.variant]; mEl.alt = shownEntry.name; }
+              if(mEl){ mEl.src = maleDedUrl[shownChar + '_' + artVariant]; mEl.alt = shownEntry.name; }
               c.setAttribute('data-cut', 'on');
               return;
             }
