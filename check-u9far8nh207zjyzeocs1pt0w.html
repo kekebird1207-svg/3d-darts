@@ -48,8 +48,8 @@
         box-shadow:var(--shadow); backdrop-filter:blur(6px);
       }
       #modePlate{ padding:5px 10px; }
-      #modePlate .mname{ font-weight:800; font-size:clamp(11.5px,3.5vw,13.5px); letter-spacing:.02em; white-space:nowrap; }
-      #modePlate .mround{ font-size:11px; color:var(--ink-dim); font-variant-numeric:tabular-nums; white-space:nowrap; margin-top:1px; }
+      #modePlate .mname{ font-weight:800; font-size:13.5px; letter-spacing:.04em; }
+      #modePlate .mround{ font-size:11px; color:var(--ink-dim); font-variant-numeric:tabular-nums; }
       #scorePlate{ margin-left:auto; text-align:right; padding:5px 11px; }
       #scorePlate .slabel{ font-size:10px; color:var(--ink-dim); letter-spacing:.14em; }
       #scorePlate .sval{ font-size:22px; font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; }
@@ -76,21 +76,6 @@
         font-variant-numeric:tabular-nums;
       }
       .chip b{ color:var(--accent); }
-      /* cricket count-up only: the 7 number chips become one compact
-         strip under the HUD (below the button column), never a tall
-         wrapping block over the board. Other modes do not use .ckchip,
-         so their marksRow layout is unchanged. */
-      #marksRow:has(> .ckchip){
-        left:8px; right:8px; top:calc(env(safe-area-inset-top,0px) + 122px);
-        max-width:none; flex-wrap:nowrap; gap:4px;
-      }
-      .chip.ckchip{
-        flex:1 1 0; min-width:0; text-align:center; white-space:nowrap; overflow:hidden;
-        font-size:11px; padding:3px 1px; letter-spacing:-.03em;
-      }
-      .chip.ckchip.bull{ flex-grow:1.4; }
-      .chip.ckchip.closed{ background:#2e7d4f; border-color:#35c26e; color:#fff; }
-      .chip.ckchip.closed b{ color:#ffe27a; }
       #marksRow .svchip{ display:inline-block; margin:2px 3px; padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:800; color:#fff; background:rgba(18,22,38,.78); box-shadow:var(--shadow); font-variant-numeric:tabular-nums; }
       #marksRow .svtarget{ background:#e8a33c; color:#23180a; }
       #marksRow .svlife{ background:#e0483e; }
@@ -227,24 +212,19 @@
       }
 
       #hitDisplay{
-        position:absolute; left:0; right:0; top:23%; z-index:6; text-align:center; pointer-events:none;
-        opacity:0; transform:scale(.8); padding:0 14px; box-sizing:border-box;
+        position:absolute; left:0; right:0; top:24%; z-index:6; text-align:center; pointer-events:none;
+        opacity:0; transform:scale(.8);
       }
       #hitDisplay.show{ animation:hitpop 1.5s ease forwards; }
       #hitDisplay .hname{
-        font-size:clamp(27px,7.8vw,52px); font-weight:900; letter-spacing:.03em; color:#fff;
+        font-size:clamp(30px,8.5vw,58px); font-weight:900; letter-spacing:.03em; color:#fff;
         text-shadow:0 2px 0 rgba(0,0,0,.35), 0 6px 26px rgba(0,0,0,.65), 0 0 34px rgba(232,179,60,.35);
       }
       #hitDisplay .hpts{
-        font-size:clamp(36px,10vw,68px); font-weight:900; color:var(--accent); line-height:1.05;
+        font-size:clamp(40px,11vw,76px); font-weight:900; color:var(--accent); line-height:1.05;
         text-shadow:0 2px 0 rgba(0,0,0,.35), 0 8px 30px rgba(0,0,0,.7); font-variant-numeric:tabular-nums;
       }
-      #hitDisplay .hsub{
-        font-size:14px; font-weight:700; color:#fff; line-height:1.5; text-shadow:0 2px 10px rgba(0,0,0,.8);
-        width:fit-content; max-width:min(24em,94%); margin:3px auto 0; padding:3px 12px;
-        background:rgba(8,10,18,.5); border-radius:10px;
-      }
-      #hitDisplay .hsub:empty{ display:none; }
+      #hitDisplay .hsub{ font-size:15px; font-weight:700; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.8); }
       #hitDisplay.gold .hname{ color:#ffe27a; }
       @keyframes hitpop{
         0%{ opacity:0; transform:scale(.7); } 12%{ opacity:1; transform:scale(1.06); }
@@ -1697,7 +1677,7 @@
             <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.31</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.28</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1865,7 +1845,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.31';
+    var BUILD_ID = '20261220.29';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -4980,93 +4960,11 @@
         });
     }
 
-
-    /* ---- Award repeat short form: within one match (runId), the
-       FIRST presentation of an award is the full cut-in as always;
-       from the second time on, the same award gets the compact form —
-       the small award banner + award SE (showAward) and a short
-       name-only voice by the same performer (voice/sn_<file>.mp3).
-       Counts are per match: runId increments at every match start, so
-       a new match resets them. Title-screen gallery previews never
-       count (no live game). Seasonal modes suppress regular awards
-       upstream, so they never reach this branch. ---- */
-    var AWARD_SHORT_LINE = {
-      'phoenix_eye_saki.mp3': 'インナーブル×3！',
-      'white_horse_rei.mp3': 'ホワイトホース。',
-      'ton80_mio.mp3': 'トンエイティー！',
-      'high_ton_saki.mp3': 'ハイトン！',
-      'low_ton_mio.mp3': 'ロートン！',
-      'three_in_a_bed_mio.mp3': 'スリーインアベッド！',
-      'hat_trick_rei.mp3': 'ハットトリック。',
-      'capture_rei.mp3': '制圧完了。',
-      'capture_mio.mp3': 'せいあつ！',
-      'capture_saki.mp3': '制圧！',
-      'three_in_the_black_yuna.mp3': 'スリーインザブラック！',
-      'high_ton_yuna.mp3': 'ハイトン！',
-      'ton80_yuna.mp3': 'トンエイティー！',
-      'three_in_a_bed_yuna.mp3': 'スリーインアベッド！',
-      'white_horse_yuna.mp3': 'ホワイトホース！',
-      'high_out_yuna.mp3': 'ハイアウト！',
-      'low_ton_noa.mp3': 'ロートン…',
-      'hat_trick_noa.mp3': 'ハットトリック…',
-      'one_bull_noa.mp3': 'ワンブル…',
-      'count_noa.mp3': 'カウント…',
-      'capture_noa.mp3': '制圧…',
-      'capture_yuna.mp3': 'せいあつ！',
-      'phoenix_haruto.mp3': 'インナーブル×3！',
-      'white_horse_haruto.mp3': 'ホワイトホース！',
-      'ton80_haruto.mp3': 'トンエイティー！',
-      'high_ton_haruto.mp3': 'ハイトン！',
-      'low_ton_haruto.mp3': 'ロートン！',
-      'bed_haruto.mp3': 'スリーインアベッド！',
-      'hat_trick_haruto.mp3': 'ハットトリック！',
-      'capture_haruto.mp3': '制圧完了！',
-      'black_kaito.mp3': 'スリーインザブラック！',
-      'high_ton_kaito.mp3': 'ハイトン！',
-      'ton80_kaito.mp3': 'トンエイティー！',
-      'bed_kaito.mp3': 'スリーインアベッド！',
-      'white_horse_kaito.mp3': 'ホワイトホース！',
-      'high_out_kaito.mp3': 'ハイアウト！',
-      'low_ton_kaito.mp3': 'ロートン！',
-      'hat_trick_kaito.mp3': 'ハットトリック！',
-      'one_bull_kaito.mp3': 'ワンブル！',
-      'count_kaito.mp3': 'カウント！',
-      'capture_kaito.mp3': '制圧！'
-    };
-    var awardRepeatSeen = {}, awardRepeatRun = -1;
-    function awardRepeatKey(title){
-      if(!title) return '';
-      if(title.indexOf('制圧') >= 0 || title.indexOf('奪取') >= 0) return 'capture';
-      var t = String(title).replace(/[!！]+/g, '').replace(/\s+/g, ' ').trim();
-      var m = t.match(/^(\d+) (MARK|COUNT)$/);
-      if(m) return m[2];
-      return t;
-    }
-    function awardShortShow(title, sub, entry){
-      /* no body.cutin-on here: that class hides #awardBanner itself
-         (and the HUD) while a full cut-in is on screen — the short
-         form must stay visible and must not pause the game feel */
-      showAward(title, sub);
-      if(entry && entry.file && !voiceMuted){
-        if(voiceTimer) clearTimeout(voiceTimer);
-        var shortEntry = { char: entry.char, file: 'sn_' + entry.file, line: AWARD_SHORT_LINE[entry.file] || title };
-        voiceTimer = setTimeout(function(){ voiceTimer = 0; playVoice(shortEntry); }, 60);
-      }
-    }
     function personaShow(title, sub, tier, entry){
       tier = tier || personaTierFor(title);
       entry = entry || findCutinEntry(title);
       var c = document.getElementById('cutin'); if(!c) return;
       stopRoundCall(); /* the award wins: silence any round call */
-      /* repeat of an award already shown in this match -> short form */
-      if(G && G.screen === 'play'){
-        if(awardRepeatRun !== runId){ awardRepeatSeen = {}; awardRepeatRun = runId; }
-        var _rk = awardRepeatKey(title);
-        if(_rk){
-          awardRepeatSeen[_rk] = (awardRepeatSeen[_rk] || 0) + 1;
-          if(awardRepeatSeen[_rk] >= 2){ awardShortShow(title, sub, entry); return; }
-        }
-      }
       if(REDUCED){
         showAward(title, sub);
         document.body.classList.add('cutin-on');
@@ -7855,9 +7753,9 @@
     function cricketMarksChips(){
       var parts = CRICKET_KEYS.map(function(k){
         var m = G.cricketMarks[k] || 0;
-        var sym = m >= 3 ? '✕' : m === 2 ? '／｜' : m === 1 ? '／' : '―';
+        var sym = m >= 3 ? '✕ クローズ' : m === 2 ? '／｜ 2' : m === 1 ? '／ 1' : '― 0';
         var label = k === 'BULL' ? 'ブル' : k;
-        return '<span class="chip ckchip' + (k === 'BULL' ? ' bull' : '') + (m >= 3 ? ' closed' : '') + '">' + label + ' <b>' + sym + '</b></span>';
+        return '<span class="chip">' + label + ' <b>' + sym + '</b></span>';
       });
       el.marksRow.innerHTML = parts.join('');
     }
