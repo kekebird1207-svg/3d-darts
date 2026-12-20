@@ -93,6 +93,18 @@
       }
       #netScore .tchip{ font-size:13px; font-weight:800; padding:5px 11px; border-radius:999px; color:#fff; box-shadow:var(--shadow); font-variant-numeric:tabular-nums; }
       #netScore .me{ background:var(--red); } #netScore .cpu{ background:var(--blue); }
+      #netScore{ flex-wrap:wrap; justify-content:flex-end; max-width:min(80vw,460px); }
+      #netScore .tchip.s0{ background:#e0483e; } #netScore .tchip.s1{ background:#4a86e8; }
+      #netScore .tchip.s2{ background:#43b581; } #netScore .tchip.s3{ background:#f5a623; }
+      #netScore .tchip.turn{ outline:2.5px solid #ffd76a; outline-offset:1px; }
+      #netScore .tchip.left{ opacity:.45; }
+      #zero1Score.multi .z1card .z1num{ font-size:29px; }
+      #zero1Score.multi .z1card{ padding:5px 4px 6px; }
+      .z1card.left{ opacity:.45; }
+      .netroster{ display:flex; flex-direction:column; gap:7px; }
+      .netroster .prow2{ display:flex; align-items:center; gap:8px; }
+      .netroster .seatbadge{ flex:0 0 auto; font-size:10.5px; font-weight:900; color:#fff; border-radius:999px; padding:3px 8px; }
+      #netStartBtn[disabled]{ opacity:.45; }
       /* 01 (301/501) versus: Phoenix-style big remaining-points typography */
       #zero1Score{
         position:absolute; top:calc(env(safe-area-inset-top,0px) + 98px); left:10px; right:10px; z-index:5;
@@ -1602,10 +1614,10 @@
             <b>サバイバル</b>：呼ばれる的を外すとライフ減。当て続けてスコアを伸ばすエンドレス。<br>
             <b>ゴースト対戦</b>：カウントアップの記録をコード化。友だちのコードで非同期対戦。<br>
             <b>国取り</b>：日本地図の陣取り戦。CPUと交互に投げ、数字を揃えて領地を奪い合う10ラウンド制。<br>
-            <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
+            <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.18</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.19</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1671,7 +1683,7 @@
       <div class="overlay" id="netOverlay" hidden>
         <div class="card">
           <h2>通信対戦</h2>
-          <div class="msub" style="font-size:12.5px;color:var(--ink-dim);line-height:1.55">モードはホストが選びます。国取りはCPUの代わりに相手プレイヤーと戦います。301／501は01ゲーム（残りを0ちょうどで上がり、ギャラクシー背景）です。</div>
+          <div class="msub" style="font-size:12.5px;color:var(--ink-dim);line-height:1.55">最大4人で対戦できます。モードはホストが選びます。国取りはCPUの代わりに相手プレイヤーと戦います。301／501は01ゲーム（残りを0ちょうどで上がり、ギャラクシー背景）です。</div>
           <div class="prow" style="margin-top:12px"><span class="plabel">モード</span>
             <button class="nchip sel" data-nmode="countup">カウントアップ</button>
             <button class="nchip" data-nmode="cricket">クリケット</button>
@@ -1691,8 +1703,10 @@
           <div class="netstatus" id="netStatus" role="status"></div>
           <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px">
             <div><div style="font-size:11px;font-weight:800;color:var(--ink-dim);margin-bottom:4px">あなたのカード</div><div id="netMyCard"></div></div>
-            <div><div style="font-size:11px;font-weight:800;color:var(--ink-dim);margin-bottom:4px">相手のカード（接続すると届きます）</div><div id="netOppCard"></div></div>
+            <div><div style="font-size:11px;font-weight:800;color:var(--ink-dim);margin-bottom:4px">参加者（最大4人）</div><div class="netroster" id="netRoster"></div></div>
           </div>
+          <button class="bigbtn" id="netStartBtn" style="margin-top:12px" hidden disabled>対戦開始（ホスト）</button>
+          <div class="netwait" id="netLobbyNote" style="margin-top:8px"></div>
           <button class="ghostbtn" id="netClose">やめる</button>
         </div>
       </div>
@@ -1770,7 +1784,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.18';
+    var BUILD_ID = '20261220.19';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -3600,6 +3614,12 @@
     }
     function resultCardsHtml(){
       var mine = playcardHtml(myCard, myStats, true);
+      if(typeof NET !== 'undefined' && typeof G !== 'undefined' && G && G.net && NET.players && NET.players.length > 2){
+        var all = NET.players.slice().sort(function(a, b){ return a.seat - b.seat; }).map(function(p){
+          return p.seat === NET.mySeat ? mine : playcardHtml(p.card, p.card ? p.card.stats : null, true);
+        }).join('');
+        return '<div class="resultCards">' + all + '</div>';
+      }
       if(typeof NET !== 'undefined' && typeof G !== 'undefined' && G && (G.net || G.ghost))
         return '<div class="resultCards">' + mine + playcardHtml(NET.oppCard || defaultCard(), NET.oppCard ? NET.oppCard.stats : null, true) + '</div>';
       return '<div class="resultCards">' + mine + '</div>';
@@ -3619,6 +3639,8 @@
       var hud = $('oppCardHud'); if(hud) hud.innerHTML = html;
       var z = document.querySelector('#z1OppCard .z1name');
       if(z) z.textContent = oc ? oc.name : '相手';
+      var _no = $('netOverlay');
+      if(_no && !_no.hidden && typeof netSyncLobby === 'function') netSyncLobby();
     }
 
     /* ================= Rank & Missions ================= */
@@ -4904,102 +4926,220 @@
        scores it with the same scoreAt(), so both screens stay in sync.
        Everything is gated behind G.net — solo and CPU play never touch it,
        and if the PeerJS CDN failed to load the lobby button just disables. */
-    var NET = { peer:null, conn:null, role:null, code:'', active:false, mode:'countup',
-                starter:'host', gameNo:0, remoteQueue:[], remoteBusy:false, kuniWaiter:null, oppCard:null };
+    var NET = { peer:null, conn:null, conns:{}, role:null, code:'', active:false, mode:'countup',
+                starter:0, gameNo:0, remoteQueue:[], remoteBusy:false, oppCard:null,
+                mySeat:0, players:[], started:false };
     var NET_PREFIX = 'darts-club-3d-';
+    var NET_MAX_PLAYERS = 4;
+    var SEAT_COLORS = ['#e0483e', '#4a86e8', '#43b581', '#f5a623'];
+    var SEAT_HEX = [0xe0483e, 0x4a86e8, 0x43b581, 0xf5a623];
     function netAvailable(){ return typeof Peer !== 'undefined'; }
-    function netSend(obj){ try{ if(NET.conn && NET.conn.open) NET.conn.send(obj); }catch(e){} }
-    function netLocalStarts(){ return NET.role === NET.starter; }
     function netStatus(msg){ var s = $('netStatus'); if(s) s.textContent = msg || ''; }
+    /* ---- transport: the host is the hub. Guests hold one connection to
+       the host; the host keeps one connection per guest seat and relays
+       every message, so 2-4 players stay in sync over the same protocol:
+       hello/seat/roster (lobby), start, dart (seat-stamped), left, bye,
+       rematch/rematchReq. ---- */
+    function netSend(obj){
+      if(NET.role === 'host'){ netBroadcast(obj, -1); return; }
+      try{ if(NET.conn && NET.conn.open) NET.conn.send(obj); }catch(e){}
+    }
+    function netBroadcast(obj, exceptSeat){
+      if(NET.role !== 'host'){ netSend(obj); return; }
+      Object.keys(NET.conns).forEach(function(k){
+        if(parseInt(k, 10) === exceptSeat) return;
+        var c = NET.conns[k];
+        try{ if(c && c.open) c.send(obj); }catch(e){}
+      });
+    }
+    function netSendTo(seat, obj){
+      var c = NET.conns[seat];
+      try{ if(c && c.open) c.send(obj); }catch(e){}
+    }
+    function netLocalStarts(){ return NET.mySeat === NET.starter; }
+    function netPlayer(seat){
+      for(var i = 0; i < NET.players.length; i++) if(NET.players[i].seat === seat) return NET.players[i];
+      return null;
+    }
+    function netSeatName(seat){
+      if(seat === NET.mySeat) return 'あなた';
+      var p = netPlayer(seat);
+      return (p && p.card && p.card.name) || '相手';
+    }
+    function netSeatCard(seat){
+      var p = netPlayer(seat);
+      return (p && p.card) ? p.card : defaultCard();
+    }
+    function netActiveSeats(){
+      return NET.players.filter(function(p){ return !p.left; })
+        .map(function(p){ return p.seat; }).sort(function(a, b){ return a - b; });
+    }
+    /* turn order inside a round: rotation starting at the game's starter */
+    function netTurnOrder(){
+      var seats = netActiveSeats();
+      if(!seats.length) return seats;
+      var idx = seats.indexOf(NET.starter);
+      if(idx < 0) idx = 0;
+      return seats.slice(idx).concat(seats.slice(0, idx));
+    }
+    function netRosterMsg(){
+      return { t:'roster', mode: NET.mode, rule: awardRule,
+               players: NET.players.map(function(p){ return { seat:p.seat, card:p.card, left:!!p.left }; }) };
+    }
+    function netSetPlayers(list){
+      NET.players = (list || []).map(function(p){
+        return { seat: (typeof p.seat === 'number' ? p.seat : 0),
+                 card: p.card ? sanitizeCard(p.card) : defaultCard(), left: !!p.left };
+      }).sort(function(a, b){ return a.seat - b.seat; });
+      var first = null;
+      for(var i = 0; i < NET.players.length; i++){ if(NET.players[i].seat !== NET.mySeat){ first = NET.players[i]; break; } }
+      NET.oppCard = first ? first.card : null;
+    }
+    function netEnsureLegacyChips(){
+      if($('netMe') && $('netOpp')) return;
+      el.netScore.innerHTML = '<span class="tchip me" id="netMe"></span><span class="tchip cpu" id="netOpp"></span>';
+      el.netMe = $('netMe'); el.netOpp = $('netOpp');
+    }
     function updateNetScore(){
       if(!G) return;
+      if(G.net && NET.players.length){
+        var html = '';
+        NET.players.forEach(function(p){
+          var val = (p.seat === NET.mySeat) ? G.total
+            : ((G.netSeats && G.netSeats[p.seat]) ? G.netSeats[p.seat].total : 0);
+          html += '<span class="tchip s' + p.seat + (G.turnSeat === p.seat ? ' turn' : '') + (p.left ? ' left' : '') + '">'
+            + escHtml(netSeatName(p.seat)) + ' ' + val + '</span>';
+        });
+        el.netScore.innerHTML = html;
+        return;
+      }
+      netEnsureLegacyChips();
       el.netMe.textContent = 'あなた ' + G.total;
       el.netOpp.textContent = ((NET.oppCard && NET.oppCard.name) || '相手') + ' ' + (G.oppTotal || 0);
     }
     function netDestroyPeer(){
+      Object.keys(NET.conns).forEach(function(k){ try{ NET.conns[k].close(); }catch(e){} });
+      NET.conns = {};
       try{ if(NET.conn) NET.conn.close(); }catch(e){}
       try{ if(NET.peer) NET.peer.destroy(); }catch(e){}
       NET.conn = null; NET.peer = null;
     }
     function netLeave(sendBye){
       if(sendBye) netSend({ t:'bye' });
-      NET.active = false; NET.remoteQueue = []; NET.remoteBusy = false; NET.kuniWaiter = null; NET.oppCard = null;
+      NET.active = false; NET.started = false; NET.players = [];
+      NET.remoteQueue = []; NET.remoteBusy = false; NET.oppCard = null;
       var _oh1 = $('oppCardHud'); if(_oh1) _oh1.style.display = 'none';
       netDestroyPeer();
       if(el.netScore) el.netScore.style.display = 'none';
       $('zero1Score').hidden = true;
+      netSyncLobby();
     }
-    function netShowDisconnect(){
-      NET.active = false; NET.remoteQueue = []; NET.kuniWaiter = null; NET.oppCard = null;
+    function netShowDisconnect(msg){
+      NET.active = false; NET.started = false; NET.remoteQueue = []; NET.oppCard = null;
       var _oh2 = $('oppCardHud'); if(_oh2) _oh2.style.display = 'none';
       netDestroyPeer();
       if(el.netScore) el.netScore.style.display = 'none';
       $('zero1Score').hidden = true;
+      if(msg){ var dm = $('dcMsg'); if(dm) dm.textContent = msg; }
       var dc = $('dcOverlay'); if(dc) dc.hidden = false;
     }
-    function netWireConn(conn){
-      NET.conn = conn;
-      conn.on('open', function(){
-        if(NET.role === 'host'){
-          netStatus('つながりました！ 対戦を開始します…');
-          setTimeout(function(){
-            netSend({ t:'start', mode: NET.mode, gameNo: 0, starter: 'host', rule: awardRule, card: myCardPayload() });
-            NET.gameNo = 0; NET.starter = 'host';
-            netBeginGame(NET.mode);
-          }, 700);
+    /* ---- lobby roster + host start button ---- */
+    function netSyncLobby(){
+      var ros = $('netRoster');
+      if(ros){
+        if(!NET.players.length){
+          ros.innerHTML = '<div class="netwait">まだ誰も参加していません</div>';
         } else {
-          netStatus('つながりました！ ホストの開始合図を待っています…');
+          ros.innerHTML = NET.players.map(function(p){
+            var badge = p.seat === 0 ? 'ホスト' : 'P' + (p.seat + 1);
+            var tag = (p.seat === NET.mySeat ? 'あなた' : '') + (p.left ? '（離脱）' : '');
+            return '<div class="prow2"><span class="seatbadge" style="background:' + SEAT_COLORS[p.seat] + '">' + badge + '</span>'
+              + '<div style="flex:1;min-width:0">' + playcardHtml(p.card, p.card ? p.card.stats : null, true) + '</div>'
+              + (tag ? '<span class="netwait">' + tag + '</span>' : '') + '</div>';
+          }).join('');
         }
-      });
-      conn.on('data', function(msg){ onNetData(msg); });
-      conn.on('close', function(){ if(NET.active) netShowDisconnect(); });
-      conn.on('error', function(){ netStatus('接続でエラーが起きました。もう一度お試しください。'); });
+      }
+      var btn = $('netStartBtn');
+      if(btn){
+        var n = NET.players.filter(function(p){ return !p.left; }).length;
+        btn.hidden = !(NET.role === 'host' && !NET.started);
+        btn.disabled = n < 2;
+        btn.textContent = '対戦開始（' + n + '人）';
+      }
+      var note = $('netLobbyNote');
+      if(note){
+        if(NET.role === 'host' && !NET.started)
+          note.textContent = NET.players.length >= 2 ? '全員そろわなくても、ホストの判断で開始できます。' : 'ゲストの参加を待っています（あと1人以上で開始できます）。';
+        else if(NET.role === 'guest' && !NET.started && NET.players.length)
+          note.textContent = 'ホストの開始合図を待っています。';
+        else note.textContent = '';
+      }
     }
-    function onNetData(msg){
-      if(!msg || !msg.t) return;
-      if(msg.t === 'start'){
-        NET.mode = msg.mode || 'countup';
-        NET.gameNo = msg.gameNo || 0; NET.starter = msg.starter || 'host';
-        /* host's award rule set governs the session on both screens
-           (skipSave: the guest's own saved preference stays untouched) */
-        if(msg.rule === 'phoenix' || msg.rule === 'dartslive') setAwardRule(msg.rule, true);
-        NET.oppCard = msg.card ? sanitizeCard(msg.card) : defaultCard();
-        netSend({ t:'card', card: myCardPayload() });
-        refreshOppCardUI();
-        netBeginGame(NET.mode);
+    function netHostStart(){
+      if(NET.role !== 'host' || NET.started) return;
+      if(netActiveSeats().length < 2){ netStatus('あと1人以上の参加が必要です。'); return; }
+      NET.gameNo = 0; NET.starter = 0;
+      netBroadcast({ t:'start', mode: NET.mode, gameNo: 0, starterSeat: 0, rule: awardRule,
+        players: NET.players.map(function(p){ return { seat:p.seat, card:p.card, left:!!p.left }; }) }, -1);
+      netBeginGame(NET.mode);
+    }
+    /* ---- host side ---- */
+    function netWireGuestConn(conn){
+      conn._seat = -1;
+      conn.on('data', function(msg){ onNetData(msg, conn); });
+      conn.on('close', function(){ if(conn._seat >= 0) netGuestGone(conn._seat); });
+      conn.on('error', function(){ netStatus('接続でエラーが起きました。'); });
+    }
+    function netGuestGone(seat){
+      delete NET.conns[seat];
+      var p = netPlayer(seat); if(p) p.left = true;
+      if(!NET.started){
+        NET.players = NET.players.filter(function(q){ return q.seat !== seat; });
+        netBroadcast(netRosterMsg(), -1);
+        netSyncLobby();
+        return;
       }
-      else if(msg.t === 'card'){
-        NET.oppCard = msg.card ? sanitizeCard(msg.card) : defaultCard();
-        refreshOppCardUI();
+      netBroadcast({ t:'left', seat: seat }, seat);
+      netMarkLeft(seat);
+    }
+    function netHostHello(conn, msg){
+      if(NET.started){
+        try{ conn.send({ t:'deny', reason:'対戦はすでに始まっています。' }); }catch(e){}
+        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+        return;
       }
-      else if(msg.t === 'stamp'){
-        receiveStamp(msg);
+      if(conn._seat >= 0) return;
+      var used = {}; NET.players.forEach(function(p){ used[p.seat] = 1; });
+      var seat = -1;
+      for(var s = 1; s < NET_MAX_PLAYERS; s++){ if(!used[s]){ seat = s; break; } }
+      if(seat < 0){
+        try{ conn.send({ t:'deny', reason:'部屋が満員です（最大4人）。' }); }catch(e){}
+        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+        return;
       }
-      else if(msg.t === 'dart'){
-        NET.remoteQueue.push(msg);
-        processRemoteQueue();
-      }
-      else if(msg.t === 'rematch'){
-        NET.gameNo = (typeof msg.gameNo === 'number') ? msg.gameNo : NET.gameNo + 1;
-        NET.starter = NET.gameNo % 2 ? 'guest' : 'host';
-        netBeginGame(NET.mode);
-      }
-      else if(msg.t === 'bye'){
-        if(NET.active) netShowDisconnect();
-      }
+      conn._seat = seat;
+      NET.conns[seat] = conn;
+      NET.players.push({ seat: seat, card: msg.card ? sanitizeCard(msg.card) : defaultCard(), left: false });
+      NET.players.sort(function(a, b){ return a.seat - b.seat; });
+      netSendTo(seat, { t:'seat', seat: seat });
+      netBroadcast(netRosterMsg(), -1);
+      netSyncLobby();
+      netStatus('ゲストが参加しました（現在 ' + NET.players.length + '人）。');
     }
     function netHost(){
       if(!netAvailable()) return;
       netDestroyPeer();
-      NET.role = 'host';
+      NET.role = 'host'; NET.mySeat = 0; NET.started = false;
+      NET.players = [{ seat: 0, card: myCardPayload(), left: false }];
       NET.code = String(100000 + Math.floor(Math.random() * 900000));
       $('netCodeBox').hidden = false;
       $('netCodeText').textContent = NET.code;
       netStatus('シグナリングに接続しています…');
+      netSyncLobby();
       try{
         NET.peer = new Peer(NET_PREFIX + NET.code);
-        NET.peer.on('open', function(){ netStatus('待機中… このコードを相手に伝えてね。相手が参加すると自動で始まります。'); });
-        NET.peer.on('connection', function(conn){ netWireConn(conn); });
+        NET.peer.on('open', function(){ netStatus('待機中… このコードを相手に伝えてね。最大3人まで参加できます。'); });
+        NET.peer.on('connection', function(conn){ netWireGuestConn(conn); });
         NET.peer.on('error', function(err){
           if(err && err.type === 'unavailable-id'){ netStatus('コードが重なったみたい。もう一度「部屋を作る」を押してね。'); }
           else netStatus('接続エラー（' + (err && err.type ? err.type : 'network') + '）。通信環境を確認して、もう一度お試しください。');
@@ -5007,29 +5147,134 @@
         NET.peer.on('disconnected', function(){ try{ NET.peer.reconnect(); }catch(e){} });
       }catch(e){ netStatus('接続を開始できませんでした。通常モードでそのまま遊べます。'); }
     }
+    /* ---- guest side ---- */
+    function netWireHostConn(conn){
+      NET.conn = conn;
+      conn.on('open', function(){
+        netSend({ t:'hello', card: myCardPayload() });
+        netStatus('つながりました！ ホストの開始合図を待っています…');
+      });
+      conn.on('data', function(msg){ onNetData(msg, null); });
+      conn.on('close', function(){
+        if(NET.active){ netShowDisconnect(); return; }
+        if(NET.role === 'guest' && NET.peer){
+          NET.players = []; NET.started = false;
+          netStatus('ホストとの接続が切れました。');
+          netSyncLobby();
+        }
+      });
+      conn.on('error', function(){ netStatus('接続でエラーが起きました。もう一度お試しください。'); });
+    }
     function netJoin(){
       if(!netAvailable()) return;
       var code = ($('netCodeInput').value || '').replace(/\D/g, '');
       if(code.length !== 6){ netStatus('6桁のコードを入力してね。'); return; }
       netDestroyPeer();
-      NET.role = 'guest'; NET.code = code;
+      NET.role = 'guest'; NET.code = code; NET.started = false; NET.players = [];
       $('netCodeBox').hidden = true;
       netStatus('部屋を探しています…');
+      netSyncLobby();
       try{
         NET.peer = new Peer();
         NET.peer.on('open', function(){
           var conn = NET.peer.connect(NET_PREFIX + code, { reliable: true });
-          netWireConn(conn);
+          netWireHostConn(conn);
         });
         NET.peer.on('error', function(err){
           if(err && err.type === 'peer-unavailable') netStatus('そのコードの部屋が見つかりませんでした。コードを確認してね。');
-          else netStatus('接続エラー（' + (err && err.type ? err.type : 'network') + '）。もう一度お試しください。');
+          else netStatus('接続エラー（' + (err && err.type ? err.type : 'network') + '）。通信環境を確認して、もう一度お試しください。');
         });
       }catch(e){ netStatus('接続を開始できませんでした。通常モードでそのまま遊べます。'); }
     }
+    /* ---- message dispatch. On the host, `conn` identifies the sender;
+       guests only ever receive from the host (conn = null). ---- */
+    function onNetData(msg, conn){
+      if(!msg || !msg.t) return;
+      var fromSeat = -1;
+      if(NET.role === 'host') fromSeat = conn ? conn._seat : 0;
+      if(msg.t === 'hello'){
+        if(NET.role === 'host' && conn) netHostHello(conn, msg);
+      }
+      else if(msg.t === 'seat'){
+        if(typeof msg.seat === 'number') NET.mySeat = msg.seat;
+      }
+      else if(msg.t === 'roster'){
+        if(NET.role === 'guest'){ netSetPlayers(msg.players); netSyncLobby(); refreshOppCardUI(); }
+      }
+      else if(msg.t === 'deny'){
+        netStatus(msg.reason || '参加できませんでした。');
+        netLeave(false);
+      }
+      else if(msg.t === 'start'){
+        NET.mode = msg.mode || 'countup';
+        NET.gameNo = msg.gameNo || 0; NET.starter = (typeof msg.starterSeat === 'number') ? msg.starterSeat : 0;
+        /* host's award rule set governs the session on every screen
+           (skipSave: each guest's own saved preference stays untouched) */
+        if(msg.rule === 'phoenix' || msg.rule === 'dartslive') setAwardRule(msg.rule, true);
+        netSetPlayers(msg.players);
+        refreshOppCardUI();
+        netBeginGame(NET.mode);
+      }
+      else if(msg.t === 'card'){
+        var cp = netPlayer(NET.role === 'host' ? fromSeat : 0);
+        if(cp && msg.card) cp.card = sanitizeCard(msg.card);
+        if(NET.role === 'host') netBroadcast(netRosterMsg(), -1);
+        refreshOppCardUI(); netSyncLobby();
+      }
+      else if(msg.t === 'stamp'){
+        /* stamps ride the same hub relay as darts: the host stamps the
+           seat, shows the stamp, and passes it to the other guests.
+           receiveStamp() lives outside this block (stamp module). */
+        if(NET.role === 'host'){
+          if(fromSeat > 0) msg.seat = fromSeat;
+          if(typeof receiveStamp === 'function') receiveStamp(msg);
+          if(fromSeat > 0) netBroadcast(msg, fromSeat);
+        }
+        else if(typeof receiveStamp === 'function') receiveStamp(msg);
+      }
+      else if(msg.t === 'dart'){
+        if(NET.role === 'host'){
+          if(fromSeat <= 0) return; /* only seated guests may throw */
+          msg.seat = fromSeat; /* the host stamps the seat; claims are ignored */
+          netBroadcast(msg, fromSeat);
+          NET.remoteQueue.push(msg); processRemoteQueue();
+        } else {
+          NET.remoteQueue.push(msg); processRemoteQueue();
+        }
+      }
+      else if(msg.t === 'left'){
+        netMarkLeft(msg.seat);
+      }
+      else if(msg.t === 'rematch'){
+        NET.gameNo = (typeof msg.gameNo === 'number') ? msg.gameNo : NET.gameNo + 1;
+        NET.starter = (typeof msg.starterSeat === 'number') ? msg.starterSeat : NET.starter;
+        if(msg.mode) NET.mode = msg.mode;
+        netBeginGame(NET.mode);
+      }
+      else if(msg.t === 'rematchReq'){
+        if(NET.role === 'host' && G && G.screen === 'result') netRematch();
+      }
+      else if(msg.t === 'bye'){
+        if(NET.role === 'host'){ if(fromSeat > 0) netGuestGone(fromSeat); }
+        else if(NET.active){ netShowDisconnect('ホストが対戦を終了しました。'); }
+        else if(NET.role === 'guest'){
+          NET.players = []; NET.started = false;
+          netStatus('ホストが部屋を閉じました。');
+          netSyncLobby();
+        }
+      }
+    }
+    /* ---- game setup ---- */
+    function netFreshSeatState(mode){
+      var om = {}; CRICKET_KEYS.forEach(function(k){ om[k] = 0; });
+      return { total: (mode === 'zero301' || mode === 'zero501') ? (G ? G.startPoints : 0) : 0,
+               roundDarts: [], roundCricket: [], cricketMarks: om,
+               roundMarksBefore: Object.assign({}, om),
+               bust: false, highOut: 0, played: false, left: false, score: 0 };
+    }
     function netBeginGame(mode){
-      NET.active = true;
-      NET.remoteQueue = []; NET.remoteBusy = false; NET.kuniWaiter = null;
+      NET.active = true; NET.started = true;
+      NET.remoteQueue = []; NET.remoteBusy = false;
       $('netOverlay').hidden = true;
       el.result.hidden = true;
       if(mode === 'cricket') startCricket();
@@ -5039,21 +5284,23 @@
       else startCountup();
       if(!G) return;
       G.net = true; G.ghost = null;
+      G.netSeats = {};
+      NET.players.forEach(function(p){
+        if(p.seat === NET.mySeat) return;
+        var S = netFreshSeatState(mode);
+        S.left = !!p.left;
+        G.netSeats[p.seat] = S;
+      });
       G.oppTotal = 0; G.oppRoundDarts = []; G.oppRoundCricket = [];
-      /* opponent cricket marks are tracked cumulatively (and snapshotted
-         at each round start) so the dartslive WHITE HORSE open-number
-         condition judges identically on both screens */
       var om = {}; CRICKET_KEYS.forEach(function(k){ om[k] = 0; });
       G.oppCricketMarks = om; G.oppRoundMarksBefore = Object.assign({}, om);
       G.localPlayed = false; G.remotePlayed = false;
       var _hud = $('oppCardHud'); if(_hud){ _hud.style.display = 'block'; _hud.classList.toggle('low', G.mode === 'zero1'); }
-      refreshOppCardUI();
       if(mode === 'kunitori'){
         el.netScore.style.display = 'none';
         $('zero1Score').hidden = true;
         updateKunitoriHud();
       } else if(G.mode === 'zero1'){
-        G.oppTotal = G.startPoints;
         el.netScore.style.display = 'none';
         $('zero1Score').hidden = false;
         updateZero1Hud();
@@ -5063,25 +5310,42 @@
         updateNetScore();
       }
       applyTheme();
-      if(netLocalStarts()){ G.turn = 'player'; handDart.visible = true; showTurn('あなたのターン'); }
-      else { G.turn = 'remote'; handDart.visible = false; showTurn('相手のターン'); }
+      netSetTurn(NET.starter);
+      refreshOppCardUI();
+      if(mode === 'kunitori') kuniNetConductor(runId);
     }
     function netRematch(){
+      if(NET.role === 'guest'){
+        netSend({ t:'rematchReq' });
+        var b = $('againBtn'); if(b){ b.disabled = true; b.textContent = 'ホストの開始を待っています…'; }
+        return;
+      }
       NET.gameNo++;
-      NET.starter = NET.gameNo % 2 ? 'guest' : 'host';
-      netSend({ t:'rematch', gameNo: NET.gameNo });
+      var seats = netActiveSeats();
+      NET.starter = seats.length ? seats[NET.gameNo % seats.length] : 0;
+      netBroadcast({ t:'rematch', gameNo: NET.gameNo, starterSeat: NET.starter, mode: NET.mode }, -1);
       netBeginGame(NET.mode);
     }
     function showVersusResult(){
       if(!G) return;
       G.screen = 'result'; handDart.visible = false;
-      var mine = G.total, opp = G.oppTotal || 0;
-      var win = mine > opp, draw = mine === opp;
+      var standings = NET.players.map(function(p){
+        return { seat: p.seat, name: netSeatName(p.seat),
+                 total: (p.seat === NET.mySeat) ? G.total : ((G.netSeats[p.seat] || {}).total || 0),
+                 left: !!p.left };
+      }).sort(function(a, b){ return b.total - a.total; });
+      var top = standings.length ? standings[0].total : 0;
+      var tiedTop = standings.filter(function(s){ return s.total === top; }).length > 1;
+      var myTop = (G.total === top);
+      var win = myTop && !tiedTop, draw = myTop && tiedTop;
       recordMatch(draw ? 'draw' : win ? 'win' : 'loss');
+      var list = standings.map(function(s, i){
+        return '<div class="stat"><div class="k">' + (i + 1) + '位 ' + escHtml(s.name) + (s.left ? '（離脱）' : '') + '</div><div class="v">' + s.total + '点</div></div>';
+      }).join('');
       el.resultCard.innerHTML =
         '<div class="rank" style="font-size:44px">' + (draw ? '引き分け' : win ? '勝利！' : '敗北…') + '</div>' +
-        '<div class="finalscore">最終スコア<b>' + mine + ' ― ' + opp + '</b>あなた ― 相手</div>' +
-        '<div class="statgrid">' +
+        '<div class="finalscore">最終スコア<b>' + G.total + '点</b>あなた</div>' +
+        '<div class="statgrid">' + list +
         '<div class="stat"><div class="k">あなたの最高ラウンド</div><div class="v">' + G.maxRoundScore + '</div></div>' +
         '<div class="stat"><div class="k">ラウンド</div><div class="v">' + G.maxRound + '</div></div>' +
         '</div>' +
@@ -5093,6 +5357,56 @@
       $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
       if(win && !draw) sfx('fever'); else if(!draw) sfx('lose');
     }
+    /* ---- turn engine: seats play in rotation; a round ends when every
+       active seat has played. A seat that leaves is marked played and
+       skipped, so the match can always continue. ---- */
+    function netSetFeaturedCard(){
+      var seat = -1;
+      if(G && typeof G.turnSeat === 'number' && G.turnSeat !== NET.mySeat) seat = G.turnSeat;
+      if(seat < 0){
+        for(var i = 0; i < NET.players.length; i++){
+          if(NET.players[i].seat !== NET.mySeat && !NET.players[i].left){ seat = NET.players[i].seat; break; }
+        }
+      }
+      NET.oppCard = seat >= 0 ? netSeatCard(seat) : null;
+    }
+    function netSetTurn(seat){
+      if(!G) return;
+      G.turnSeat = seat;
+      G.turn = (seat === NET.mySeat) ? 'player' : (G.mode === 'kunitori' ? 'cpu' : 'remote');
+      handDart.visible = (seat === NET.mySeat) && G.screen === 'play';
+      showTurn(seat === NET.mySeat ? 'あなたのターン' : netSeatName(seat) + 'のターン');
+      netSetFeaturedCard(); refreshOppCardUI();
+      if(G.mode === 'zero1') updateZero1Hud();
+      else if(G.mode === 'kunitori') updateKunitoriHud();
+      else if(G.net) updateNetScore();
+      processRemoteQueue();
+    }
+    function netSeatPlayed(seat){
+      if(seat === NET.mySeat) return !!G.localPlayed;
+      var S = G.netSeats && G.netSeats[seat];
+      return !S || !!S.played || !!S.left;
+    }
+    function netAllPlayed(){
+      return netActiveSeats().every(function(s){ return netSeatPlayed(s); });
+    }
+    function netSeatRoundDone(seat){
+      if(!G || !G.net) return;
+      if(seat === NET.mySeat){ if(G.localPlayed) return; G.localPlayed = true; }
+      else { var S = G.netSeats && G.netSeats[seat]; if(!S || S.played) return; S.played = true; }
+      clearStuck();
+      if(netAllPlayed()){ netAdvanceOrFinish(); return; }
+      if(G.turnSeat === seat){
+        var order = netTurnOrder();
+        var idx = order.indexOf(seat);
+        for(var i = 1; i <= order.length; i++){
+          var nx = order[(idx + i) % order.length];
+          if(!netSeatPlayed(nx)){ netSetTurn(nx); return; }
+        }
+      }
+    }
+    function netLocalRoundDone(){ netSeatRoundDone(NET.mySeat); }
+    function netRemoteRoundDone(seat){ netSeatRoundDone(seat); }
     function netAdvanceOrFinish(){
       clearStuck();
       if(G.round >= G.maxRound){
@@ -5102,37 +5416,46 @@
         return;
       }
       G.round++; G.dartsThrown = 0; G.roundDarts = []; G.oppRoundDarts = []; G.oppRoundCricket = [];
+      G.localPlayed = false; G.remotePlayed = false;
+      Object.keys(G.netSeats || {}).forEach(function(k){
+        var S = G.netSeats[k];
+        S.played = false; S.roundDarts = []; S.roundCricket = [];
+        if(G.mode === 'zero1') S.bust = false;
+        if(G.mode === 'cricket') S.roundMarksBefore = Object.assign({}, S.cricketMarks);
+      });
       playRoundCall();
       if(G.mode === 'zero1'){ G.zero1Bust = false; G.zero1OppBust = false; updateZero1Hud(); }
       if(G.mode === 'cricket'){
         G.roundCricketDarts = [];
         G.roundMarksBefore = Object.assign({}, G.cricketMarks);
-        G.oppRoundMarksBefore = Object.assign({}, G.oppCricketMarks || {});
         updateCricketHud(); cricketMarksChips();
       }
       if(G.mode === 'countup') updateCountupHud();
-      G.localPlayed = false; G.remotePlayed = false;
       setPips(0);
-      if(netLocalStarts()){ G.turn = 'player'; handDart.visible = true; showTurn('ROUND ' + G.round + ' ― あなたのターン'); }
-      else { G.turn = 'remote'; handDart.visible = false; showTurn('相手のターン'); }
+      netSetTurn(NET.starter);
     }
-    function netLocalRoundDone(){
-      if(!G || !G.net) return;
-      G.localPlayed = true;
-      clearStuck();
-      if(G.remotePlayed) netAdvanceOrFinish();
-      else { G.turn = 'remote'; handDart.visible = false; showTurn('相手のターン'); }
-    }
-    function netRemoteRoundDone(){
-      if(!G || !G.net) return;
-      G.remotePlayed = true;
-      clearStuck();
-      if(G.localPlayed) netAdvanceOrFinish();
-      else {
-        G.oppRoundDarts = []; G.oppRoundCricket = [];
-        G.turn = 'player'; handDart.visible = true;
-        showTurn('あなたのターン');
+    function netMarkLeft(seat){
+      if(typeof seat !== 'number') return;
+      var p = netPlayer(seat); if(p) p.left = true;
+      if(!G || !G.net){ netSyncLobby(); refreshOppCardUI(); return; }
+      var S = G.netSeats && G.netSeats[seat];
+      if(S) S.left = true;
+      NET.remoteQueue = NET.remoteQueue.filter(function(m){ return m.seat !== seat; });
+      if(G.screen === 'play')
+        showHit('接続が切れました', '', netSeatName(seat) + ' さんが離脱 ― スキップして続行します', false);
+      var others = netActiveSeats().filter(function(s){ return s !== NET.mySeat; });
+      if(!others.length){ netShowDisconnect('対戦相手がいなくなりました。対戦は終了します。'); return; }
+      if(G.mode === 'kunitori'){
+        if(G.kuniRemoteWaiter && G.kuniRemoteWaiter.seat === seat){ var w = G.kuniRemoteWaiter; G.kuniRemoteWaiter = null; w.res(); }
+        else if(G.turnSeat === seat) G.kuniRemoteDoneFlag = seat;
+      } else if(S && !S.played && G.screen === 'play'){
+        if(G.turnSeat === seat) netSeatRoundDone(seat);
+        else { S.played = true; if(netAllPlayed()) netAdvanceOrFinish(); }
       }
+      netSetFeaturedCard(); refreshOppCardUI();
+      if(G.mode === 'zero1') updateZero1Hud();
+      else if(G.mode === 'kunitori') updateKunitoriHud();
+      else if(G.net) updateNetScore();
     }
     function remoteAwardThen(awards, done){
       var award = awards && awards.length ? awards[0] : null;
@@ -5146,116 +5469,197 @@
     }
     function processRemoteQueue(){
       if(NET.remoteBusy) return;
-      var m = NET.remoteQueue.shift();
+      var m = NET.remoteQueue[0];
       if(!m) return;
+      if(G && G.net){
+        var S = G.netSeats && G.netSeats[m.seat];
+        if(!S || S.left){ NET.remoteQueue.shift(); processRemoteQueue(); return; }
+        if(G.screen !== 'play'){ NET.remoteQueue.shift(); processRemoteQueue(); return; }
+        if(m.seat !== G.turnSeat) return; /* not their turn on this screen yet: wait */
+      }
+      NET.remoteQueue.shift();
       NET.remoteBusy = true;
-      replayRemoteDart(m.x, m.y, function(){ NET.remoteBusy = false; processRemoteQueue(); });
+      replayRemoteDart(m, function(){ NET.remoteBusy = false; processRemoteQueue(); });
     }
-    function replayRemoteDart(x, y, done){
+    function replayRemoteDart(msg, done){
       if(!G || !G.net){ if(done) done(); return; }
+      var S = G.netSeats && G.netSeats[msg.seat];
+      if(!S){ if(done) done(); return; }
+      var name = netSeatName(msg.seat);
+      var x = msg.x, y = msg.y;
       var pre = scoreAt(x, y);
       var decisive = pre.kind === 'bull' || pre.kind === 'triple';
-      throwDart(x, y, 0x4a86e8, function(){
+      throwDart(x, y, SEAT_HEX[msg.seat] || 0x4a86e8, function(){
         var res = scoreAt(x, y);
         if(res.kind === 'miss' || res.kind === 'out') sfx('wall'); else sfx('hit');
         if(res.kind === 'bull') sfx('bull');
         if(res.kind === 'triple' || res.kind === 'double') sfx('ring');
         if(G.mode === 'countup'){
-          G.oppRoundDarts.push(res);
-          G.oppTotal += res.points;
-          var rs = G.oppRoundDarts.reduce(function(a,d){ return a+d.points; }, 0);
-          showHit(res.label, res.points > 0 ? res.points + '点' : '', '相手 ― このラウンド ' + rs + '点', res.kind === 'bull');
+          S.roundDarts.push(res);
+          S.total += res.points;
+          var rs = S.roundDarts.reduce(function(a, d){ return a + d.points; }, 0);
+          showHit(res.label, res.points > 0 ? res.points + '点' : '', name + ' ― このラウンド ' + rs + '点', res.kind === 'bull');
           updateNetScore();
-          if(G.oppRoundDarts.length >= 3){
-            var awards = judgeAwards(G.oppRoundDarts);
+          if(S.roundDarts.length >= 3){
+            var awards = judgeAwards(S.roundDarts);
             if(done) done();
-            remoteAwardThen(awards, netRemoteRoundDone);
+            remoteAwardThen(awards, function(){ netRemoteRoundDone(msg.seat); });
             return;
           }
         }
         else if(G.mode === 'cricket'){
           var ci = cricketInfoFor(res);
-          G.oppRoundCricket.push({ cKey: ci.key, cMarks: ci.marks, cTriple: ci.triple });
-          if(ci.key){
-            if(!G.oppCricketMarks) G.oppCricketMarks = {};
-            G.oppCricketMarks[ci.key] = (G.oppCricketMarks[ci.key] || 0) + ci.marks;
-          }
-          G.oppTotal += ci.points;
-          var rm = G.oppRoundCricket.reduce(function(a,d){ return a+d.cMarks; }, 0);
-          showHit(res.label, ci.points > 0 ? ci.points + '点' : '0点', '相手 ― このラウンド ' + rm + 'マーク', res.kind === 'bull' || ci.triple);
+          S.roundCricket.push({ cKey: ci.key, cMarks: ci.marks, cTriple: ci.triple });
+          if(ci.key) S.cricketMarks[ci.key] = (S.cricketMarks[ci.key] || 0) + ci.marks;
+          S.total += ci.points;
+          var rm = S.roundCricket.reduce(function(a, d){ return a + d.cMarks; }, 0);
+          showHit(res.label, ci.points > 0 ? ci.points + '点' : '0点', name + ' ― このラウンド ' + rm + 'マーク', res.kind === 'bull' || ci.triple);
           updateNetScore();
-          if(G.oppRoundCricket.length >= 3){
-            var cawards = judgeCricketAwards(G.oppRoundCricket, G.oppRoundMarksBefore);
+          if(S.roundCricket.length >= 3){
+            var cawards = judgeCricketAwards(S.roundCricket, S.roundMarksBefore);
             if(done) done();
-            remoteAwardThen(cawards, netRemoteRoundDone);
+            remoteAwardThen(cawards, function(){ netRemoteRoundDone(msg.seat); });
             return;
           }
         }
         else if(G.mode === 'zero1'){
           if(G.screen !== 'play'){ if(done) done(); return; }
-          G.oppRoundDarts.push(res);
-          var olive = zero1OppLiveRemain();
+          S.roundDarts.push(res);
+          var olive = zero1SeatLiveRemain(msg.seat);
           if(olive < 0 || olive === 1){
-            G.zero1OppBust = true;
-            showHit('バスト！', '', '相手のラウンドは無効 ― 残り ' + (G.oppTotal || 0) + ' のまま', false);
+            S.bust = true;
+            showHit('バスト！', '', name + 'のラウンドは無効 ― 残り ' + (S.total || 0) + ' のまま', false);
             updateZero1Hud();
             if(done) done();
-            setTimeout(netRemoteRoundDone, 1400);
+            setTimeout(function(){ netRemoteRoundDone(msg.seat); }, 1400);
             return;
           }
-          showHit(res.label, res.points > 0 ? res.points + '点' : '', '相手 ― 残り ' + olive, res.kind === 'bull');
+          showHit(res.label, res.points > 0 ? res.points + '点' : '', name + ' ― 残り ' + olive, res.kind === 'bull');
           updateZero1Hud();
           if(olive === 0){
-            /* HIGH OUT (dartslive only), judged on the opponent's
-               round-start committed remaining (G.oppTotal, still intact) */
-            var oRoundStart = G.oppTotal || 0;
+            /* HIGH OUT (dartslive only), judged on the finisher's
+               round-start committed remaining (S.total, still intact) */
+            var oRoundStart = S.total || 0;
             var oHighOut = (awardRule === 'dartslive' && oRoundStart >= 100);
-            if(oHighOut) G.oppHighOut = (G.oppHighOut || 0) + 1;
-            G.oppTotal = 0;
-            G.oppRoundDarts = [];
+            if(oHighOut) S.highOut = (S.highOut || 0) + 1;
+            S.total = 0;
+            S.roundDarts = [];
             updateZero1Hud();
             if(done) done();
-            if(oHighOut) feverShow('HIGH OUT', '相手 ― 残り ' + oRoundStart + '点からフィニッシュ！', 2);
+            if(oHighOut) feverShow('HIGH OUT', name + ' ― 残り ' + oRoundStart + '点からフィニッシュ！', 2);
             setTimeout(function(){ showZero1Result(); }, oHighOut ? 2800 : 1300);
             return;
           }
-          if(G.oppRoundDarts.length >= 3){
-            G.oppTotal = olive;
-            G.oppRoundDarts = [];
+          if(S.roundDarts.length >= 3){
+            S.total = olive;
+            S.roundDarts = [];
             updateZero1Hud();
             if(done) done();
-            setTimeout(netRemoteRoundDone, 800);
+            setTimeout(function(){ netRemoteRoundDone(msg.seat); }, 800);
             return;
           }
         }
         else if(G.mode === 'kunitori'){
           G.dartsThrown++; setPips(G.dartsThrown);
           addMark(res); marksChips();
-          showHit(res.label, res.points > 0 ? res.points + '点' : '', '相手の投げ', res.kind === 'bull');
+          showHit(res.label, res.points > 0 ? res.points + '点' : '', name + 'の投げ', res.kind === 'bull');
           if(G.dartsThrown >= 3){
             if(done) done();
-            var w = NET.kuniWaiter; NET.kuniWaiter = null;
-            if(w){ w(); return; }
-            /* The local round flow is not waiting (this side plays second
-               this round): resolve the opponent's captures right here,
-               then hand the turn over. */
-            G.remotePlayed = true;
-            var cev = resolveCaptures('cpu');
-            clearStuck();
-            G.marks = {}; G.tripleNums = {}; G.innerBull = false;
-            G.dartsThrown = 0; setPips(0); el.marksRow.innerHTML = '';
-            updateKunitoriHud();
-            if(cev.length){
-              sfx('lose'); mapAuto = true;
-              openMap(2600, cev.map(function(e){ return '<div class="ev" style="color:#9dbcf5">' + e + '</div>'; }).join(''));
-            }
-            G.turn = 'player'; handDart.visible = true;
-            showTurn('あなたのターン');
+            if(G.kuniRemoteWaiter && G.kuniRemoteWaiter.seat === msg.seat){ var w = G.kuniRemoteWaiter; G.kuniRemoteWaiter = null; w.res(); }
+            else G.kuniRemoteDoneFlag = msg.seat;
             return;
           }
         }
         if(done) done();
       }, { cine: decisive });
+    }
+
+    /* ================= KUNITORI online (seat-owned territories) ============
+       Solo keeps the 'player' / 'cpu' owner keys; online, each seat owns
+       territories under its own key ('s0'..'s3') with its seat colour.
+       The conductor below walks the seats in turn order on every screen:
+       local turns are thrown by hand, remote turns arrive over the queue
+       and accumulate into the shared round marks, then captures resolve
+       identically everywhere from the same dart stream. */
+    function kuniMyKey(){ return (typeof G !== 'undefined' && G && G.net) ? 's' + NET.mySeat : 'player'; }
+    function kuniOwnerColor(owner){
+      if(owner === 'player') return '#e0483e';
+      if(owner === 'cpu') return '#4a86e8';
+      if(owner && owner.charAt(0) === 's'){ var n = parseInt(owner.slice(1), 10); return SEAT_COLORS[n] || '#888888'; }
+      return '#d8cfb4';
+    }
+    function kuniKeyName(key){
+      if(key === 'player') return 'あなた';
+      if(key === 'cpu') return 'CPU';
+      if(key && key.charAt(0) === 's') return netSeatName(parseInt(key.slice(1), 10));
+      return '相手';
+    }
+    async function kuniResolveAndShow(seat, isLocal){
+      var myRun = runId;
+      var rd = (G.roundDarts || []).slice();
+      var events = resolveCaptures('s' + seat);
+      clearStuck();
+      if(isLocal){
+        var awards = judgeAwards(rd);
+        awards.forEach(function(a){ G.awards[a.key] = (G.awards[a.key] || 0) + 1; });
+        recordAwards(awards);
+        var feverTier = 0, feverTitle = '', feverSub = '', plainAward = null;
+        if(awards.length){
+          var main = awards[0];
+          if(main.fever){ feverTier = main.fever; feverTitle = main.n; feverSub = awardSubWithOthers(main, awards); }
+          else plainAward = { n: main.n, s: awardSubWithOthers(main, awards) };
+        }
+        else if(lastCaptureInfo.gained >= 3){ feverTier = 3; feverTitle = '怒涛の制圧！'; feverSub = events[0] || ''; }
+        else if(lastCaptureInfo.gained >= 2 || lastCaptureInfo.stole){ feverTier = 2; feverTitle = lastCaptureInfo.stole ? '領地奪取！' : '二領地制圧！'; feverSub = events[0] || ''; }
+        if(feverTier){ feverShow(feverTitle, feverSub, feverTier); await sleep(feverTier >= 3 ? 2500 : 1900); if(myRun !== runId) return; }
+        else if(plainAward){ personaShow(plainAward.n, plainAward.s, 1); await sleep(2000); if(myRun !== runId) return; }
+      }
+      G.marks = {}; G.tripleNums = {}; G.innerBull = false; G.roundDarts = []; el.marksRow.innerHTML = '';
+      updateKunitoriHud();
+      if(events.length){
+        sfx(isLocal ? 'capture' : 'lose');
+        mapAuto = true;
+        var col = isLocal ? '#ff9d94' : '#9dbcf5';
+        openMap(2600, events.map(function(e){ return '<div class="ev" style="color:' + col + '">' + e + '</div>'; }).join(''));
+        await sleep(2700); if(myRun !== runId) return;
+        closeMap();
+      }
+    }
+    async function kuniNetConductor(myRun){
+      await sleep(60);
+      while(myRun === runId && G && G.net && G.mode === 'kunitori' && G.screen === 'play'){
+        var order = netTurnOrder();
+        for(var oi = 0; oi < order.length; oi++){
+          if(myRun !== runId || !G || !G.net) return;
+          var seat = order[oi];
+          var pl = netPlayer(seat);
+          if(!pl || pl.left) continue;
+          netSetTurn(seat);
+          G.dartsThrown = 0; setPips(0);
+          G.marks = {}; G.tripleNums = {}; G.innerBull = false; G.roundDarts = []; el.marksRow.innerHTML = '';
+          updateKunitoriHud();
+          if(seat === NET.mySeat){
+            handDart.visible = true;
+            if(G.kuniLocalDoneFlag){ G.kuniLocalDoneFlag = false; }
+            else { await new Promise(function(res){ G.kuniLocalWaiter = res; }); }
+            if(myRun !== runId || !G || !G.net) return;
+            await kuniResolveAndShow(seat, true);
+          } else {
+            handDart.visible = false;
+            if(G.kuniRemoteDoneFlag === seat){ G.kuniRemoteDoneFlag = null; }
+            else { await new Promise(function(res){ G.kuniRemoteWaiter = { seat: seat, res: res }; }); }
+            if(myRun !== runId || !G || !G.net) return;
+            await kuniResolveAndShow(seat, false);
+          }
+          if(myRun !== runId || !G || !G.net) return;
+        }
+        if(myRun !== runId || !G || !G.net) return;
+        G.round++;
+        if(G.round > G.maxRound){ showKunitoriResult(); return; }
+        showTurn('ROUND ' + G.round);
+        playRoundCall();
+        updateKunitoriHud();
+      }
     }
 
     function canPlayerThrow(){
@@ -5303,7 +5707,7 @@
           var t2 = terrByNum[keys[i]]; if(!t2) continue;
           var need = t2.num === 'BULL' ? 1 : 2;
           if(t2.owner === null && marks[keys[i]] >= need) return true;
-          if(t2.owner === 'cpu' && (t2.num === 'BULL' ? ib : !!tn[keys[i]])) return true;
+          if(t2.owner && t2.owner !== kuniMyKey() && (t2.num === 'BULL' ? ib : !!tn[keys[i]])) return true;
         }
       }
       return false;
@@ -5366,14 +5770,14 @@
       handDart.visible = false;
       var predicted = scoreAt(hx, hy);
       var decisive = predictDecisive(predicted);
-      throwDart(hx, hy, 0xe0483e, function(){
+      throwDart(hx, hy, (G && G.net) ? (SEAT_HEX[NET.mySeat] || 0xe0483e) : 0xe0483e, function(){
         if(myRun !== runId) return;
         var res = scoreAt(hx, hy);
         if(res.kind === 'miss' || res.kind === 'out') sfx('wall'); else sfx('hit');
         if(res.kind === 'bull') sfx('bull');
         if(res.kind === 'triple' || res.kind === 'double') sfx('ring');
         if(res.r <= 1.2 && !decisive) spawnFlash(hx, hy, res.kind==='bull' ? 0xff5a4a : 0xffd76a);
-        if(G && G.net) netSend({ t:'dart', x:hx, y:hy });
+        if(G && G.net) netSend({ t:'dart', seat: NET.mySeat, x:hx, y:hy });
         routeHit(res);
       }, { cine: decisive, cfg: partsCfg(), speedFactor: combinedFactors().speed });
     }
@@ -5504,6 +5908,13 @@
       if(G.zero1Bust) return G.total;
       return G.total - G.roundDarts.reduce(function(a,d){ return a+d.points; }, 0);
     }
+    function zero1SeatLiveRemain(seat){
+      if(typeof NET !== 'undefined' && seat === NET.mySeat) return zero1LiveRemain();
+      var S = (typeof G !== 'undefined' && G && G.netSeats) ? G.netSeats[seat] : null;
+      if(!S) return 0;
+      if(S.bust) return S.total || 0;
+      return (S.total || 0) - (S.roundDarts || []).reduce(function(a,d){ return a+d.points; }, 0);
+    }
     function zero1OppLiveRemain(){
       if(G.zero1OppBust) return G.oppTotal || 0;
       return (G.oppTotal || 0) - (G.oppRoundDarts || []).reduce(function(a,d){ return a+d.points; }, 0);
@@ -5512,11 +5923,25 @@
       if(!G || G.mode !== 'zero1') return;
       el.roundLabel.textContent = 'ROUND ' + G.round + ' / ' + G.maxRound;
       el.scoreVal.textContent = zero1LiveRemain();
-      $('z1Me').textContent = zero1LiveRemain();
-      $('z1Opp').textContent = zero1OppLiveRemain();
-      $('z1Round').textContent = G.round;
-      $('z1MeCard').classList.toggle('turn', G.turn === 'player');
-      $('z1OppCard').classList.toggle('turn', G.turn !== 'player');
+      var box = $('zero1Score');
+      if(G.net && G.netSeats && typeof NET !== 'undefined' && NET.players && NET.players.length){
+        var ps = NET.players.slice().sort(function(a, b){ return a.seat - b.seat; });
+        box.classList.toggle('multi', ps.length > 2);
+        var html = '';
+        ps.forEach(function(p, idx){
+          if(idx === 1 && ps.length === 2) html += '<div class="z1mid">ROUND<br><span>' + G.round + '</span></div>';
+          var nm = p.seat === NET.mySeat ? 'あなた' : ((p.card && p.card.name) || '相手');
+          html += '<div class="z1card' + (G.turnSeat === p.seat ? ' turn' : '') + (p.left ? ' left' : '') + '"><div class="z1name">'
+            + escHtml(nm) + (p.left ? '（離脱）' : '') + '</div><div class="z1num">' + zero1SeatLiveRemain(p.seat) + '</div></div>';
+        });
+        box.innerHTML = html;
+        return;
+      }
+      var zm = $('z1Me'); if(zm) zm.textContent = zero1LiveRemain();
+      var zo = $('z1Opp'); if(zo) zo.textContent = zero1OppLiveRemain();
+      var zr = $('z1Round'); if(zr) zr.textContent = G.round;
+      var mc = $('z1MeCard'); if(mc) mc.classList.toggle('turn', G.turn === 'player');
+      var oc2 = $('z1OppCard'); if(oc2) oc2.classList.toggle('turn', G.turn !== 'player');
     }
     function zero1Hit(res){
       var myRun = runId;
@@ -5559,6 +5984,35 @@
     }
     function showZero1Result(){
       if(!G) return;
+      if(G.net && typeof NET !== 'undefined' && NET.players && NET.players.length > 2){
+        if(G.screen === 'result') return;
+        G.screen = 'result'; handDart.visible = false;
+        var z1m = $('zero1Score'); if(z1m) z1m.hidden = true;
+        var rows = NET.players.map(function(p){
+          var rem = p.seat === NET.mySeat ? G.total : ((G.netSeats[p.seat] || {}).total || 0);
+          return { seat: p.seat, name: netSeatName(p.seat), rem: rem, left: !!p.left };
+        }).sort(function(a, b){ return a.rem - b.rem; });
+        var best = rows.length ? rows[0].rem : 0;
+        var tiedBest = rows.filter(function(r){ return r.rem === best; }).length > 1;
+        var myBest = (G.total === best);
+        var winZ = myBest && !tiedBest, drawZ = myBest && tiedBest;
+        recordMatch(drawZ ? 'draw' : winZ ? 'win' : 'loss');
+        var listZ = rows.map(function(r, i){
+          return '<div class="stat"><div class="k">' + (i + 1) + '位 ' + escHtml(r.name) + (r.rem === 0 ? '（上がり！）' : '') + (r.left ? '（離脱）' : '') + '</div><div class="v">残り ' + r.rem + '</div></div>';
+        }).join('');
+        el.resultCard.innerHTML =
+          '<div class="rank" style="font-size:44px">' + (drawZ ? '引き分け' : winZ ? '勝利！' : '敗北…') + '</div>' +
+          '<div class="finalscore">' + (G.total === 0 ? '上がり！ 残り0に到達' : 'ラウンド上限／フィニッシュ ― 残り点の少ない方の勝ち') + '<b>' + G.total + '</b>あなたの残り</div>' +
+          '<div class="statgrid">' + listZ + '</div>' +
+          resultCardsHtml() + resultFxHtml() +
+          '<button class="bigbtn" id="againBtn">再戦する</button>' +
+          '<button class="ghostbtn" id="backBtn">モード選択へ（ソロに戻る）</button>';
+        el.result.hidden = false;
+        $('againBtn').addEventListener('click', function(){ sfx('click'); netRematch(); });
+        $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
+        if(winZ && !drawZ) sfx('fever'); else if(!drawZ) sfx('lose');
+        return;
+      }
       G.screen = 'result'; handDart.visible = false;
       var z1 = $('zero1Score'); if(z1) z1.hidden = true;
       var mine = G.total, opp = G.oppTotal || 0;
@@ -6219,7 +6673,7 @@
       for(var i=0;i<40;i++){ g.fillRect((i*173)%W, (i*289)%Hh, 3, 3); }
       var now = performance.now();
       territories.forEach(function(t){
-        var base = t.owner === 'player' ? '#e0483e' : t.owner === 'cpu' ? '#4a86e8' : '#d8cfb4';
+        var base = t.owner ? kuniOwnerColor(t.owner) : '#d8cfb4';
         var pulse = mapPulse[t.id] && (now - mapPulse[t.id] < 1600);
         t.cells.forEach(function(p){
           g.fillStyle = base;
@@ -6243,7 +6697,8 @@
     function renderTerrList(){
       el.terrList.innerHTML = territories.map(function(t){
         var cls = t.owner === 'player' ? 'own-me' : t.owner === 'cpu' ? 'own-cpu' : '';
-        return '<span class="tchip2 ' + cls + '">' + (t.num === 'BULL' ? 'BULL' : t.num) + ' ' + t.name + '</span>';
+        var sty = (t.owner && t.owner.charAt(0) === 's') ? ' style="background:' + kuniOwnerColor(t.owner) + ';color:#fff"' : '';
+        return '<span class="tchip2 ' + cls + '"' + sty + '>' + (t.num === 'BULL' ? 'BULL' : t.num) + ' ' + t.name + '</span>';
       }).join('');
     }
     function openMap(autoMs, eventsHtml){
@@ -6251,7 +6706,12 @@
       el.mapEvents.innerHTML = eventsHtml || '';
       var mine = territories.filter(function(t){ return t.owner==='player'; }).length;
       var cpu = territories.filter(function(t){ return t.owner==='cpu'; }).length;
-      el.mapRoundInfo.textContent = G && G.mode==='kunitori' ? ('ROUND ' + Math.min(G.round, G.maxRound) + ' / ' + G.maxRound + '　あなた ' + mine + ' ― ' + cpu + ' CPU') : '';
+      if(G && G.mode==='kunitori' && G.net && typeof NET !== 'undefined' && NET.players && NET.players.length){
+        var kp = NET.players.map(function(p){ return (p.seat === NET.mySeat ? 'あなた' : ((p.card && p.card.name) || '相手')) + ' ' + terrCount('s' + p.seat); });
+        el.mapRoundInfo.textContent = 'ROUND ' + Math.min(G.round, G.maxRound) + ' / ' + G.maxRound + '　' + kp.join(' ― ');
+      } else {
+        el.mapRoundInfo.textContent = G && G.mode==='kunitori' ? ('ROUND ' + Math.min(G.round, G.maxRound) + ' / ' + G.maxRound + '　あなた ' + mine + ' ― ' + cpu + ' CPU') : '';
+      }
       el.mapOverlay.hidden = false;
       if(autoMs) setTimeout(function(){ if(!el.mapOverlay.hidden && mapAuto) closeMap(); }, autoMs);
     }
@@ -6278,7 +6738,15 @@
     }
     function terrCount(who){ return territories.filter(function(t){ return t.owner===who; }).length; }
     function updateKunitoriHud(){
-      var foe = (G && G.net) ? '相手' : 'CPU';
+      if(G && G.net && typeof NET !== 'undefined' && NET.players && NET.players.length){
+        var myKey = kuniMyKey();
+        el.roundLabel.textContent = 'ROUND ' + Math.min(G.round, G.maxRound) + ' / ' + G.maxRound + ((typeof G.turnSeat === 'number' && G.turnSeat !== NET.mySeat) ? '（' + netSeatName(G.turnSeat) + '）' : '');
+        el.scoreVal.textContent = terrCount(myKey);
+        el.terrMe.textContent = 'あなた ' + terrCount(myKey);
+        el.terrCpu.textContent = NET.players.filter(function(p){ return p.seat !== NET.mySeat; }).map(function(p){ return ((p.card && p.card.name) || '相手') + ' ' + terrCount('s' + p.seat); }).join(' ／ ');
+        return;
+      }
+      var foe = 'CPU';
       el.roundLabel.textContent = 'ROUND ' + Math.min(G.round, G.maxRound) + ' / ' + G.maxRound + (G.turn==='cpu' ? '（' + foe + '）' : '');
       el.scoreVal.textContent = terrCount('player');
       el.terrMe.textContent = 'あなた ' + terrCount('player');
@@ -6313,19 +6781,23 @@
       marksChips();
       var sub = '';
       if(t){
-        if(t.owner === 'player') sub = t.name + 'は制圧済み';
+        if(t.owner && t.owner === kuniMyKey()) sub = t.name + 'は制圧済み';
         else if(t.num === 'BULL') sub = t.name + '（ブル領地） ' + (G.marks['BULL']||0) + 'マーク';
-        else if(t.owner === 'cpu') sub = t.name + '（CPU領地）奪うには ' + t.num + ' のトリプルが必要';
+        else if(t.owner) sub = t.name + '（' + kuniKeyName(t.owner) + '領地）奪うには ' + t.num + ' のトリプルが必要';
         else sub = t.name + ' あと' + Math.max(0, 2 - (G.marks[String(t.num)]||0)) + 'マークで取れる';
       } else if(res.points > 0) sub = res.base + ' は対象の領地なし';
       showHit(res.label, res.points > 0 ? res.points + '点' : '', sub, res.kind==='bull');
-      if(G.dartsThrown >= 3) finishKunitoriPlayerRound();
+      if(G.dartsThrown >= 3){
+        if(G.net){ if(G.kuniLocalWaiter){ var _kw = G.kuniLocalWaiter; G.kuniLocalWaiter = null; _kw(); } else { G.kuniLocalDoneFlag = true; } }
+        else finishKunitoriPlayerRound();
+      }
       else handDart.visible = true;
     }
     /* resolve captures for `who` using G.marks / G.innerBull; returns event strings */
     var lastCaptureInfo = { gained:0, stole:false };
     function resolveCaptures(who){
-      var foe = who === 'player' ? 'cpu' : 'player';
+      var foe = who === 'player' ? 'cpu' : 'player'; /* legacy solo pairing; steals below accept any other owner */
+      void foe;
       var events = [], gained = 0, bonusTotal = 0, stoleAny = false;
       var keys = Object.keys(G.marks).sort(function(a,b){ return (G.marks[b]||0) - (G.marks[a]||0); });
       keys.forEach(function(k){
@@ -6333,7 +6805,7 @@
         var m = G.marks[k];
         var need = t.num === 'BULL' ? 1 : 2;
         var canTake = t.owner === null && m >= need;
-        var canSteal = t.owner === foe && (t.num === 'BULL' ? G.innerBull : !!(G.tripleNums && G.tripleNums[k]));
+        var canSteal = !!t.owner && t.owner !== who && (t.num === 'BULL' ? G.innerBull : !!(G.tripleNums && G.tripleNums[k]));
         if(!canTake && !canSteal) return;
         t.owner = who; gained++;
         if(canSteal) stoleAny = true;
@@ -6341,12 +6813,14 @@
         var pts = canSteal ? 120 : 100;
         var adjBonus = t.adj.some(function(id){ return terrById[id].owner === who; }) ? 30 : 0;
         pts += adjBonus; bonusTotal += adjBonus;
-        if(who === 'player') G.scoreP += pts; else G.scoreC += pts;
+        if(who === 'player') G.scoreP += pts; else if(who === 'cpu') G.scoreC += pts;
+        else if(G.netSeats){ var _ss = G.netSeats[parseInt(who.slice(1), 10)]; if(_ss) _ss.score += pts; }
         events.push((canSteal ? '奪取！ ' : '制圧！ ') + t.name + '（' + (t.num==='BULL'?'BULL':t.num) + '） +' + pts + (adjBonus ? '（隣接ボーナス込）' : ''));
       });
       if(gained >= 3){
         var b = 150;
-        if(who === 'player') G.scoreP += b; else G.scoreC += b;
+        if(who === 'player') G.scoreP += b; else if(who === 'cpu') G.scoreC += b;
+        else if(G.netSeats){ var _sb = G.netSeats[parseInt(who.slice(1), 10)]; if(_sb) _sb.score += b; }
         events.push('3領地同時制圧ボーナス +' + b);
       }
       lastCaptureInfo = { gained:gained, stole:stoleAny };
@@ -6392,10 +6866,7 @@
       updateKunitoriHud();
       showTurn(G.net ? '相手のターン' : 'CPUのターン');
       await sleep(1100); if(myRun !== runId) return;
-      if(G.net){
-        if(!G.remotePlayed){ await new Promise(function(res){ NET.kuniWaiter = res; }); if(myRun !== runId) return; }
-      }
-      else await cpuTurn(myRun);
+      if(!G.net) await cpuTurn(myRun);
       if(myRun !== runId) return;
       var cev = resolveCaptures('cpu');
       clearStuck();
@@ -6481,6 +6952,36 @@
     function showKunitoriResult(){
       G.screen = 'result'; handDart.visible = false;
       var aw = function(k){ return (G.awards && G.awards[k]) || 0; };
+      if(G.net && typeof NET !== 'undefined' && NET.players && NET.players.length){
+        var krows = NET.players.map(function(p){
+          var sc = p.seat === NET.mySeat ? G.scoreP : ((G.netSeats[p.seat] || {}).score || 0);
+          return { seat: p.seat, name: netSeatName(p.seat), terr: terrCount('s' + p.seat), score: sc, left: !!p.left };
+        }).sort(function(a, b){ return (b.terr - a.terr) || (b.score - a.score); });
+        var ktop = krows[0];
+        var ktied = krows.filter(function(r){ return r.terr === ktop.terr && r.score === ktop.score; }).length > 1;
+        var kmy = krows.filter(function(r){ return r.seat === NET.mySeat; })[0];
+        var kwin = kmy === ktop && !ktied;
+        var kdraw = kmy.terr === ktop.terr && kmy.score === ktop.score && ktied;
+        recordMatch(kdraw ? 'draw' : kwin ? 'win' : 'loss');
+        var klist = krows.map(function(r, i){
+          return '<div class="stat"><div class="k">' + (i + 1) + '位 ' + escHtml(r.name) + (r.left ? '（離脱）' : '') + '</div><div class="v">領地 ' + r.terr + ' ・ ' + r.score + '点</div></div>';
+        }).join('');
+        el.resultCard.innerHTML =
+          '<div class="rank" style="font-size:40px">' + (kdraw ? '引き分け' : kwin ? '勝利！' : '敗北…') + '</div>' +
+          '<div class="finalscore">領地<b>' + kmy.terr + '</b>あなた</div>' +
+          '<div class="statgrid">' + klist + '</div>' +
+          '<div class="rules" style="margin:0 0 14px">あなたの<b>アワード</b>：' + (awardRule === 'dartslive' ? 'THREE IN THE BLACK' : 'インナーブル×3') + ' ' + aw('phoenix') + '回 ／ TON 80 ' + aw('ton80') + '回 ／ THREE IN A BED ' + aw('bed') + '回 ／ HAT TRICK ' + aw('hat') + '回 ／ HIGH TON ' + aw('hight') + '回 ／ LOW TON ' + aw('lowt') + '回</div>' +
+          resultCardsHtml() + resultFxHtml() +
+          '<button class="bigbtn" id="againBtn">もう一度戦う</button>' +
+          '<button class="ghostbtn" id="mapBtn2">最終マップを見る</button>' +
+          '<button class="ghostbtn" id="backBtn">モード選択へ</button>';
+        el.result.hidden = false;
+        $('againBtn').addEventListener('click', function(){ sfx('click'); netRematch(); });
+        $('mapBtn2').addEventListener('click', function(){ sfx('click'); mapAuto = false; openMap(0, ''); });
+        $('backBtn').addEventListener('click', function(){ sfx('click'); backToTitle(); });
+        if(kwin && !kdraw) sfx('award'); else sfx('lose');
+        return;
+      }
       var mine = terrCount('player'), cpu = terrCount('cpu');
       var win = mine > cpu || (mine === cpu && G.scoreP >= G.scoreC);
       var draw = mine === cpu && G.scoreP === G.scoreC;
@@ -6832,7 +7333,7 @@
       var desc = btn.querySelector('.d');
       var defaultDesc = desc.textContent;
       var netLoading = false;
-      function openLobby(){ $('netOverlay').hidden = false; netStatus(''); refreshMyCardUI(); refreshOppCardUI(); }
+      function openLobby(){ $('netOverlay').hidden = false; netStatus(''); refreshMyCardUI(); refreshOppCardUI(); netSyncLobby(); }
       /* PeerJS loads async so a slow/blocked CDN can never stall the game;
          if it is not there yet when the button is tapped, load it on demand
          and only give up (with the old message) when that load fails too. */
@@ -6865,6 +7366,7 @@
         });
       });
       $('netHostBtn').addEventListener('click', function(){ sfx('click'); netHost(); });
+      var _nsb = $('netStartBtn'); if(_nsb) _nsb.addEventListener('click', function(){ sfx('click'); netHostStart(); });
       $('netJoinBtn').addEventListener('click', function(){ sfx('click'); netJoin(); });
       $('netClose').addEventListener('click', function(){ sfx('click'); $('netOverlay').hidden = true; if(!NET.active) netLeave(false); });
       $('dcBtn').addEventListener('click', function(){ sfx('click'); $('dcOverlay').hidden = true; backToTitle(); });
@@ -7260,7 +7762,7 @@
             if(res.kind === 'bull') txt = 'ブル → 東京（ブル領地）';
             else if(res.base && terrByNum[String(res.base)]){
               var tt = terrByNum[String(res.base)];
-              txt = res.base + ' → ' + tt.name + (tt.owner === 'player' ? '（制圧済み）' : tt.owner === 'cpu' ? '（CPU領地・奪取はトリプル1本）' : '（中立・2マークで制圧）');
+              txt = res.base + ' → ' + tt.name + (!tt.owner ? '（中立・2マークで制圧）' : tt.owner === kuniMyKey() ? '（制圧済み）' : '（' + kuniKeyName(tt.owner) + '領地・奪取はトリプル1本）');
             } else if(res.base) txt = res.base + ' → 対象の領地なし';
             if(txt){ el.aimHint.textContent = txt; el.aimHint.style.opacity = '1'; }
             else el.aimHint.style.opacity = '0';
