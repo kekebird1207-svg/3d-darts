@@ -1605,6 +1605,11 @@
             <button class="nchip aimchip" data-aim="finger">指の位置</button>
           </div>
           <p style="margin:0 0 4px;font-size:11.5px;color:var(--ink-dim);line-height:1.5">「指の上」では、ドラッグ中ねらいの丸が指の少し上に浮いて表示されるので、指で隠れずに狙えます。当たる場所は丸の位置そのままです。「指の位置」は今まで通り、丸が指の位置に来ます。</p>
+          <div class="prow" style="margin:4px 0 2px"><span class="plabel" style="flex-basis:86px">カットイン</span>
+            <button class="nchip genderchip sel" data-gender="female">女性</button>
+            <button class="nchip genderchip" data-gender="male">男性</button>
+          </div>
+          <p style="margin:0 0 4px;font-size:11.5px;color:var(--ink-dim);line-height:1.5">アワードのカットインに登場する店員を切り替えます。男性にすると、ver.Pはハルト、ver.Dはカイトが全アワードを担当し、ラウンドコールは女性の声になります。この端末だけの設定で、通信対戦の相手の画面には影響しません。</p>
           <div class="rules">
             <b>投げ方</b>：画面をドラッグして狙い、そのまま指を上に弾く（フリック）と投げます。<b>緑の丸が今離した時に当たる場所</b>で、スワイプ中も指の軌跡と一緒に動くので、丸の色が緑の時に離せば狙い通り当たります。パワーの緑ゾーンは広めで、多少弱くても強くても大きくは外れません。キーボードは矢印キーで照準、スペースで投げられます。<br>
             <b>得点</b>：ダブル=2倍、トリプル=3倍、ブル=50点（インナー/アウター共通）。<br>
@@ -1617,7 +1622,7 @@
             <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.19</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.20</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1784,7 +1789,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.19';
+    var BUILD_ID = '20261220.20';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -2392,6 +2397,28 @@
       aimOffsetMode = (v === 'finger') ? 'finger' : 'above';
       if(!skipSave){ try{ localStorage.setItem('dartsAimOffset', aimOffsetMode); }catch(e){} }
       document.querySelectorAll('.aimchip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-aim') === aimOffsetMode); });
+    }
+    /* ---- cut-in cast gender ('female' / 'male') ----
+       Who performs the award cut-ins on THIS device. Persists in
+       localStorage 'dartsCutinGender' (default 'female'). A purely
+       local presentation choice: it is never sent to an online
+       opponent, whose screen keeps their own setting. 'female' is
+       the original cast (Mio / Rei / Saki on ver.P, Yuna / Noa on
+       ver.D) with the male round caller; 'male' hands every award
+       to Haruto (ver.P) or Kaito (ver.D) — art, voice and subtitle
+       line all follow the male entry lists — and switches the round
+       call to the female caller set. cutinLinesForRule() and
+       roundCallFile() read this single variable. */
+    var cutinGender = 'female';
+    try{
+      var savedGender = localStorage.getItem('dartsCutinGender');
+      if(savedGender === 'male' || savedGender === 'female') cutinGender = savedGender;
+    }catch(e){}
+    function setCutinGender(v, skipSave){
+      cutinGender = (v === 'male') ? 'male' : 'female';
+      if(!skipSave){ try{ localStorage.setItem('dartsCutinGender', cutinGender); }catch(e){} }
+      document.querySelectorAll('.genderchip').forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-gender') === cutinGender); });
+      if(refreshGallery) refreshGallery();
     }
     /* The float, expressed in board units (aim is board-local, radius
        BOARD.R = 1): project the board centre and a point one radius
@@ -3521,9 +3548,9 @@
        it on 'start', the guest answers with a 'card' message) and the
        received opponent card lives in NET.oppCard. A peer that sends
        no card (old version) simply leaves the default guest card up. */
-    var CARD_ICONS = ['guest','mio','rei','saki','yuna','noa','crimson','blue','gold','green','violet'];
+    var CARD_ICONS = ['guest','mio','rei','saki','yuna','noa','haruto','kaito','crimson','blue','gold','green','violet'];
     var CARD_FRAMES = ['standard','phoenix','dartslive','gold','galaxy'];
-    var CARD_ICON_LABEL = { guest:'ゲスト', mio:'ミオ', rei:'レイ', saki:'サキ', yuna:'ユナ', noa:'ノア', crimson:'レッド', blue:'ブルー', gold:'ゴールド', green:'グリーン', violet:'バイオレット' };
+    var CARD_ICON_LABEL = { guest:'ゲスト', mio:'ミオ', rei:'レイ', saki:'サキ', yuna:'ユナ', noa:'ノア', haruto:'ハルト', kaito:'カイト', crimson:'レッド', blue:'ブルー', gold:'ゴールド', green:'グリーン', violet:'バイオレット' };
     var CARD_ICON_COLOR = { crimson:'#e0483e', blue:'#4a86e8', gold:'#e8b33c', green:'#35c26e', violet:'#8a5cf6' };
     var CARD_FRAME_LABEL = { standard:'スタンダード', phoenix:'ver.P', dartslive:'ver.D', gold:'ゴールド', galaxy:'ギャラクシー' };
     var AWARD_KEYS = ['phoenix','ton80','hat','bed','hight','lowt','onebull','whitehorse','mark','highout'];
@@ -3588,7 +3615,7 @@
       });
     }
     function cardIconHtml(icon, cls){
-      if(icon === 'yuna' || icon === 'noa' || icon === 'mio' || icon === 'rei' || icon === 'saki')
+      if(icon === 'yuna' || icon === 'noa' || icon === 'mio' || icon === 'rei' || icon === 'saki' || icon === 'haruto' || icon === 'kaito')
         return '<img class="pcicon ' + (cls || '') + '" src="assets/chars/' + icon + '_alpha.webp' + ((icon === 'yuna' || icon === 'noa') ? '?v=ic2' : '') + '" alt="" draggable="false">';
       if(CARD_ICON_COLOR[icon])
         return '<span class="pcicon pcdisc ' + (cls || '') + '" style="background:radial-gradient(circle at 35% 32%, rgba(255,255,255,.75), rgba(255,255,255,0) 46%),' + CARD_ICON_COLOR[icon] + '"><span class="pcdot"></span></span>';
@@ -4064,7 +4091,46 @@
       { match:'奪取', char:'yuna', variant:'capture', name:'ユナ', file:'capture_yuna.mp3', line:'せいあつ！ ここ、もらっちゃった！' }
     ];
     var CUTIN_CAST = { phoenix: CUTIN_LINES, dartslive: DL_CUTIN_LINES };
-    function cutinLinesForRule(){ return CUTIN_CAST[awardRule] || CUTIN_LINES; }
+    /* ---- Male cast (cut-in gender = 'male'): ONE performer covers
+       every award of his rule type — Haruto on ver.P, Kaito on ver.D.
+       Each entry's variant names its dedicated bust frame
+       (chars/<char>_<variant>_cut.webp, see the male branch in
+       personaShow), file is the performer's own recorded voice in
+       voice/, and line is that voice's exact script, so the subtitle
+       always matches what is heard. Capture entries come in 制圧/奪取
+       pairs sharing one file, exactly like the female cast, so the
+       Kunitori capture rotation in findCutinEntry() lands on the
+       male performer too. */
+    var MALE_P_CUTIN_LINES = [
+      { match:'インナーブル×3', char:'haruto', variant:'inner_bull', name:'ハルト', file:'phoenix_haruto.mp3', line:'インナーブル×3！ インナーブル3本、鳥肌立った！' },
+      { match:'WHITE HORSE', char:'haruto', variant:'white_horse', name:'ハルト', file:'white_horse_haruto.mp3', line:'ホワイトホース！ 3本ともトリプル、完璧だね！' },
+      { match:'TON 80', char:'haruto', variant:'ton80', name:'ハルト', file:'ton80_haruto.mp3', line:'トンエイティー！ 180点、全力で決めたね！' },
+      { match:'HIGH TON', char:'haruto', variant:'high_ton', name:'ハルト', file:'high_ton_haruto.mp3', line:'ハイトン！ すっごい、もうプロみたい！' },
+      { match:'LOW TON', char:'haruto', variant:'low_ton', name:'ハルト', file:'low_ton_haruto.mp3', line:'ロートン！ いい流れだね、このまま行っちゃお！' },
+      { match:'THREE IN A BED', char:'haruto', variant:'three_in_a_bed', name:'ハルト', file:'bed_haruto.mp3', line:'スリーインアベッド！ 同じ数字に3本、すごい！' },
+      { match:'HAT TRICK', char:'haruto', variant:'hat_trick', name:'ハルト', file:'hat_trick_haruto.mp3', line:'ハットトリック！ ブル3本、完璧だね！' },
+      { match:'制圧', char:'haruto', variant:'capture', name:'ハルト', file:'capture_haruto.mp3', line:'制圧完了！ 次もいただくよ！' },
+      { match:'奪取', char:'haruto', variant:'capture', name:'ハルト', file:'capture_haruto.mp3', line:'制圧完了！ 次もいただくよ！' }
+    ];
+    var MALE_D_CUTIN_LINES = [
+      { match:'THREE IN THE BLACK', char:'kaito', variant:'three_in_the_black', name:'カイト', file:'black_kaito.mp3', line:'スリーインザブラック！ インナーブル3本、すっごいすっごい！' },
+      { match:'HIGH TON', char:'kaito', variant:'high_ton', name:'カイト', file:'high_ton_kaito.mp3', line:'ハイトン！ 大きいの来たね、かっこいい！' },
+      { match:'TON 80', char:'kaito', variant:'ton80', name:'カイト', file:'ton80_kaito.mp3', line:'トンエイティー！ 180点、最高のやつだ！' },
+      { match:'THREE IN A BED', char:'kaito', variant:'three_in_a_bed', name:'カイト', file:'bed_kaito.mp3', line:'スリーインアベッド！ 同じ所に3本、ぴったり揃った！' },
+      { match:'WHITE HORSE', char:'kaito', variant:'white_horse', name:'カイト', file:'white_horse_kaito.mp3', line:'ホワイトホース！ トリプル3本、気持ちいい！' },
+      { match:'HIGH OUT', char:'kaito', variant:'high_out', name:'カイト', file:'high_out_kaito.mp3', line:'ハイアウト！ 大きい残りを決めきった、すごい！' },
+      { match:'LOW TON', char:'kaito', variant:'low_ton', name:'カイト', file:'low_ton_kaito.mp3', line:'ロートン！ いい流れ、来てるね！' },
+      { match:'HAT TRICK', char:'kaito', variant:'hat_trick', name:'カイト', file:'hat_trick_kaito.mp3', line:'ハットトリック！ ブル3本、見事に完璧！' },
+      { match:'ONE BULL', char:'kaito', variant:'one_bull', name:'カイト', file:'one_bull_kaito.mp3', line:'ワンブル！ ぴたり、いい所！' },
+      { match:' COUNT', char:'kaito', variant:'count', name:'カイト', file:'count_kaito.mp3', line:'カウント！ マークいっぱい、いい調子だね！' },
+      { match:'制圧', char:'kaito', variant:'capture', name:'カイト', file:'capture_kaito.mp3', line:'制圧！ ここ、もらったよ！' },
+      { match:'奪取', char:'kaito', variant:'capture', name:'カイト', file:'capture_kaito.mp3', line:'制圧！ ここ、もらったよ！' }
+    ];
+    var MALE_CUTIN_CAST = { phoenix: MALE_P_CUTIN_LINES, dartslive: MALE_D_CUTIN_LINES };
+    function cutinLinesForRule(){
+      if(cutinGender === 'male') return MALE_CUTIN_CAST[awardRule] || MALE_P_CUTIN_LINES;
+      return CUTIN_CAST[awardRule] || CUTIN_LINES;
+    }
     /* ---- Mascot voices: real voice files first (voice/<file>.mp3, placed
        next to the game), falling back to browser SpeechSynthesis (Japanese,
        per-character pitch/rate) only when a file is missing or fails.
@@ -4075,7 +4141,9 @@
       rei:  { pitch:0.92, rate:0.95 },
       saki: { pitch:1.08, rate:0.98 },
       yuna: { pitch:1.32, rate:1.04 },
-      noa:  { pitch:0.94, rate:0.94 }
+      noa:  { pitch:0.94, rate:0.94 },
+      haruto:{ pitch:0.82, rate:1.02 },
+      kaito: { pitch:0.94, rate:1.06 }
     };
     var voiceMuted = false;
     var voiceUnlocked = false;
@@ -4175,8 +4243,12 @@
     function roundCallFile(){
       if(!G) return null;
       var n = G.round;
-      if(G.mode !== 'survival' && G.maxRound && n >= G.maxRound) return 'voice/final_round.mp3?v=rc1';
-      if(n >= 1 && n <= 8) return 'voice/round' + n + '.mp3?v=rc1';
+      /* the caller swaps with the cut-in cast: female cast -> the
+         male caller (voice/round<N>.mp3), male cast -> the female
+         caller set (voice/round_f<N>.mp3, US voice, dry echo) */
+      var f = (cutinGender === 'male');
+      if(G.mode !== 'survival' && G.maxRound && n >= G.maxRound) return f ? 'voice/final_round_f.mp3?v=rc1' : 'voice/final_round.mp3?v=rc1';
+      if(n >= 1 && n <= 8) return f ? 'voice/round_f' + n + '.mp3?v=rc1' : 'voice/round' + n + '.mp3?v=rc1';
       return null;
     }
     /* ---- Audio priority: the award presentation (cut-in + voice +
@@ -4389,6 +4461,51 @@
       if(charDedWaiters[key]) charDedWaiters[key].push(cb);
       else cb(charDedState[key] === 'ok');
     }
+    /* ---- Male cast dedicated frames: ONE bust frame per award at
+       chars/<char>_<variant>_cut.webp (assets/chars/ as second
+       chance), probed with fetch() exactly like loadCharDed so a
+       missing file settles 'fail' silently and personaShow falls
+       back to the standing cutout chain. ---- */
+    var maleDedState = {};   // '<char>_<variant>' -> 'ok' | 'fail'
+    var maleDedUrl = {};     // '<char>_<variant>' -> the URL that loaded
+    var maleDedWaiters = {}; // '<char>_<variant>' -> [callbacks]
+    function loadMaleDed(char, variant){
+      var key = char + '_' + variant;
+      if(maleDedState[key] || maleDedWaiters[key]) return;
+      maleDedWaiters[key] = [];
+      var urls = ['chars/' + key + '_cut.webp?v=m1', 'assets/chars/' + key + '_cut.webp?v=m1'];
+      var i = 0;
+      var settle = function(ok, url){
+        maleDedState[key] = ok ? 'ok' : 'fail';
+        if(ok) maleDedUrl[key] = url;
+        var ws = maleDedWaiters[key] || [];
+        delete maleDedWaiters[key];
+        for(var j=0;j<ws.length;j++) ws[j](ok);
+      };
+      var attempt = function(){
+        if(i >= urls.length){ settle(false, ''); return; }
+        var url = urls[i++];
+        if(typeof fetch !== 'function'){
+          var im = new Image();
+          im.onload = function(){ settle(true, url); };
+          im.onerror = attempt;
+          im.src = url;
+          return;
+        }
+        fetch(url).then(function(r){
+          if(r && r.ok) settle(true, url); else attempt();
+        }).catch(attempt);
+      };
+      attempt();
+    }
+    function whenMaleDed(char, variant, cb){
+      var key = char + '_' + variant;
+      if(maleDedState[key] === 'ok'){ cb(true); return; }
+      if(maleDedState[key] === 'fail'){ cb(false); return; }
+      loadMaleDed(char, variant);
+      if(maleDedWaiters[key]) maleDedWaiters[key].push(cb);
+      else cb(maleDedState[key] === 'ok');
+    }
     /* Yuna's dedicated cut-in frames cycle round-robin (a -> b -> c ->
        a ...): this counter advances by one each time her cut-in is
        shown, so all three adopted frames appear in turn. Noa's two
@@ -4407,6 +4524,11 @@
       loadCharDed('yuna', 'a'); loadCharDed('yuna', 'b'); loadCharDed('yuna', 'c');
       loadCharDed('noa', 'a'); loadCharDed('noa', 'b');
       ['yuna','noa'].forEach(function(ch){ loadCharCut(ch); });
+      /* male cast: warm every dedicated award frame plus the cutout /
+         framed fallbacks, so a gender switch never waits on the net */
+      ['inner_bull','white_horse','ton80','high_ton','low_ton','three_in_a_bed','hat_trick','capture'].forEach(function(v){ loadMaleDed('haruto', v); });
+      ['three_in_the_black','high_ton','ton80','three_in_a_bed','white_horse','high_out','low_ton','hat_trick','one_bull','count','capture'].forEach(function(v){ loadMaleDed('kaito', v); });
+      ['haruto','kaito'].forEach(function(ch){ loadCharCut(ch); loadCharImg(ch); });
     }, 1500);
     /* ================= PERSONA-STYLE CUT-IN (tiered) =================
        Tier 1 mini strip / Tier 2 half-screen slash / Tier 3 full takeover.
@@ -4419,6 +4541,8 @@
       saki: { main:'#ff1744', dark:'#6d0016' },
       yuna: { main:'#35a8ff', dark:'#0a4d80' },
       noa:  { main:'#2e3d9e', dark:'#0d1438' },
+      haruto:{ main:'#ffa000', dark:'#6d3c00' },
+      kaito: { main:'#7c4dff', dark:'#24105e' },
       gold: { main:'#e60012', dark:'#6d000a' }
     };
     var cutinTimer = 0, voiceTimer = 0, personaTimers = [];
@@ -4716,6 +4840,40 @@
               if(cutEl){ cutEl.src = charCutUrl[shownChar]; cutEl.alt = shownEntry.name; }
               c.setAttribute('data-cut', 'on');
               fitDlChar();
+            });
+          });
+        } else if(shownChar === 'haruto' || shownChar === 'kaito'){
+          /* Male cast: each award has its own dedicated bust frame,
+             shown through the cutout <img> path (data-cut). Only when
+             that frame fails does he fall back to the standing cutout,
+             then the framed base illustration — the same chain shape
+             as the female cast. */
+          whenMaleDed(shownChar, shownEntry.variant, function(dedOk){
+            if(dedOk){
+              if(c.getAttribute('data-char') !== shownChar) return;
+              if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+              var mEl = document.getElementById('cutinCutImg');
+              if(mEl){ mEl.src = maleDedUrl[shownChar + '_' + shownEntry.variant]; mEl.alt = shownEntry.name; }
+              c.setAttribute('data-cut', 'on');
+              return;
+            }
+            whenCharCut(shownChar, function(cutOk){
+              if(cutOk){
+                if(c.getAttribute('data-char') !== shownChar) return;
+                if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+                var cutEl2 = document.getElementById('cutinCutImg');
+                if(cutEl2){ cutEl2.src = charCutUrl[shownChar]; cutEl2.alt = shownEntry.name; }
+                c.setAttribute('data-cut', 'on');
+                return;
+              }
+              whenCharImg(shownChar, function(ok){
+                if(!ok) return;
+                if(c.getAttribute('data-char') !== shownChar) return;
+                if(!c.classList.contains('show') && !c.classList.contains('static')) return;
+                var imgEl2 = document.getElementById('cutinImg');
+                if(imgEl2){ imgEl2.src = charImgUrl[shownChar]; imgEl2.alt = shownEntry.name; }
+                c.setAttribute('data-img', 'on');
+              });
             });
           });
         } else
@@ -7431,6 +7589,16 @@
       });
     });
     setAimOffsetMode(aimOffsetMode, true);
+    /* ---- cut-in gender chips: setCutinGender centralises save +
+       chip state + gallery rebuild; the init call (skipSave)
+       syncs the chips to the value loaded at boot. ---- */
+    document.querySelectorAll('.genderchip').forEach(function(ch){
+      ch.addEventListener('click', function(){
+        setCutinGender(ch.getAttribute('data-gender'));
+        sfx('click');
+      });
+    });
+    setCutinGender(cutinGender, true);
     /* ---- title mode carousel ----
        MAIN LINE: start->end swipe detection. touchstart / pointerdown
        record the gesture's start point on the carousel container, and
