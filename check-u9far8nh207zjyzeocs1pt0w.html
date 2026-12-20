@@ -340,7 +340,7 @@
       }
       .modebtn:active{ transform:scale(.98); }
       .modebtn .t{ font-size:18px; font-weight:900; }
-      .modebtn .t .tag{ font-size:11px; font-weight:800; color:#fff; background:var(--red); border-radius:5px; padding:2px 7px; margin-left:8px; vertical-align:3px; }
+      .modebtn .tag{ display:block; width:fit-content; max-width:100%; white-space:nowrap; font-size:11px; font-weight:800; color:#fff; background:var(--red); border-radius:5px; padding:2px 7px; margin:6px 0 0; }
       .modebtn .d{ display:block; margin-top:3px; font-size:12.5px; color:var(--ink-dim); line-height:1.55; }
       .titleHead{ display:flex; align-items:flex-start; gap:8px; }
       .titleHead h1{ flex:1; }
@@ -543,8 +543,8 @@
         content:""; position:absolute; left:0; right:0; top:0; height:4px;
         background:var(--pa,#e8b33c); box-shadow:0 0 16px var(--pa,#e8b33c), 0 0 34px var(--pa,#e8b33c);
       }
-      .mpanel .t{ font-size:21px; font-weight:900; letter-spacing:.03em; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.6); }
-      .mpanel .t .tag{ font-size:11px; font-weight:800; color:#fff; background:var(--red); border-radius:5px; padding:2px 7px; margin-left:8px; vertical-align:3px; }
+      .mpanel .t{ display:block; font-size:21px; font-weight:900; letter-spacing:.03em; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+      .mpanel .tag{ display:block; width:fit-content; max-width:100%; white-space:nowrap; font-size:11px; font-weight:800; color:#fff; background:var(--red); border-radius:5px; padding:2px 7px; margin:6px 0 0; }
       .mpanel .d{ display:block; margin-top:5px; font-size:12px; color:#c3cedb; line-height:1.55; }
       .mpanel .go{ display:inline-block; margin-top:8px; font-size:12px; font-weight:900; letter-spacing:.12em; color:var(--pa,#e8b33c); }
       .cdotRow{ display:flex; gap:9px; justify-content:center; align-items:center; margin-top:clamp(6px,1.2dvh,10px); }
@@ -1422,7 +1422,8 @@
             <div class="carousel" id="modeCarousel">
             <div class="carouselTrack" id="carouselTrack">
               <button class="modebtn mpanel" id="startCountup" style="--pa:#e8b33c">
-                <span class="t">カウントアップ<span class="tag">本命</span></span>
+                <span class="t">カウントアップ</span>
+                <span class="tag">本命</span>
                 <span class="d">3本 × 8ラウンドの合計点を競う定番ルール。ブルは50点、決め手では大演出も。</span>
                 <span class="go">タップでスタート ▸</span>
               </button>
@@ -1432,22 +1433,26 @@
                 <span class="go">タップでスタート ▸</span>
               </button>
               <button class="modebtn mpanel" id="startCricket" style="--pa:#35c26e">
-                <span class="t">クリケットカウントアップ<span class="tag">公式</span></span>
+                <span class="t">クリケットカウントアップ</span>
+                <span class="tag">公式</span>
                 <span class="d">ver.P のルール。対象ナンバーだけを狙って、マークと得点を稼ぐ練習モード。</span>
                 <span class="go">タップでスタート ▸</span>
               </button>
               <button class="modebtn mpanel" id="startSurvival" style="--pa:#f2762e">
-                <span class="t">サバイバル<span class="tag" style="background:#f2762e">エンドレス</span></span>
+                <span class="t">サバイバル</span>
+                <span class="tag" style="background:#f2762e">エンドレス</span>
                 <span class="d">呼ばれる的を外すとライフが減る、終わりのないスコアアタック。ライフ3つでどこまで伸ばせる？</span>
                 <span class="go">タップでスタート ▸</span>
               </button>
               <button class="modebtn mpanel" id="startGhost" style="--pa:#8a5cf6">
-                <span class="t">ゴースト対戦<span class="tag" style="background:#8a5cf6">非同期</span></span>
+                <span class="t">ゴースト対戦</span>
+                <span class="tag" style="background:#8a5cf6">非同期</span>
                 <span class="d">友だちのカウントアップ記録と、時間をずらして対戦。コードを渡すだけ、同時接続は不要です。</span>
                 <span class="go">タップでコード入力 ▸</span>
               </button>
               <button class="modebtn mpanel" id="startNet" style="--pa:#4a86e8">
-                <span class="t">通信対戦<span class="tag" style="background:#2456ff">オンライン</span></span>
+                <span class="t">通信対戦</span>
+                <span class="tag" style="background:#2456ff">オンライン</span>
                 <span class="d">友だちと1対1のリアルタイム対戦。6桁コードを伝えるだけで、相手の投げもそのまま再現されます。</span>
                 <span class="go">タップでロビーへ ▸</span>
               </button>
@@ -1506,7 +1511,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.10</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.11</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1666,7 +1671,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.10';
+    var BUILD_ID = '20261220.11';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
