@@ -48,8 +48,8 @@
         box-shadow:var(--shadow); backdrop-filter:blur(6px);
       }
       #modePlate{ padding:5px 10px; }
-      #modePlate .mname{ font-weight:800; font-size:13.5px; letter-spacing:.04em; }
-      #modePlate .mround{ font-size:11px; color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+      #modePlate .mname{ font-weight:800; font-size:clamp(11.5px,3.5vw,13.5px); letter-spacing:.02em; white-space:nowrap; }
+      #modePlate .mround{ font-size:11px; color:var(--ink-dim); font-variant-numeric:tabular-nums; white-space:nowrap; margin-top:1px; }
       #scorePlate{ margin-left:auto; text-align:right; padding:5px 11px; }
       #scorePlate .slabel{ font-size:10px; color:var(--ink-dim); letter-spacing:.14em; }
       #scorePlate .sval{ font-size:22px; font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; }
@@ -76,6 +76,21 @@
         font-variant-numeric:tabular-nums;
       }
       .chip b{ color:var(--accent); }
+      /* cricket count-up only: the 7 number chips become one compact
+         strip under the HUD (below the button column), never a tall
+         wrapping block over the board. Other modes do not use .ckchip,
+         so their marksRow layout is unchanged. */
+      #marksRow:has(> .ckchip){
+        left:8px; right:8px; top:calc(env(safe-area-inset-top,0px) + 122px);
+        max-width:none; flex-wrap:nowrap; gap:4px;
+      }
+      .chip.ckchip{
+        flex:1 1 0; min-width:0; text-align:center; white-space:nowrap; overflow:hidden;
+        font-size:11px; padding:3px 1px; letter-spacing:-.03em;
+      }
+      .chip.ckchip.bull{ flex-grow:1.4; }
+      .chip.ckchip.closed{ background:#2e7d4f; border-color:#35c26e; color:#fff; }
+      .chip.ckchip.closed b{ color:#ffe27a; }
       #marksRow .svchip{ display:inline-block; margin:2px 3px; padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:800; color:#fff; background:rgba(18,22,38,.78); box-shadow:var(--shadow); font-variant-numeric:tabular-nums; }
       #marksRow .svtarget{ background:#e8a33c; color:#23180a; }
       #marksRow .svlife{ background:#e0483e; }
@@ -212,19 +227,24 @@
       }
 
       #hitDisplay{
-        position:absolute; left:0; right:0; top:24%; z-index:6; text-align:center; pointer-events:none;
-        opacity:0; transform:scale(.8);
+        position:absolute; left:0; right:0; top:23%; z-index:6; text-align:center; pointer-events:none;
+        opacity:0; transform:scale(.8); padding:0 14px; box-sizing:border-box;
       }
       #hitDisplay.show{ animation:hitpop 1.5s ease forwards; }
       #hitDisplay .hname{
-        font-size:clamp(30px,8.5vw,58px); font-weight:900; letter-spacing:.03em; color:#fff;
+        font-size:clamp(27px,7.8vw,52px); font-weight:900; letter-spacing:.03em; color:#fff;
         text-shadow:0 2px 0 rgba(0,0,0,.35), 0 6px 26px rgba(0,0,0,.65), 0 0 34px rgba(232,179,60,.35);
       }
       #hitDisplay .hpts{
-        font-size:clamp(40px,11vw,76px); font-weight:900; color:var(--accent); line-height:1.05;
+        font-size:clamp(36px,10vw,68px); font-weight:900; color:var(--accent); line-height:1.05;
         text-shadow:0 2px 0 rgba(0,0,0,.35), 0 8px 30px rgba(0,0,0,.7); font-variant-numeric:tabular-nums;
       }
-      #hitDisplay .hsub{ font-size:15px; font-weight:700; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.8); }
+      #hitDisplay .hsub{
+        font-size:14px; font-weight:700; color:#fff; line-height:1.5; text-shadow:0 2px 10px rgba(0,0,0,.8);
+        width:fit-content; max-width:min(24em,94%); margin:3px auto 0; padding:3px 12px;
+        background:rgba(8,10,18,.5); border-radius:10px;
+      }
+      #hitDisplay .hsub:empty{ display:none; }
       #hitDisplay.gold .hname{ color:#ffe27a; }
       @keyframes hitpop{
         0%{ opacity:0; transform:scale(.7); } 12%{ opacity:1; transform:scale(1.06); }
@@ -1677,7 +1697,7 @@
             <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.28</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.29</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1845,7 +1865,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.28';
+    var BUILD_ID = '20261220.29';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -7649,9 +7669,9 @@
     function cricketMarksChips(){
       var parts = CRICKET_KEYS.map(function(k){
         var m = G.cricketMarks[k] || 0;
-        var sym = m >= 3 ? '✕ クローズ' : m === 2 ? '／｜ 2' : m === 1 ? '／ 1' : '― 0';
+        var sym = m >= 3 ? '✕' : m === 2 ? '／｜' : m === 1 ? '／' : '―';
         var label = k === 'BULL' ? 'ブル' : k;
-        return '<span class="chip">' + label + ' <b>' + sym + '</b></span>';
+        return '<span class="chip ckchip' + (k === 'BULL' ? ' bull' : '') + (m >= 3 ? ' closed' : '') + '">' + label + ' <b>' + sym + '</b></span>';
       });
       el.marksRow.innerHTML = parts.join('');
     }
