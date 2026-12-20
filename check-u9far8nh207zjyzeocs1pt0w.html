@@ -1666,7 +1666,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.5';
+    var BUILD_ID = '20261220.6';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -3232,7 +3232,7 @@
     }
     function cardIconHtml(icon, cls){
       if(icon === 'yuna' || icon === 'noa' || icon === 'mio' || icon === 'rei' || icon === 'saki')
-        return '<img class="pcicon ' + (cls || '') + '" src="assets/chars/' + icon + '_alpha.webp" alt="" draggable="false">';
+        return '<img class="pcicon ' + (cls || '') + '" src="assets/chars/' + icon + '_alpha.webp' + ((icon === 'yuna' || icon === 'noa') ? '?v=ic2' : '') + '" alt="" draggable="false">';
       if(CARD_ICON_COLOR[icon])
         return '<span class="pcicon pcdisc ' + (cls || '') + '" style="background:radial-gradient(circle at 35% 32%, rgba(255,255,255,.75), rgba(255,255,255,0) 46%),' + CARD_ICON_COLOR[icon] + '"><span class="pcdot"></span></span>';
       return '<span class="pcicon pcguest ' + (cls || '') + '">ゲ</span>';
