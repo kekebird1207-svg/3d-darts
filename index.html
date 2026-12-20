@@ -1696,7 +1696,7 @@
             <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.33</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.34</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1864,7 +1864,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.33';
+    var BUILD_ID = '20261220.34';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -7320,7 +7320,7 @@
        Check-build bypass: append ?gate=open to the URL. ---- */
     var SEASON_WINDOW_YMD = { xmas:[[2026, 12, 24], [2026, 12, 30]], newyear:[[2027, 1, 1], [2027, 1, 10]] };
     function seasonPhase(season){
-      try{ if(new URLSearchParams(location.search).get('gate') === 'open') return 'live'; }catch(e){}
+      try{ if(/(^|\/)check-[^\/]*\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('gate') === 'open') return 'live'; }catch(e){}
       var w = SEASON_WINDOW_YMD[season];
       if(!w) return 'live';
       var y = 0, m = 0, d = 0;
