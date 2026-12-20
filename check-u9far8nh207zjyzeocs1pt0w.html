@@ -628,8 +628,10 @@
       .sbar .strack{ flex:1; height:9px; border-radius:5px; background:rgba(120,135,155,.35); overflow:hidden; }
       .sbar .sfill{ height:100%; border-radius:5px; background:linear-gradient(90deg,#4a86e8,#35c26e 55%,#e8b33c); transition:width .25s ease; }
       .sbar .sv{ flex:0 0 30px; text-align:right; font-variant-numeric:tabular-nums; }
-      .dartPrev{ margin-top:12px; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.14);
-        background:radial-gradient(120% 130% at 50% 0%, #2b3242 0%, #161a23 55%, #0b0e14 100%); }
+      .dartPrev{ margin-top:12px; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.22);
+        background:linear-gradient(180deg, rgba(9,12,19,.58) 0%, rgba(9,12,19,0) 36%),
+          radial-gradient(85% 62% at 50% 66%, rgba(255,216,150,.30) 0%, rgba(255,216,150,0) 62%),
+          radial-gradient(125% 125% at 50% 60%, #b8c4d6 0%, #788497 36%, #424c5b 70%, #272e38 100%); }
       .dartPrevHead{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:9px 12px 0; }
       .dartPrevBrand{ font-size:13px; font-weight:900; letter-spacing:.22em; color:#f2f5f9; }
       .dartPrevBrand small{ display:block; font-size:8.5px; font-weight:700; letter-spacing:.34em; color:rgba(230,238,246,.55); margin-top:1px; }
@@ -1520,7 +1522,7 @@
             <b>通信対戦</b>：友だちと1対1のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲストが入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.13</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.14</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -2928,9 +2930,9 @@
         short:  { label:'ショート', len:0.075, scatter:1.38, speed:0.78, color:0x2f5fd0, colorLabel:'ブルー' }
       },
       flight: {
-        standard: { label:'スタンダード', drift:0.70, speed:1.16, color:0xe0483e, w:0.105, h:0.062, shape:'std' },
-        slim:     { label:'スリム', drift:1.50, speed:0.80, color:0x4a86e8, w:0.138, h:0.036, shape:'std' },
-        kite:     { label:'カイト', drift:1.00, speed:0.97, color:0x35c26e, w:0.092, h:0.078, shape:'kite' }
+        standard: { label:'スタンダード', drift:0.70, speed:1.16, color:0xe0483e, w:0.105, h:0.062, shape:'std', motif:'dragon', motifLabel:'黒龍' },
+        slim:     { label:'スリム', drift:1.50, speed:0.80, color:0x4a86e8, w:0.138, h:0.036, shape:'std', motif:'serpent', motifLabel:'翠蛇' },
+        kite:     { label:'カイト', drift:1.00, speed:0.97, color:0x35c26e, w:0.092, h:0.078, shape:'kite', motif:'flame', motifLabel:'業火' }
       }
     };
     var dartSel = { barrel:'standard', shaft:'medium', flight:'standard' };
@@ -2966,27 +2968,193 @@
       var fw = cfg ? cfg.flight.w : 0.105, fh = cfg ? cfg.flight.h : 0.06;
       return new THREE.PlaneGeometry(fw, fh);
     }
-    /* fictional in-house flight print: base colour, diagonal pinstripes
-       and the STRIX wordmark, drawn once per flight type and cached on
-       the def so rebuilds stay cheap. Invented brand; no real maker. */
+    /* flight prints: one dark, limited-palette motif per flight type,
+       drawn on the canvas and cached on the def — a gold dragon over a
+       scale field (standard), a silver-green serpent (slim), layered
+       flame tongues with embers (kite). No lettering, no pinstripes. */
     function flightTexture(fdef){
       if(fdef._tex) return fdef._tex;
       var c = document.createElement('canvas'); c.width = 256; c.height = 176;
       var g = c.getContext('2d');
-      var base = '#' + ('000000' + fdef.color.toString(16)).slice(-6);
-      g.fillStyle = base; g.fillRect(0, 0, 256, 176);
-      var grad = g.createLinearGradient(0, 0, 256, 176);
-      grad.addColorStop(0, 'rgba(255,255,255,0.20)'); grad.addColorStop(0.5, 'rgba(255,255,255,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.22)');
-      g.fillStyle = grad; g.fillRect(0, 0, 256, 176);
-      g.save(); g.translate(128, 88); g.rotate(-0.32); g.fillStyle = 'rgba(255,255,255,0.16)';
-      for(var px = -260; px < 260; px += 34) g.fillRect(px, -190, 13, 380);
-      g.restore();
-      g.fillStyle = 'rgba(0,0,0,0.30)'; g.fillRect(0, 116, 256, 60);
-      g.font = 'italic 900 43px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,0.35)';
-      g.strokeText('STRIX', 128, 147); g.fillStyle = '#ffffff'; g.fillText('STRIX', 128, 147);
-      g.font = '800 16px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,0.92)';
-      g.fillText('P R E C I S I O N   D A R T S', 128, 50);
+      var W = 256, H = 176;
+      function lerp(a, b, t){ return a + (b - a) * t; }
+      function mixCol(c1, c2, t){
+        return 'rgb(' + Math.round(lerp(c1[0], c2[0], t)) + ',' + Math.round(lerp(c1[1], c2[1], t)) + ',' + Math.round(lerp(c1[2], c2[2], t)) + ')';
+      }
+      /* overlapping scale arcs (uroko) as a quiet background field */
+      function scaleField(stroke, r, alpha){
+        g.save(); g.strokeStyle = stroke; g.globalAlpha = alpha; g.lineWidth = 1.5;
+        var dx = r * 1.5, dy = r * 0.78, row = 0;
+        for(var yy = r * 0.5; yy < H + r; yy += dy, row++){
+          for(var xx = (row % 2 ? dx / 2 : 0) - dx; xx < W + dx; xx += dx){
+            g.beginPath(); g.arc(xx, yy, r, Math.PI, 2 * Math.PI); g.stroke();
+          }
+        }
+        g.restore();
+      }
+      /* tapered stroke along a sampled curve; pts(t) -> [x, y, radius].
+         ol, when given, is drawn first as a wider dark outline pass;
+         hi adds a soft belly highlight under the body. */
+      function tapered(pts, colA, colB, hi, ol){
+        var N = 60, prev = null, i, t, p;
+        g.lineCap = 'round';
+        if(ol){
+          g.strokeStyle = ol;
+          for(i = 0; i <= N; i++){
+            t = i / N; p = pts(t);
+            if(prev){
+              g.lineWidth = p[2] * 2 * 1.22;
+              g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(p[0], p[1]); g.stroke();
+            }
+            prev = p;
+          }
+          prev = null;
+        }
+        for(i = 0; i <= N; i++){
+          t = i / N; p = pts(t);
+          if(prev){
+            g.strokeStyle = mixCol(colA, colB, t);
+            g.lineWidth = p[2] * 2;
+            g.beginPath(); g.moveTo(prev[0], prev[1]); g.lineTo(p[0], p[1]); g.stroke();
+          }
+          prev = p;
+        }
+        if(hi){
+          g.save(); g.globalAlpha = 0.26; g.strokeStyle = hi; prev = null;
+          for(i = 0; i <= N; i++){
+            t = i / N; p = pts(t);
+            if(prev){
+              g.lineWidth = Math.max(1, p[2] * 0.34);
+              g.beginPath(); g.moveTo(prev[0], prev[1] + prev[2] * 0.38); g.lineTo(p[0], p[1] + p[2] * 0.38); g.stroke();
+            }
+            prev = p;
+          }
+          g.restore();
+        }
+      }
+      function bez(p0, p1, p2, p3, t){
+        var u = 1 - t;
+        return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+                u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]];
+      }
+      function vignette(){
+        var v = g.createRadialGradient(128, 88, 60, 128, 88, 190);
+        v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.30)');
+        g.fillStyle = v; g.fillRect(0, 0, W, H);
+        g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 2; g.strokeRect(3, 3, W - 6, H - 6);
+      }
+      var motif = fdef.motif || 'dragon';
+      if(motif === 'serpent'){
+        var bg2 = g.createLinearGradient(0, 0, W, H);
+        bg2.addColorStop(0, '#04100b'); bg2.addColorStop(0.55, '#0d2318'); bg2.addColorStop(1, '#04100b');
+        g.fillStyle = bg2; g.fillRect(0, 0, W, H);
+        scaleField('#57d99a', 16, 0.05);
+        var wave = function(t){
+          return [lerp(14, 224, t), 94 + 30 * Math.sin(t * Math.PI * 1.7 - 0.5), lerp(10, 4.4, t)];
+        };
+        tapered(wave, [110, 175, 138], [38, 120, 76], '#eafff2', '#0d2c1c');
+        /* dark ring bands across the body */
+        g.save(); g.strokeStyle = 'rgba(6,30,18,0.55)'; g.lineWidth = 3; g.lineCap = 'round';
+        [0.3, 0.52, 0.74].forEach(function(bt){
+          var bp = wave(bt), bq = wave(bt + 0.02);
+          var ba = Math.atan2(bq[1] - bp[1], bq[0] - bp[0]);
+          var nx = -Math.sin(ba), ny = Math.cos(ba);
+          g.beginPath();
+          g.moveTo(bp[0] - nx * bp[2] * 0.92, bp[1] - ny * bp[2] * 0.92);
+          g.lineTo(bp[0] + nx * bp[2] * 0.92, bp[1] + ny * bp[2] * 0.92);
+          g.stroke();
+        });
+        g.restore();
+        var hp = wave(1), hq2 = wave(0.96);
+        var ha = Math.atan2(hp[1] - hq2[1], hp[0] - hq2[0]);
+        g.save(); g.translate(hp[0], hp[1]); g.rotate(ha); g.scale(1.45, 1.45);
+        g.fillStyle = '#5fae83';
+        g.beginPath(); g.moveTo(-8, -6.5); g.lineTo(9, -3.4); g.lineTo(14, 0); g.lineTo(9, 3.4); g.lineTo(-8, 6.5); g.lineTo(-11, 0); g.closePath(); g.fill();
+        g.strokeStyle = '#e5484d'; g.lineWidth = 1.6; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(14, 0); g.lineTo(25, -1); g.moveTo(25, -1); g.lineTo(31, -5); g.moveTo(25, -1); g.lineTo(31.5, 2.5); g.stroke();
+        g.fillStyle = '#0a2013'; g.beginPath(); g.arc(5.5, -1.8, 1.8, 0, 7); g.fill();
+        g.fillStyle = '#eafff2'; g.beginPath(); g.arc(6.1, -2.4, 0.6, 0, 7); g.fill();
+        g.restore();
+        vignette();
+      } else if(motif === 'flame'){
+        var bg3 = g.createLinearGradient(0, 0, 0, H);
+        bg3.addColorStop(0, '#0a0306'); bg3.addColorStop(1, '#20060d');
+        g.fillStyle = bg3; g.fillRect(0, 0, W, H);
+        var glow = g.createRadialGradient(128, 196, 10, 128, 196, 210);
+        glow.addColorStop(0, 'rgba(255,110,40,0.55)'); glow.addColorStop(1, 'rgba(255,110,40,0)');
+        g.fillStyle = glow; g.fillRect(0, 0, W, H);
+        function flame(cx, baseY, w, h, col, blur){
+          g.save(); if(blur){ g.shadowColor = '#ff6a00'; g.shadowBlur = blur; }
+          g.fillStyle = col;
+          g.beginPath();
+          g.moveTo(cx - w / 2, baseY);
+          g.bezierCurveTo(cx - w / 2, baseY - h * 0.42, cx - w * 0.16, baseY - h * 0.60, cx + w * 0.06, baseY - h);
+          g.bezierCurveTo(cx + w * 0.30, baseY - h * 0.58, cx + w / 2, baseY - h * 0.40, cx + w / 2, baseY);
+          g.closePath(); g.fill(); g.restore();
+        }
+        var tongues = [[52, 74, 96], [96, 58, 122], [140, 64, 138], [184, 58, 118], [224, 72, 92]];
+        var li, tx;
+        for(li = 0; li < tongues.length; li++){ tx = tongues[li]; flame(tx[0], 182, tx[1], tx[2], '#c22e12', 20); }
+        for(li = 0; li < tongues.length; li++){ tx = tongues[li]; flame(tx[0], 182, tx[1] * 0.66, tx[2] * 0.68, '#ef7d1a', 0); }
+        for(li = 0; li < tongues.length; li++){ tx = tongues[li]; flame(tx[0], 182, tx[1] * 0.42, tx[2] * 0.44, '#ffb84d', 0); }
+        for(li = 1; li < 4; li++){ tx = tongues[li]; flame(tx[0], 182, tx[1] * 0.22, tx[2] * 0.26, '#ffe9a8', 0); }
+        var embers = [[36, 58], [70, 34], [104, 66], [128, 26], [156, 52], [188, 30], [216, 62], [88, 96], [168, 92], [52, 104], [206, 108], [122, 84]];
+        for(li = 0; li < embers.length; li++){
+          g.globalAlpha = 0.45 + (li % 4) * 0.13;
+          g.fillStyle = li % 3 ? '#ffb84d' : '#ff7847';
+          g.beginPath(); g.arc(embers[li][0], embers[li][1], 1.1 + (li % 3) * 0.7, 0, 7); g.fill();
+        }
+        g.globalAlpha = 1;
+        vignette();
+      } else { /* dragon */
+        var bg1 = g.createLinearGradient(0, 0, W, H);
+        bg1.addColorStop(0, '#0a0c13'); bg1.addColorStop(0.55, '#171b28'); bg1.addColorStop(1, '#0a0c13');
+        g.fillStyle = bg1; g.fillRect(0, 0, W, H);
+        scaleField('#d4af37', 17, 0.055);
+        g.save(); g.strokeStyle = 'rgba(150,170,205,0.4)'; g.lineWidth = 2; g.lineCap = 'round';
+        g.beginPath(); g.arc(34, 34, 13, Math.PI * 1.05, Math.PI * 1.75); g.stroke();
+        g.beginPath(); g.arc(52, 38, 9, Math.PI * 1.1, Math.PI * 1.8); g.stroke();
+        g.beginPath(); g.arc(224, 140, 12, Math.PI * 0.1, Math.PI * 0.85); g.stroke();
+        g.restore();
+        var body = function(t){
+          var p = bez([14, 142], [86, 84], [150, 158], [212, 62], t);
+          return [p[0], p[1], lerp(11.5, 4.2, t)];
+        };
+        g.fillStyle = '#a37f2c';
+        [0.18, 0.36, 0.54, 0.7].forEach(function(ft){
+          var p = body(ft), q = body(Math.min(1, ft + 0.02));
+          var ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+          g.save(); g.translate(p[0], p[1]); g.rotate(ang);
+          g.beginPath(); g.moveTo(-p[2] * 0.7, -p[2] * 0.55); g.lineTo(p[2] * 0.25, -p[2] * 2.3); g.lineTo(p[2] * 0.8, -p[2] * 0.5); g.closePath(); g.fill();
+          g.restore();
+        });
+        tapered(body, [120, 84, 24], [246, 214, 120], '#fff3c4', '#4a3510');
+        var he = body(1), hq = body(0.965);
+        var hang = Math.atan2(he[1] - hq[1], he[0] - hq[0]);
+        /* the flaming pearl the dragon reaches for */
+        var px2 = he[0] + Math.cos(hang) * 31, py2 = he[1] + Math.sin(hang) * 31;
+        var pg = g.createRadialGradient(px2, py2, 1, px2, py2, 13);
+        pg.addColorStop(0, 'rgba(255,246,216,0.95)'); pg.addColorStop(0.45, 'rgba(255,196,86,0.55)'); pg.addColorStop(1, 'rgba(255,150,40,0)');
+        g.fillStyle = pg;
+        g.beginPath(); g.arc(px2, py2, 13, 0, 7); g.fill();
+        g.fillStyle = '#fff3cf';
+        g.beginPath(); g.arc(px2, py2, 4.6, 0, 7); g.fill();
+        g.save(); g.translate(he[0], he[1]); g.rotate(hang); g.scale(1.45, 1.45);
+        var hg = g.createLinearGradient(-10, 0, 24, 0);
+        hg.addColorStop(0, '#d9b558'); hg.addColorStop(1, '#f4dc8e');
+        g.fillStyle = hg;
+        g.beginPath(); g.moveTo(-8, -7.5); g.lineTo(12, -4.5); g.lineTo(23, 0); g.lineTo(12, 5); g.lineTo(-5, 8.5); g.lineTo(-11, 2); g.closePath(); g.fill();
+        g.fillStyle = '#caa64f';
+        g.beginPath(); g.moveTo(-5, -6); g.lineTo(-17, -15); g.lineTo(-9, -2.5); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(-1, -6.8); g.lineTo(-9, -16); g.lineTo(-4.5, -4.5); g.closePath(); g.fill();
+        g.strokeStyle = '#f7e7ae'; g.lineWidth = 1.4; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(19, 2.5); g.quadraticCurveTo(28, 6, 33, 3); g.stroke();
+        g.fillStyle = '#fff6d8';
+        g.beginPath(); g.moveTo(12, 4.6); g.lineTo(16.5, 4.8); g.lineTo(13.8, 9.5); g.closePath(); g.fill();
+        g.fillStyle = '#241703'; g.beginPath(); g.arc(9, -1.6, 2.1, 0, 7); g.fill();
+        g.restore();
+        vignette();
+      }
       var t = new THREE.CanvasTexture(c);
       if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
@@ -3753,11 +3921,7 @@
       { match:'THREE IN A BED', char:'mio', variant:'bed', name:'ミオ', file:'three_in_a_bed_mio.mp3', line:'スリーインアベッド！ 同じ数字に3本、すごい！' },
       { match:'HAT TRICK', char:'rei', variant:'capture', name:'レイ', file:'hat_trick_rei.mp3', line:'ハットトリック。ブル3本、完璧' },
       { match:'制圧', char:'rei', variant:'capture', name:'レイ', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' },
-      { match:'奪取', char:'rei', variant:'capture', name:'レイ', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' },
-      { match:'制圧', char:'mio', variant:'capture', name:'ミオ', file:'capture_mio.mp3', line:'せいあつ！ ここ、取っちゃった！' },
-      { match:'奪取', char:'mio', variant:'capture', name:'ミオ', file:'capture_mio.mp3', line:'せいあつ！ ここ、取っちゃった！' },
-      { match:'制圧', char:'saki', variant:'capture', name:'サキ', file:'capture_saki.mp3', line:'制圧！ すっごい、ここ取れたね！' },
-      { match:'奪取', char:'saki', variant:'capture', name:'サキ', file:'capture_saki.mp3', line:'制圧！ すっごい、ここ取れたね！' }
+      { match:'奪取', char:'rei', variant:'capture', name:'レイ', file:'capture_rei.mp3', line:'制圧完了。…次もいただく' }
     ];
     /* ---- award -> cut-in cast, held PER RULE TYPE ----
        Phoenix keeps the Mio / Rei / Saki list above. Dartslive has its
@@ -3767,10 +3931,8 @@
        cast (single shared Audio element, voice/<file>.mp3): Yuna —
        THREE IN THE BLACK / HIGH TON / TON 80 / THREE IN A BED /
        WHITE HORSE / HIGH OUT, Noa — LOW TON / HAT TRICK / ONE BULL /
-       COUNT / capture (each character's 制圧 and 奪取 entries share
-       that character's capture voice file). Kunitori captures rotate
-       across the whole cast of the active rule type — see the capture
-       branch in findCutinEntry(). No dartslive entry
+       COUNT / capture (Noa's 制圧 and 奪取 share capture_noa.mp3, just
+       as Rei's two entries share capture_rei.mp3). No dartslive entry
        stays file:null + noVoice:true any more.
        findCutinEntry() and the gallery both read through CUTIN_CAST,
        so the two rule types never share entries. */
@@ -3786,9 +3948,7 @@
       { match:'ONE BULL', char:'noa', variant:'ton80', name:'ノア', file:'one_bull_noa.mp3', line:'ワンブル…ぽとっと、いい所' },
       { match:' COUNT', char:'noa', variant:'bed', name:'ノア', file:'count_noa.mp3', line:'カウント…マークいっぱい。こつこつ、えらいね' },
       { match:'制圧', char:'noa', variant:'capture', name:'ノア', file:'capture_noa.mp3', line:'制圧…ここ、もらったね' },
-      { match:'奪取', char:'noa', variant:'capture', name:'ノア', file:'capture_noa.mp3', line:'制圧…ここ、もらったね' },
-      { match:'制圧', char:'yuna', variant:'capture', name:'ユナ', file:'capture_yuna.mp3', line:'せいあつ！ ここ、もらっちゃった！' },
-      { match:'奪取', char:'yuna', variant:'capture', name:'ユナ', file:'capture_yuna.mp3', line:'せいあつ！ ここ、もらっちゃった！' }
+      { match:'奪取', char:'noa', variant:'capture', name:'ノア', file:'capture_noa.mp3', line:'制圧…ここ、もらったね' }
     ];
     var CUTIN_CAST = { phoenix: CUTIN_LINES, dartslive: DL_CUTIN_LINES };
     function cutinLinesForRule(){ return CUTIN_CAST[awardRule] || CUTIN_LINES; }
@@ -4153,18 +4313,6 @@
     function findCutinEntry(title){
       if(!title) return null;
       var lines = cutinLinesForRule();
-      /* Kunitori captures rotate across the whole cast of the active
-         rule type: any title containing 制圧 / 奪取 picks one of that
-         cast's capture entries at random, so Rei / Noa no longer
-         celebrate every capture alone. (The preview gallery passes
-         its entry explicitly and never comes through here.) */
-      if(title.indexOf('制圧') >= 0 || title.indexOf('奪取') >= 0){
-        var caps = [];
-        for(var ci=0; ci<lines.length; ci++){
-          if(lines[ci].match === '制圧' || lines[ci].match === '奪取') caps.push(lines[ci]);
-        }
-        if(caps.length) return caps[Math.floor(Math.random() * caps.length)];
-      }
       for(var i=0;i<lines.length;i++){ if(title.indexOf(lines[i].match) >= 0) return lines[i]; }
       return null;
     }
@@ -6300,7 +6448,7 @@
       if(mEl && sEl){
         var c = partsCfg();
         mEl.textContent = 'STRIX ' + c.barrel.model + ' ' + c.barrel.weight;
-        sEl.innerHTML = '<b>バレル</b> ' + c.barrel.shapeLabel + ' ' + c.barrel.weight + '（' + c.barrel.cutLabel + '）／<b>シャフト</b> ' + c.shaft.label + '（' + c.shaft.colorLabel + '）／<b>フライト</b> ' + c.flight.label;
+        sEl.innerHTML = '<b>バレル</b> ' + c.barrel.shapeLabel + ' ' + c.barrel.weight + '（' + c.barrel.cutLabel + '）／<b>シャフト</b> ' + c.shaft.label + '（' + c.shaft.colorLabel + '）／<b>フライト</b> ' + c.flight.label + '（' + (c.flight.motifLabel || '') + '）';
       }
       if(!dartPrev) return;
       if(dartPrev.dart) dartPrev.holder.remove(dartPrev.dart);
@@ -6376,10 +6524,9 @@
         grid.innerHTML = '';
         var seen = {};
         cutinLinesForRule().forEach(function(entry){
-          /* de-dupe only on a real voice file (each character's
-             制圧/奪取 pair shares one capture voice file and shows
-             once, so every cast member gets one capture button).
-             Every other voice
+          /* de-dupe only on a real voice file (phoenix 制圧/奪取 share
+             capture_rei.mp3 and show once; Noa's 制圧/奪取 likewise
+             share capture_noa.mp3 and show once). Every other voice
              file is unique, so each remaining entry de-dupes to itself
              and gets its own gallery button. */
           if(entry.file){ if(seen[entry.file]) return; seen[entry.file] = 1; }
