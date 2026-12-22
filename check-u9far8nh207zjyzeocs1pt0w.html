@@ -1696,7 +1696,7 @@
             <b>通信対戦</b>：友だちと最大4人のリアルタイム対戦（PeerJS／WebRTC、サーバー不要）。ホストが6桁コードを伝えて、ゲスト（最大3人）が入力するだけ。カウントアップ／クリケット／国取り対応。相手の投げも自分の画面でそのまま再現されます。<br>
             <b>01ゲーム（301／501）</b>：通信対戦専用。開始点から引いていき、残り0ちょうどで上がり。残りを超えるか残り1になるとバストで、そのラウンドは無効になり残りはラウンド開始時点に戻ります。ダブルアウトは不要。3本×交互ラウンド制で、20ラウンド以内に上がれなければ残り点の少ない方の勝ちです。
           </div>
-          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.36</p>
+          <p style="margin:10px 0 0;font-size:11px;color:var(--ink-dim);text-align:right">build 20261220.37</p>
           <button class="bigbtn" id="optionsClose" style="margin-top:14px">閉じる</button>
         </div>
       </div>
@@ -1864,7 +1864,7 @@
     <script>
     'use strict';
     /* ================= Build / version check ================= */
-    var BUILD_ID = '20261220.36';
+    var BUILD_ID = '20261220.37';
     (function(){
       try{
         fetch('version.txt', { cache:'no-store' }).then(function(res){
@@ -2189,27 +2189,24 @@
       });
       Promise.all(jobs).then(function(){ gtrReady = true; }).catch(function(){ gtrReady = false; });
     }
-    /* --- freesound SE trial (2026-12-23): real recorded clips for
-       the basic game sounds, all Creative Commons 0 (public domain,
-       commercial use OK, no attribution required), decoded once into
-       buffers exactly like the guitar stingers above. Any load
-       failure leaves the buffers empty and sfx() keeps the synth
-       versions -- the game never depends on these files.
-         throw:   "Whoosh #1" by Kinoton, freesound 427823
-         hit:     "Darts.wav" by aidansamuel, freesound 540132
-         bull:    "Correct Answer Ding" by Qvantor, freesound 878603
-         click:   "UI Button Click Snap" by el_boss, freesound 677860
-         fanfare: "Game Success Fanfare" by el_boss, freesound 677859 --- */
+    /* --- freesound SE (2026-12-23): exactly one real recorded clip
+       survived the trial -- the UI click. Everything else (throw /
+       hit / bull / award) was reverted to the original synth sounds
+       by the owner's decision; those hooks call the synth code
+       directly and never touch these buffers. The click clip is
+       Creative Commons 0 (public domain, commercial use OK, no
+       attribution required), decoded once into a buffer exactly like
+       the guitar stingers above. If it fails to load, the click hook
+       falls back to the synth tone -- the game never depends on it.
+         click:   "UI Button Click Snap" by el_boss, freesound 677860 --- */
     var fsBufs = {}, fsLoading = false;
-    var FS_GAIN = { 'throw': 0.85, 'hit': 1.0, 'bull': 0.8, 'click': 0.55, 'fanfare': 0.8 };
+    var FS_GAIN = { 'click': 0.55 };
     function loadFsSe(){
       if(fsLoading || fsBufs.__done) return;
       fsLoading = true;
       var ac = AC; if(!ac) return;
       var jobs = [
-        ['throw', 'se/fs_throw.mp3?v=fs1'], ['hit', 'se/fs_hit.mp3?v=fs1'],
-        ['bull', 'se/fs_bull.mp3?v=fs1'], ['click', 'se/fs_click.mp3?v=fs1'],
-        ['fanfare', 'se/fs_fanfare.mp3?v=fs1']
+        ['click', 'se/fs_click.mp3?v=fs1']
       ].map(function(pair){
         return fetch(pair[1]).then(function(r){
           if(!r.ok) throw new Error('freesound se load failed');
@@ -2305,12 +2302,12 @@
     }
     function sfx(name){
       if(!audio()) return;
-      if(name==='throw'){ if(!playFs('throw')) noiseBurst(0, 0.16, 2600, 0.10, 'bandpass'); }
-      else if(name==='hit'){ if(!playFs('hit')) thock(0, 0.45); }
+      if(name==='throw'){ noiseBurst(0, 0.16, 2600, 0.10, 'bandpass'); }
+      else if(name==='hit'){ thock(0, 0.45); }
       else if(name==='wall'){ noiseBurst(0, 0.06, 1100, 0.16); tone(240, 0, 0.06, 'triangle', 0.07, 120); }
-      else if(name==='bull'){ if(playFs('bull')){ thock(0, 0.85); kick(0, 0.30); } else { thock(0, 1); kick(0, 0.42); bassNote(131, 0, 0.4, 0.22); sparkle([880,1175,1568], 0.02, 0.06, 0.08); } }
+      else if(name==='bull'){ thock(0, 1); kick(0, 0.42); bassNote(131, 0, 0.4, 0.22); sparkle([880,1175,1568], 0.02, 0.06, 0.08); }
       else if(name==='ring'){ thock(0, 0.78); tone(185, 0, 0.20, 'sine', 0.16, 92); sparkle([1175,1568], 0.02, 0.05, 0.06); }
-      else if(name==='award'){ if(!playFs('fanfare')){ if(gtrReady) playGtrStinger(1); else playFanfarePiano(1, 'gold'); } }
+      else if(name==='award'){ if(gtrReady) playGtrStinger(1); else playFanfarePiano(1, 'gold'); }
       else if(name==='fever'){ if(gtrReady) playGtrStinger(3); else playFanfarePiano(3, 'gold'); }
       else if(name==='capture'){ brassChord([392,494,587], 0, 0.22, 0.10); sparkle([784,988], 0.08, 0.06, 0.06); }
       else if(name==='lose'){ tone(330,0,0.22,'triangle',0.12,220); tone(262,0.14,0.3,'triangle',0.10,196); }
